@@ -12,7 +12,6 @@
 
 mod adf;
 mod go;
-mod json;
 mod payload;
 mod url;
 
@@ -280,6 +279,7 @@ fn wanted(input: &HandleInput, p: &Payload, issue: &Issue, name: &str) -> bool {
         && !issue
             .fields
             .labels
+            .as_slice()
             .iter()
             .any(|l| contains_fold(&labels, l))
     {
@@ -291,6 +291,7 @@ fn wanted(input: &HandleInput, p: &Payload, issue: &Issue, name: &str) -> bool {
         && !p.changelog.as_ref().is_some_and(|changelog| {
             changelog
                 .items
+                .as_slice()
                 .iter()
                 .any(|c| contains_fold(&fields, &c.field))
         })
@@ -371,7 +372,7 @@ fn event(name: &'static str, p: &Payload, issue: &Issue, site: &str) -> EventOut
         b.push_str(&facts);
     }
     if let Some(changelog) = p.changelog.as_ref().filter(|_| name == ISSUE_UPDATED) {
-        changes(&mut b, &changelog.items);
+        changes(&mut b, changelog.items.as_slice());
     }
     if let Some(comment) = comment.filter(|_| name.starts_with("jira.comment.")) {
         let body = adf::text(&comment.body);
@@ -461,11 +462,11 @@ fn details(issue: &Issue) -> String {
             "" => Cow::Borrowed(parent.key.as_str()),
             summary => Cow::Owned(format!("{} ({summary})", parent.key)),
         });
-    let attachments = if f.attachments > 0 {
-        format!("{} (see Jira)", f.attachments)
-    } else {
-        String::new()
+    let attachments = match f.attachments.as_slice().len() {
+        0 => String::new(),
+        n => format!("{n} (see Jira)"),
     };
+    let labels = f.labels.as_slice().join(", ");
     let parts = [
         ("Type", name(f.issue_type.as_ref())),
         ("Priority", name(f.priority.as_ref())),
@@ -473,7 +474,7 @@ fn details(issue: &Issue) -> String {
         ("Parent", parent.as_deref().unwrap_or_default()),
         ("Reporter", person(f.reporter.as_ref())),
         ("Assignee", person(f.assignee.as_ref())),
-        ("Labels", &f.labels.join(", ")),
+        ("Labels", &labels),
         ("Attachments", &attachments),
     ];
     let mut line = String::new();

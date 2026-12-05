@@ -25,7 +25,6 @@ use serde_json::Value;
 
 use payload::{Assignee, Event, Issue, Payload};
 
-mod gojson;
 mod payload;
 mod printable;
 mod quote;

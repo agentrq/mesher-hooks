@@ -1,0 +1,12 @@
+[package]
+name = "gojson"
+description = "Go's json.Unmarshal into a struct, as Go 1.27 does it, so a hook reads a body exactly as AgentRQ's Go hooks do."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

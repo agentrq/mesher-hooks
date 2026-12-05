@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["hooks/github", "hooks/jira", "hooks/sentry"]
+members = ["crates/gojson", "hooks/github", "hooks/jira", "hooks/sentry"]
 
 [workspace.package]
 edition = "2024"
@@ -10,6 +10,7 @@ repository = "https://github.com/agentrq/mesher-hooks"
 publish = false
 
 [workspace.dependencies]
+gojson = { path = "crates/gojson" }
 mesher-hook-sdk = { git = "https://github.com/agentrq/mesher-sdks", rev = "a03e218cd5e05e082e1ce51c68c3077ff573992f" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

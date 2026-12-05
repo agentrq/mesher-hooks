@@ -6,8 +6,6 @@
 //! text as an http(s) URL with a host, and writing a page's URL on that host
 //! as `URL.String` does.
 
-use std::net::Ipv6Addr;
-
 use crate::go;
 
 /// An http(s) URL's scheme and host, as Go's `url.Parse` reads them.
@@ -107,32 +105,113 @@ fn authority_host(authority: &str) -> Option<Vec<u8>> {
 /// address with an optional zone, else a name or IPv4 address with one
 /// colon at most, before the port.
 fn parse_host(host: &str) -> Option<Vec<u8>> {
-    if !host.starts_with('[') {
-        if let Some(colon) = host.find(':')
-            && !valid_port(&host[colon..])
-        {
-            return None;
-        }
-        return unescape(host, Mode::Host);
+    match host.rfind('[') {
+        None => {}
+        Some(0) => return parse_literal(host),
+        // Go: "invalid IP-literal".
+        Some(_) => return None,
     }
+    if let Some(colon) = host.find(':')
+        && !valid_port(&host[colon..])
+    {
+        return None;
+    }
+    unescape(host, Mode::Host)
+}
+
+/// A host in brackets and its port, as Go's `parseHost` reads it: the
+/// address unescaped, and its zone, after "%25", which may escape what a
+/// host may not, must make an IPv6 address Go's `netip.ParseAddr` takes.
+fn parse_literal(host: &str) -> Option<Vec<u8>> {
     let close = host.rfind(']')?;
     let (literal, port) = (&host[1..close], &host[close + 1..]);
     if !valid_port(port) {
         return None;
     }
-    // A zone, after "%25", may escape what a host may not.
     let (address, zone) = literal.split_at(literal.find("%25").unwrap_or(literal.len()));
-    if address.parse::<Ipv6Addr>().is_err() || zone == "%25" {
-        return None;
-    }
-    let zone = unescape(zone, Mode::Zone)?;
     let mut out = Vec::with_capacity(host.len());
     out.push(b'[');
-    out.extend_from_slice(address.as_bytes());
-    out.extend_from_slice(&zone);
+    out.extend(unescape(address, Mode::Host)?);
+    out.extend(unescape(zone, Mode::Zone)?);
+    if !ipv6(&out[1..]) {
+        return None;
+    }
     out.push(b']');
     out.extend_from_slice(port.as_bytes());
     Some(out)
+}
+
+/// Whether Go's `netip.ParseAddr` takes `s` as an IPv6 address, with an
+/// optional zone after `%`. It reads an IPv4 address, which brackets may
+/// not hold, when a `.` comes before any `:`.
+fn ipv6(s: &[u8]) -> bool {
+    if s.iter().find(|&&c| matches!(c, b'.' | b':' | b'%')) != Some(&b':') {
+        return false;
+    }
+    let mut s = match s.iter().position(|&c| c == b'%') {
+        // The zone may be anything but empty.
+        Some(at) if at + 1 == s.len() => return false,
+        Some(at) => &s[..at],
+        None => s,
+    };
+    // The 16-bit fields read, and whether a "::" stood for some.
+    let mut fields = 0;
+    let mut ellipsis = false;
+    if let Some(rest) = s.strip_prefix(b"::") {
+        if rest.is_empty() {
+            return true;
+        }
+        ellipsis = true;
+        s = rest;
+    }
+    while fields < 8 {
+        let digits = s.iter().take_while(|c| c.is_ascii_hexdigit()).count();
+        if !(1..=4).contains(&digits) {
+            return false;
+        }
+        if s.get(digits) == Some(&b'.') {
+            // An IPv4 address, as the last two fields.
+            if !(ellipsis || fields == 6) || fields > 6 || !ipv4(s) {
+                return false;
+            }
+            fields += 2;
+            s = &[];
+            break;
+        }
+        fields += 1;
+        s = &s[digits..];
+        match s {
+            [] => break,
+            [b':', b':', rest @ ..] if !ellipsis => {
+                ellipsis = true;
+                s = rest;
+                if s.is_empty() {
+                    break;
+                }
+            }
+            // A colon and the next field: not the end, nor a second "::".
+            [b':', rest @ ..] if rest.first().is_some_and(|&c| c != b':') => s = rest,
+            _ => return false,
+        }
+    }
+    // A "::" stands for one field at least.
+    s.is_empty() && (fields < 8) == ellipsis
+}
+
+/// Whether `s` is four decimal numbers to 255, without leading zeros,
+/// joined by dots, as Go's `netip` reads the end of an IPv6 address.
+fn ipv4(s: &[u8]) -> bool {
+    let mut parts = 0;
+    s.split(|&c| c == b'.').all(|part| {
+        parts += 1;
+        match part {
+            [b'0'] => true,
+            [b'1'..=b'9', rest @ ..] if rest.len() < 3 && rest.iter().all(u8::is_ascii_digit) => {
+                part.iter().fold(0u32, |n, &c| n * 10 + u32::from(c - b'0')) <= 255
+            }
+            _ => false,
+        }
+    }) && parts == 4
 }
 
 /// Whether `port` is empty, or `:` and digits.
@@ -268,6 +347,37 @@ mod tests {
             ("https://x?only", "https://x/browse/K-1"),
             ("https://a/b", "https://a/browse/K-1"),
             ("https://[::1%25é]", "https://[::1%25%C3%A9]/browse/K-1"),
+            // Every IPv6 address Go's netip takes.
+            ("https://[::]", "https://[::]/browse/K-1"),
+            (
+                "https://[1:2:3:4:5:6:7::]",
+                "https://[1:2:3:4:5:6:7::]/browse/K-1",
+            ),
+            (
+                "https://[::2:3:4:5:6:7:8]",
+                "https://[::2:3:4:5:6:7:8]/browse/K-1",
+            ),
+            (
+                "https://[1:2:3:4:5:6:7:8]",
+                "https://[1:2:3:4:5:6:7:8]/browse/K-1",
+            ),
+            (
+                "https://[FFFF:0abc::1]",
+                "https://[FFFF:0abc::1]/browse/K-1",
+            ),
+            (
+                "https://[::ffff:1.2.3.4]",
+                "https://[::ffff:1.2.3.4]/browse/K-1",
+            ),
+            (
+                "https://[1:2:3:4:5:6:0.0.0.0]",
+                "https://[1:2:3:4:5:6:0.0.0.0]/browse/K-1",
+            ),
+            (
+                "https://[1::255.255.255.255]",
+                "https://[1::255.255.255.255]/browse/K-1",
+            ),
+            ("https://[a::b%25z%20]", "https://[a::b%25z%20]/browse/K-1"),
         ] {
             assert_eq!(page(raw), want, "{raw}");
         }
@@ -308,6 +418,38 @@ mod tests {
             "https://[::1%25a/b]",
             "https://[::1%25%2f]",
             "https://[::1%25%C3%A9]",
+            // A bracket anywhere but first.
+            "https://a[b",
+            "https://x[",
+            "https://[::1][::1]",
+            // What Go's netip refuses.
+            "https://[]",
+            "https://[x]",
+            "https://[:1]",
+            "https://[1:]",
+            "https://[:::]",
+            "https://[1:::2]",
+            "https://[1::2::3]",
+            "https://[00000::]",
+            "https://[1:2:3:4:5:6:7]",
+            "https://[1:2:3:4:5:6:7:8:9]",
+            "https://[1:2:3:4:5:6:7:8::]",
+            "https://[::1:2:3:4:5:6:7:8]",
+            "https://[::%C3%A9]",
+            "https://[%3A%3A1]",
+            "https://[::1%41]",
+            "https://[%25x]",
+            "https://[1.2.3.4]",
+            "https://[1:2:3:4:5:6:7:1.2.3.4]",
+            "https://[1:2:3:4:1.2.3.4]",
+            "https://[::1.2.3]",
+            "https://[::1.2.3.4.5]",
+            "https://[::01.2.3.4]",
+            "https://[::256.0.0.0]",
+            "https://[::1000.0.0.0]",
+            "https://[::1..2.3]",
+            "https://[::1.2.3.]",
+            "https://[::a.2.3.4]",
         ] {
             assert!(site(raw).is_none(), "{raw} was taken");
         }

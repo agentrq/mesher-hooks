@@ -2,49 +2,81 @@
 // This notice may not be modified or removed.
 // SPDX-License-Identifier: Apache-2.0
 
-//! Go's `json.Unmarshal` into a struct, as Go 1.27 does it, for the hook to
-//! read a body exactly as the Go hook did:
+//! Go's `json.Unmarshal` into a struct, as Go 1.27 does it, for a hook to
+//! read a body exactly as the Go hook it was ported from did:
 //!
 //! - a byte that is not part of valid UTF-8, and a `\u` escape of a lone
 //!   surrogate, read as U+FFFD;
 //! - a key names a field in any case (`ACTION` is `action`, `ſ` is `s`), and
 //!   a later key wins over an earlier one;
 //! - an object decodes into what an earlier key of the same name left, so
-//!   their fields merge; `null` leaves a value as it was, and makes a pointer
-//!   nil;
+//!   their fields merge, and an array into the elements an earlier one left;
+//!   `null` leaves a value as it was, and makes a pointer or slice nil;
 //! - a value of the wrong type is an error, but the rest is still decoded;
 //! - containers nest at most 10000 deep.
+//!
+//! A struct is a type that implements [`Fields`]; [`unmarshal`] decodes one.
 
 use std::borrow::Cow;
 
 /// The deepest Go's decoder nests objects and arrays.
-const MAX_DEPTH: usize = 10_000;
+pub const MAX_DEPTH: usize = 10_000;
 
 /// A Go struct that JSON decodes into.
-pub(crate) trait Fields {
+pub trait Fields {
     /// Decodes the value at `d` into the field whose name folds to `name`
     /// (upper case: [`fold`]); false when there is no such field.
     fn field(&mut self, name: &str, d: &mut Decoder<'_>) -> bool;
 }
 
-/// A Go `[]string`, with the strings past its length that a longer earlier
+/// A Go slice, with the elements past its length that a longer earlier
 /// value left in its backing array: Go decodes a later value into them.
-#[derive(Debug, Default)]
-pub(crate) struct Strings {
-    items: Vec<String>,
+#[derive(Debug)]
+pub struct Slice<T> {
+    items: Vec<T>,
     len: usize,
 }
 
-impl Strings {
-    /// The strings.
-    pub(crate) fn as_slice(&self) -> &[String] {
+impl<T> Default for Slice<T> {
+    fn default() -> Self {
+        Self {
+            items: Vec::new(),
+            len: 0,
+        }
+    }
+}
+
+impl<T> Slice<T> {
+    /// The elements.
+    #[must_use]
+    pub fn as_slice(&self) -> &[T] {
         &self.items[..self.len]
     }
 }
 
+/// A Go `[]string`.
+pub type Strings = Slice<String>;
+
+/// The shape of a Go value, for [`Decoder::check`] to tell whether a value
+/// decodes into it without keeping it.
+#[derive(Debug)]
+pub enum Shape {
+    /// A `string`.
+    String,
+    /// An `int` or `int64`.
+    Int,
+    /// A `json.RawMessage`: any value.
+    Raw,
+    /// A struct, or a pointer to one: its fields by folded name.
+    Struct(&'static [(&'static str, Shape)]),
+    /// A slice of the shape.
+    Slice(&'static Shape),
+}
+
 /// `bytes` as text the way Go's decoder reads it: each byte that is not part
 /// of valid UTF-8 becomes U+FFFD. One outside a string is still not JSON.
-pub(crate) fn lossy(bytes: &[u8]) -> Cow<'_, str> {
+#[must_use]
+pub fn lossy(bytes: &[u8]) -> Cow<'_, str> {
     if let Ok(text) = std::str::from_utf8(bytes) {
         return Cow::Borrowed(text);
     }
@@ -60,24 +92,34 @@ pub(crate) fn lossy(bytes: &[u8]) -> Cow<'_, str> {
 
 /// `json` decoded into a `T` as Go's `json.Unmarshal` does it, and whether
 /// Go would have returned no error. Not JSON at all decodes nothing.
-pub(crate) fn unmarshal<T: Fields + Default>(json: &str) -> (T, bool) {
+#[must_use]
+pub fn unmarshal<T: Fields + Default>(json: &str) -> (T, bool) {
     let mut value = T::default();
+    let ok = decode(json, |d| d.object(&mut value));
+    (value, ok)
+}
+
+/// Runs `read` on the value `json` holds, such as [`Decoder::string`] for
+/// Go's `json.Unmarshal` into a string, and says whether Go would have
+/// returned no error. Not JSON at all reads nothing.
+pub fn decode(json: &str, read: impl FnOnce(&mut Decoder<'_>)) -> bool {
     if !valid(json) {
-        return (value, false);
+        return false;
     }
     let mut d = Decoder {
         text: json,
         at: 0,
         failed: false,
     };
-    d.object(&mut value);
-    (value, !d.failed)
+    read(&mut d);
+    !d.failed
 }
 
 /// `key` folded as Go folds a JSON name to find its field: ASCII letters
 /// upper case, `ſ` as `S` and the Kelvin sign as `K`; nothing when another
 /// rune leaves it no field's name, all of which are ASCII.
-fn fold(key: &str) -> Option<String> {
+#[must_use]
+pub fn fold(key: &str) -> Option<String> {
     key.chars()
         .map(|c| match c {
             '\u{17f}' => Some('S'),
@@ -242,10 +284,18 @@ impl Scanner<'_> {
 /// A cursor decoding JSON that [`valid`] passed into Go values, noting a
 /// value of the wrong type as Go's error and going on.
 #[derive(Debug)]
-pub(crate) struct Decoder<'a> {
+pub struct Decoder<'a> {
     text: &'a str,
     at: usize,
     failed: bool,
+}
+
+/// A container [`Decoder::check`] is in.
+enum Open {
+    /// A struct's fields.
+    Struct(&'static [(&'static str, Shape)]),
+    /// A slice's elements.
+    Slice(&'static Shape),
 }
 
 impl<'a> Decoder<'a> {
@@ -265,8 +315,9 @@ impl<'a> Decoder<'a> {
         self.peek()
     }
 
-    /// Past the next value, without nesting deeper on the stack.
-    fn skip(&mut self) {
+    /// Past the next value, whatever it is, without nesting deeper on the
+    /// stack: what Go does with a key no field has.
+    pub fn skip(&mut self) {
         let mut depth = 0usize;
         loop {
             match self.next() {
@@ -320,21 +371,37 @@ impl<'a> Decoder<'a> {
         unquote(&self.text[start..self.at - 1])
     }
 
+    /// Notes Go's error for a value of the wrong type, and goes past it.
+    fn wrong(&mut self) {
+        self.failed = true;
+        self.skip();
+    }
+
     /// A Go `string`.
-    pub(crate) fn string(&mut self, into: &mut String) {
+    pub fn string(&mut self, into: &mut String) {
         match self.next() {
             b'"' => *into = self.read_string(),
             b'n' => self.skip(),
-            _ => {
-                self.failed = true;
-                self.skip();
-            }
+            _ => self.wrong(),
+        }
+    }
+
+    /// A Go `int` or `int64`: a number written as an integer in its range,
+    /// without a fraction or an exponent.
+    pub fn int(&mut self, into: &mut i64) {
+        match self.next() {
+            b'-' | b'0'..=b'9' => match self.raw_text().parse() {
+                Ok(n) => *into = n,
+                Err(_) => self.failed = true,
+            },
+            b'n' => self.skip(),
+            _ => self.wrong(),
         }
     }
 
     /// A string whose `UnmarshalJSON` takes a string, or a number as it is
     /// written; `null` empties it, and another value leaves it.
-    pub(crate) fn id(&mut self, into: &mut String) {
+    pub fn id(&mut self, into: &mut String) {
         match self.next() {
             b'"' => *into = self.read_string(),
             b'n' => {
@@ -347,19 +414,16 @@ impl<'a> Decoder<'a> {
     }
 
     /// A `json.RawMessage`: the value as it is written.
-    pub(crate) fn raw(&mut self, into: &mut String) {
+    pub fn raw(&mut self, into: &mut String) {
         self.raw_text().clone_into(into);
     }
 
     /// A struct, merged into what is there.
-    pub(crate) fn object<T: Fields>(&mut self, into: &mut T) {
+    pub fn object<T: Fields>(&mut self, into: &mut T) {
         match self.next() {
             b'{' => self.at += 1,
             b'n' => return self.skip(),
-            _ => {
-                self.failed = true;
-                return self.skip();
-            }
+            _ => return self.wrong(),
         }
         loop {
             if self.next() == b'}' {
@@ -379,7 +443,7 @@ impl<'a> Decoder<'a> {
     }
 
     /// A pointer to a struct: `null` makes it nil.
-    pub(crate) fn pointer<T: Fields + Default>(&mut self, into: &mut Option<T>) {
+    pub fn pointer<T: Fields + Default>(&mut self, into: &mut Option<T>) {
         if self.next() == b'n' {
             *into = None;
             self.skip();
@@ -389,7 +453,7 @@ impl<'a> Decoder<'a> {
     }
 
     /// A `*string`: `null` makes it nil.
-    pub(crate) fn string_pointer(&mut self, into: &mut Option<String>) {
+    pub fn string_pointer(&mut self, into: &mut Option<String>) {
         if self.next() == b'n' {
             *into = None;
             self.skip();
@@ -398,18 +462,20 @@ impl<'a> Decoder<'a> {
         }
     }
 
-    /// A `[]string`, decoded into the backing array an earlier value left.
-    pub(crate) fn strings(&mut self, into: &mut Strings) {
+    /// A slice, decoded into the backing array an earlier value left: `each`
+    /// decodes one element into what is there.
+    pub fn slice<T: Default>(
+        &mut self,
+        into: &mut Slice<T>,
+        mut each: impl FnMut(&mut Self, &mut T),
+    ) {
         match self.next() {
             b'[' => self.at += 1,
             b'n' => {
-                *into = Strings::default();
+                *into = Slice::default();
                 return self.skip();
             }
-            _ => {
-                self.failed = true;
-                return self.skip();
-            }
+            _ => return self.wrong(),
         }
         let mut len = 0;
         loop {
@@ -418,9 +484,9 @@ impl<'a> Decoder<'a> {
                 break;
             }
             if len == into.items.len() {
-                into.items.push(String::new());
+                into.items.push(T::default());
             }
-            self.string(&mut into.items[len]);
+            each(self, &mut into.items[len]);
             len += 1;
             if self.next() == b',' {
                 self.at += 1;
@@ -429,6 +495,62 @@ impl<'a> Decoder<'a> {
         into.len = len;
         if len == 0 {
             into.items.clear();
+        }
+    }
+
+    /// A `[]string`.
+    pub fn strings(&mut self, into: &mut Strings) {
+        self.slice(into, Self::string);
+    }
+
+    /// Notes Go's error when the next value would not decode into `shape`,
+    /// and goes past it, keeping nothing: for a value nested too deep to
+    /// keep, which this checks without nesting deeper on the stack.
+    pub fn check(&mut self, shape: &'static Shape) {
+        let mut open: Vec<Open> = Vec::new();
+        let mut shape = shape;
+        loop {
+            match (shape, self.next()) {
+                (Shape::Raw, _) | (_, b'n') => self.skip(),
+                (Shape::String, b'"') => self.skip_string(),
+                (Shape::Int, b'-' | b'0'..=b'9') => self.int(&mut 0),
+                (Shape::Struct(fields), b'{') => {
+                    self.at += 1;
+                    open.push(Open::Struct(fields));
+                }
+                (Shape::Slice(item), b'[') => {
+                    self.at += 1;
+                    open.push(Open::Slice(item));
+                }
+                _ => self.wrong(),
+            }
+            // The next value in the innermost container, past the ends of
+            // those it ends.
+            shape = loop {
+                let Some(container) = open.last() else {
+                    return;
+                };
+                match (self.next(), container) {
+                    (b',', _) => self.at += 1,
+                    (b'}' | b']', _) => {
+                        self.at += 1;
+                        open.pop();
+                    }
+                    (_, &Open::Slice(item)) => break item,
+                    (_, &Open::Struct(fields)) => {
+                        let key = fold(&self.read_string());
+                        self.space();
+                        self.at += 1;
+                        match fields
+                            .iter()
+                            .find(|(name, _)| key.as_deref() == Some(*name))
+                        {
+                            Some((_, field)) => break field,
+                            None => self.skip(),
+                        }
+                    }
+                }
+            };
         }
     }
 }

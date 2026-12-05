@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The parts of Sentry's webhook payloads the hook reads, decoded as the Go
-//! hook's structs are ([`crate::gojson`]). Field names are matched folded:
+//! hook's structs are ([`gojson`]). Field names are matched folded:
 //! upper case.
 
-use crate::gojson::{Decoder, Fields, Strings};
+use gojson::{Decoder, Fields, Strings};
 
 /// A delivery: what happened, who did it and what to.
 #[derive(Debug, Default)]

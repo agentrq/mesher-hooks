@@ -8,65 +8,117 @@
 
 use std::fmt::Write as _;
 
-use serde::Deserialize;
-use serde_json::Value;
-
-use crate::json::{int, object, object_or_default, objects, string};
+use gojson::{Decoder, Fields, Shape, Slice};
 
 /// How deep a document is walked; real ones are a few deep.
 const MAX_DEPTH: usize = 32;
+
+/// How deep a document's nodes are kept: a list or table at [`MAX_DEPTH`]
+/// reads the nodes two further in. Deeper ones are only checked, as Go
+/// fails on a value of the wrong type anywhere, without nesting deeper on
+/// the stack: a body may nest 10000 deep.
+const KEPT: usize = MAX_DEPTH + 2;
 
 /// The milliseconds in a day.
 const DAY: i64 = 86_400_000;
 
 /// A node of a document.
-#[derive(Debug, Default, Deserialize)]
-#[serde(default)]
+#[derive(Debug, Default)]
 struct Node {
     /// What it is, such as `paragraph` or `text`.
-    #[serde(rename = "type", deserialize_with = "string")]
     kind: String,
     /// A text node's text.
-    #[serde(deserialize_with = "string")]
     text: String,
     /// The nodes in it.
-    #[serde(deserialize_with = "objects")]
-    content: Vec<Node>,
+    content: Slice<Node>,
     /// What it says of itself.
-    #[serde(deserialize_with = "object_or_default")]
     attrs: Attrs,
+    /// How deep in the document it is: 0 for its root.
+    depth: usize,
 }
+
+impl Fields for Node {
+    fn field(&mut self, name: &str, d: &mut Decoder<'_>) -> bool {
+        match name {
+            "TYPE" => d.string(&mut self.kind),
+            "TEXT" => d.string(&mut self.text),
+            "CONTENT" if self.depth < KEPT => {
+                let depth = self.depth + 1;
+                d.slice(&mut self.content, |d, node| {
+                    node.depth = depth;
+                    d.object(node);
+                });
+            }
+            "CONTENT" => d.check(&CONTENT),
+            "ATTRS" => d.object(&mut self.attrs),
+            _ => return false,
+        }
+        true
+    }
+}
+
+/// A node's content, as [`Node`] reads it, for a node too deep to keep.
+static CONTENT: Shape = Shape::Slice(&NODE);
+
+/// A node, as [`Node`] and [`Attrs`] read it.
+static NODE: Shape = Shape::Struct(&[
+    ("TYPE", Shape::String),
+    ("TEXT", Shape::String),
+    ("CONTENT", Shape::Slice(&NODE)),
+    (
+        "ATTRS",
+        Shape::Struct(&[
+            ("TEXT", Shape::String),
+            ("SHORTNAME", Shape::String),
+            ("URL", Shape::String),
+            ("LEVEL", Shape::Int),
+            ("TIMESTAMP", Shape::Raw),
+        ]),
+    ),
+]);
 
 /// A node's attributes the hook reads.
-#[derive(Debug, Default, Deserialize)]
-#[serde(default)]
+#[derive(Debug, Default)]
 struct Attrs {
     /// A mention's, status's or emoji's text.
-    #[serde(deserialize_with = "string")]
     text: String,
     /// An emoji's short name, such as `:smile:`.
-    #[serde(rename = "shortName", deserialize_with = "string")]
     short_name: String,
     /// A card's link.
-    #[serde(deserialize_with = "string")]
     url: String,
     /// A heading's level.
-    #[serde(deserialize_with = "int")]
     level: i64,
-    /// A date's milliseconds since 1970, as a number or text.
-    timestamp: Value,
+    /// The JSON of a date's milliseconds since 1970, a number or text.
+    timestamp: String,
 }
 
-/// A description or comment as plain text: text as it is, trimmed; a
-/// document flattened; anything else nothing.
-pub(crate) fn text(raw: &Value) -> String {
-    if let Value::String(s) = raw {
+impl Fields for Attrs {
+    fn field(&mut self, name: &str, d: &mut Decoder<'_>) -> bool {
+        match name {
+            "TEXT" => d.string(&mut self.text),
+            "SHORTNAME" => d.string(&mut self.short_name),
+            "URL" => d.string(&mut self.url),
+            "LEVEL" => d.int(&mut self.level),
+            "TIMESTAMP" => d.raw(&mut self.timestamp),
+            _ => return false,
+        }
+        true
+    }
+}
+
+/// The JSON of a description or comment, as plain text: text as it is,
+/// trimmed; a document flattened; anything else, or a document Go cannot
+/// read, nothing.
+pub(crate) fn text(raw: &str) -> String {
+    // null too, which Go reads as an empty string.
+    let mut s = String::new();
+    if gojson::decode(raw, |d| d.string(&mut s)) {
         return s.trim().to_owned();
     }
-    // null too, which Go reads as an empty string.
-    let Ok(Some(doc)) = object::<_, Node>(raw) else {
+    let (doc, ok) = gojson::unmarshal::<Node>(raw);
+    if !ok {
         return String::new();
-    };
+    }
     let mut out = String::new();
     write(&mut out, &doc, "", 0);
     squeeze(&out).trim().to_owned()
@@ -114,22 +166,22 @@ fn write(out: &mut String, node: &Node, indent: &str, depth: usize) {
             out.push('\n');
             out.push_str(&"######"[..level(node.attrs.level)]);
             out.push(' ');
-            children(out, &node.content, indent, depth);
+            children(out, node.content.as_slice(), indent, depth);
             out.push_str("\n\n");
         }
         "codeBlock" => {
             out.push_str("\n```\n");
-            children(out, &node.content, indent, depth);
+            children(out, node.content.as_slice(), indent, depth);
             out.push_str("\n```\n");
         }
         "bulletList" | "orderedList" => list(out, node, indent, depth),
         "tableRow" => {
-            for (i, cell) in node.content.iter().enumerate() {
+            for (i, cell) in node.content.as_slice().iter().enumerate() {
                 if i > 0 {
                     out.push_str(" | ");
                 }
                 let mut text = String::new();
-                for c in &cell.content {
+                for c in cell.content.as_slice() {
                     write(&mut text, c, "", depth + 2);
                 }
                 for (j, word) in text.split_whitespace().enumerate() {
@@ -141,11 +193,11 @@ fn write(out: &mut String, node: &Node, indent: &str, depth: usize) {
             }
             out.push('\n');
         }
-        "inline" => children(out, &node.content, indent, depth),
+        "inline" => children(out, node.content.as_slice(), indent, depth),
         _ => {
             // doc, paragraph, blockquote, panel, table, media and nodes added
             // later: their text, as a block of its own.
-            children(out, &node.content, indent, depth);
+            children(out, node.content.as_slice(), indent, depth);
             out.push_str("\n\n");
         }
     }
@@ -168,18 +220,18 @@ fn children(out: &mut String, content: &[Node], indent: &str, depth: usize) {
 fn list(out: &mut String, node: &Node, indent: &str, depth: usize) {
     let nested = format!("{indent}  ");
     out.push('\n');
-    for (i, item) in node.content.iter().enumerate() {
+    for (i, item) in node.content.as_slice().iter().enumerate() {
         out.push_str(indent);
         if node.kind == "orderedList" {
             let _ = write!(out, "{}. ", i + 1);
         } else {
             out.push_str("- ");
         }
-        for c in &item.content {
+        for c in item.content.as_slice() {
             if c.kind == "paragraph" {
                 // As an inline node of the paragraph's content, two deeper.
                 if depth + 2 <= MAX_DEPTH {
-                    children(out, &c.content, &nested, depth + 2);
+                    children(out, c.content.as_slice(), &nested, depth + 2);
                 }
             } else {
                 write(out, c, &nested, depth + 2);
@@ -189,12 +241,18 @@ fn list(out: &mut String, node: &Node, indent: &str, depth: usize) {
     }
 }
 
-/// A date node's timestamp, milliseconds as a number or text, as a day
-/// (`2006-01-02`, in UTC); nothing when it is no integer.
-fn date(raw: &Value) -> String {
-    let ms = match raw {
-        Value::Number(_) => int(raw).ok(),
-        Value::String(s) => s.parse::<i64>().ok(),
+/// The JSON of a date node's timestamp, milliseconds as a number or text,
+/// as a day (`2006-01-02`, in UTC); nothing when it is no integer. Go reads
+/// it as a `json.Number`, or else a string, and takes either's text with
+/// `strconv.ParseInt`, which also takes a sign: `"+1"`.
+fn date(raw: &str) -> String {
+    let ms = match raw.as_bytes().first() {
+        Some(b'-' | b'0'..=b'9') => raw.parse::<i64>().ok(),
+        Some(b'"') => {
+            let mut s = String::new();
+            gojson::decode(raw, |d| d.string(&mut s));
+            s.parse::<i64>().ok()
+        }
         _ => None,
     };
     ms.map_or_default(day)
@@ -220,12 +278,10 @@ fn day(ms: i64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::{Value, from_str, json};
-
     use super::{date, text};
 
     fn flat(raw: &str) -> String {
-        text(&from_str(raw).unwrap())
+        text(raw)
     }
 
     #[test]
@@ -239,11 +295,24 @@ mod tests {
             // A document Go cannot read is nothing.
             (r#"{"type":"doc","content":[{"type":"text","text":1}]}"#, ""),
             (r#"{"type":"doc","content":[["text"]]}"#, ""),
+            (r#"{"type":"doc","attrs":{"level":"1"}}"#, ""),
+            (r#"{"type":"doc","content":{}}"#, ""),
+            // Bytes that were not UTF-8, and a lone surrogate, are U+FFFD.
+            ("\"a\u{fffd}\\ud800\"", "a\u{fffd}\u{fffd}"),
+            // Keys in any case; a later one wins.
+            (
+                r#"{"TYPE":"doc","Content":[{"type":"text","text":"a","ſext":"b"}]}"#,
+                "a",
+            ),
+            (
+                r#"{"type":"doc","content":[{"type":"text","text":"a","TEXT":"b"}]}"#,
+                "b",
+            ),
         ] {
             assert_eq!(flat(raw), want, "text({raw})");
         }
         // Go's empty raw message: a field that was not sent.
-        assert_eq!(text(&Value::Null), "");
+        assert_eq!(text(""), "");
     }
 
     #[test]
@@ -315,6 +384,7 @@ mod tests {
     #[test]
     fn dates() {
         for (raw, want) in [
+            ("", ""),
             ("1735689600000", "2025-01-01"),
             (r#""1735689600000""#, "2025-01-01"),
             (r#""+1735689600000""#, "2025-01-01"),
@@ -332,66 +402,90 @@ mod tests {
             ("253402300800000", "10000-01-01"),
             ("9223372036854775807", "292278994-08-17"),
             ("-9223372036854775808", "-292275055-05-16"),
+            (r#""\u0031\u0032""#, "1970-01-01"),
+            (r#""1e3""#, ""),
+            ("true", ""),
         ] {
-            let value: Value = from_str(raw).unwrap();
-            assert_eq!(date(&value), want, "date({raw})");
+            assert_eq!(date(raw), want, "date({raw})");
         }
     }
 
     #[test]
     fn heading_levels_are_bounded() {
-        for (level, want) in [
-            (json!(0), "# H"),
-            (json!(9), "###### H"),
-            (json!(null), "# H"),
-        ] {
-            let doc = json!({"type":"doc","content":[{"type":"heading","attrs":{"level":level},"content":[{"type":"text","text":"H"}]}]});
+        for (level, want) in [("0", "# H"), ("9", "###### H"), ("null", "# H")] {
+            let doc = format!(
+                r#"{{"type":"doc","content":[{{"type":"heading","attrs":{{"level":{level}}},"content":[{{"type":"text","text":"H"}}]}}]}}"#
+            );
             assert_eq!(text(&doc), want, "level {level}");
         }
-        let doc = json!({"type":"doc","content":[{"type":"heading","attrs":{"level":1.5}}]});
-        assert_eq!(text(&doc), "");
+        let doc = r#"{"type":"doc","content":[{"type":"heading","attrs":{"level":1.5}}]}"#;
+        assert_eq!(text(doc), "");
     }
 
-    /// `depth` blockquotes around a text node, built without a parser, which
-    /// would stop at 128 levels.
-    fn nested(depth: usize, word: &str) -> Value {
-        let mut doc = json!({"type":"text","text":word});
-        for _ in 0..depth {
-            doc = json!({"type":"blockquote","content":[doc]});
-        }
-        doc
+    /// `depth` blockquotes around `inner`.
+    fn nested(depth: usize, inner: &str) -> String {
+        let open = r#"{"type":"blockquote","content":["#;
+        format!("{}{inner}{}", open.repeat(depth), "]}".repeat(depth))
     }
 
-    // A document nested deeper than any real one is cut off, not walked.
+    /// `depth` blockquotes around a text node of `word`.
+    fn quoted(depth: usize, word: &str) -> String {
+        nested(depth, &format!(r#"{{"type":"text","text":"{word}"}}"#))
+    }
+
+    // A document nested deeper than any real one is cut off, not walked, but
+    // still read to its end: a value of the wrong type anywhere in it makes
+    // it nothing, as in Go. 4999 levels are 9998 deep, which Go reads.
     #[test]
     fn deep_documents_stop() {
-        // Reading a node per level takes stack: more than a test thread's.
-        std::thread::Builder::new()
-            .stack_size(64 << 20)
-            .spawn(|| {
-                assert_eq!(text(&nested(200, "deep")), "");
-                assert_eq!(text(&nested(5, "near")), "near");
-                assert_eq!(text(&nested(32, "edge")), "edge");
-                assert_eq!(text(&nested(33, "past")), "");
-            })
-            .unwrap()
-            .join()
-            .unwrap();
+        assert_eq!(text(&quoted(200, "deep")), "");
+        assert_eq!(text(&quoted(5, "near")), "near");
+        assert_eq!(text(&quoted(32, "edge")), "edge");
+        assert_eq!(text(&quoted(33, "past")), "");
+        let text_node = r#"{"type":"text","text":"t"}"#;
+        let deep = |inner: &str| {
+            format!(
+                r#"{{"type":"doc","content":[{text_node},{}]}}"#,
+                nested(4998, inner)
+            )
+        };
+        assert_eq!(text(&deep("null")), "t");
+        assert_eq!(
+            text(&deep(
+                r#"{"TEXT":"x","Content":null,"x":[1],"attrs":{"level":-2,"timestamp":1}}"#
+            )),
+            "t"
+        );
+        for wrong in [
+            "1",
+            r#"{"text":1}"#,
+            r#"{"content":{}}"#,
+            r#"{"attrs":[]}"#,
+            r#"{"attrs":{"level":1.5}}"#,
+            r#"{"attrs":{"level":"1"}}"#,
+            r#"{"attrs":{"url":true}}"#,
+        ] {
+            assert_eq!(text(&deep(wrong)), "", "{wrong}");
+        }
+        // One level more than Go reads.
+        assert_eq!(text(&nested(5000, text_node)), "");
     }
 
     // A list's paragraph is two deeper than the list: one too deep is not
     // written, though its item's marker is.
     #[test]
     fn deep_lists_stop() {
-        let list = |inner: Value| {
-            json!({"type":"bulletList","content":[{"type":"listItem","content":[
-                {"type":"paragraph","content":[{"type":"text","text":"item"}]}, inner]}]})
+        let list = |inner: String| {
+            format!(
+                r#"{{"type":"bulletList","content":[{{"type":"listItem","content":[
+                {{"type":"paragraph","content":[{{"type":"text","text":"item"}}]}}, {inner}]}}]}}"#
+            )
         };
-        let mut doc = json!(null);
+        let mut doc = "null".to_owned();
         for _ in 0..16 {
             doc = list(doc);
         }
-        let flat = text(&json!({"type":"doc","content":[doc]}));
+        let flat = text(&format!(r#"{{"type":"doc","content":[{doc}]}}"#));
         assert_eq!(flat.matches("item").count(), 15);
         assert!(
             flat.ends_with(&format!("item\n{}-", "  ".repeat(15))),
