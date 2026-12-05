@@ -53,14 +53,3 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - run: scripts/ci.sh test coverage build
-
-  # cargo deny (deny.toml): advisories, licences, bans, sources.
-  deny:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
-        with:
-          tool: cargo-deny
-      - run: scripts/ci.sh deny

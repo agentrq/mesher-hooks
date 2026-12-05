@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # cargo deny check: RustSec advisories, licences, bans and sources.
-# Run locally with scripts/ci.sh deny; .github/workflows/ci.yml runs the
-# same check.
+# Run locally with scripts/ci.sh deny; .github/workflows/license-review.yml
+# runs the same check.
 
 [graph]
 all-features = true

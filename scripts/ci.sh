@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # The checks a change must pass, and the build of the hooks.
-# .github/workflows/ci.yml and release.yml run the same jobs.
+# .github/workflows/ci.yml, license-review.yml (deny) and release.yml run the
+# same jobs.
 #
 #   scripts/ci.sh                every check (notice fmt clippy test coverage deny)
 #   scripts/ci.sh fmt clippy     only those
