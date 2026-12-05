@@ -949,15 +949,16 @@ fn a_body_of_the_wrong_shape_is_not_json() {
             "{body}"
         );
     }
-    // A field the hook does not read is skipped however deep, as Go skips
-    // it (to 10000 levels). One it reads is read to 128 levels, by
-    // serde_json, where Go reads 10000.
-    let deep = format!("{}{}", "[".repeat(200), "]".repeat(200));
-    none(&handle(&automation(&format!(r#"{{"x":{deep}}}"#))));
-    let output = handle(&automation(&format!(
-        r#"{{{ACTOR},"issue":{{"key":"ABC-1","fields":{{{MINE},"description":{deep}}}}}}}"#
-    )));
+    // Any value is read to 10000 levels, as Go reads it, and no deeper.
+    let deep = |depth: usize| format!("{}{}", "[".repeat(depth), "]".repeat(depth));
+    none(&handle(&automation(&format!(r#"{{"x":{}}}"#, deep(9999)))));
+    let output = handle(&automation(&format!(r#"{{"x":{}}}"#, deep(10_000))));
     assert_eq!(output.reason, "the body is not JSON");
+    let output = handle(&automation(&format!(
+        r#"{{{ACTOR},"issue":{{"key":"ABC-1","fields":{{{MINE},"description":{}}}}}}}"#,
+        deep(9997)
+    )));
+    assert_eq!(text(one(&output)), "Jira issue ABC-1 sent by Uma: ");
     // A description that is no document is no description.
     let output = handle(&automation(&format!(
         r#"{{{ACTOR},"issue":{{"key":"ABC-1","fields":{{{MINE},"description":[1]}}}}}}"#

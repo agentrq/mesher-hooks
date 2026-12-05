@@ -45,6 +45,11 @@ fn main() {
 See the [SDK's documentation](https://github.com/agentrq/mesher-sdks/tree/main/crates/mesher-hook-sdk)
 for the contract. Every line of a hook is covered by its tests.
 
+A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
+struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an
+earlier one, bytes that are not UTF-8 as U+FFFD, 10000 levels deep. Check a port by running it and
+the Go hook (built natively) on thousands of generated requests: their answers must not differ.
+
 ## Licence
 
 [Apache-2.0](LICENSE).
