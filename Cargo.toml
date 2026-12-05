@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["hooks/github", "hooks/jira", "hooks/sentry"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/agentrq/mesher-hooks"
+publish = false
+
+[workspace.dependencies]
+mesher-hook-sdk = { git = "https://github.com/agentrq/mesher-sdks", rev = "a03e218cd5e05e082e1ce51c68c3077ff573992f" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+
+[profile.dev]
+debug = false
+
+# A hook has 32 MiB and 250 ms per request: small and fast.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

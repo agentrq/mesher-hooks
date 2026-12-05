@@ -1,0 +1,21 @@
+[package]
+name = "mesher-hook-jira"
+description = "The Jira Cloud webhook hook: checks a signature or bearer token and turns issues and comments into events an agent can act on."
+version = "1.4.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mesher-hook-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "jira"
+path = "src/main.rs"

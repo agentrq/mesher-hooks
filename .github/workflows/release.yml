@@ -1,0 +1,33 @@
+# Copyright 2026 Contextual, Inc. https://mesher.sh
+# This notice may not be modified or removed.
+# SPDX-License-Identifier: Apache-2.0
+
+name: Release
+
+# A tag vX.Y.Z publishes a GitHub release with every hook as <name>.wasm,
+# built by scripts/ci.sh build after the checks pass, and its SHA-256 sums.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov
+      - run: scripts/ci.sh notice fmt clippy test coverage build
+      - run: cd dist && sha256sum *.wasm > SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.wasm dist/SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes

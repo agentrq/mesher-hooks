@@ -1,0 +1,50 @@
+# mesher hooks
+
+Webhook hooks for [mesher.sh](https://mesher.sh) and [AgentRQ](https://agentrq.com): each turns a
+request from an outside service into events an agent can act on. A hook is a WASI preview1 command
+(`wasm32-wasip1`) the host runs in a sandbox: no files, no network, no environment, 32 MiB of memory
+and 250 ms per request. The same `.wasm` runs on both hosts.
+
+| Hook | Checks | Writes |
+| --- | --- | --- |
+| [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
+| [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
+| [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
+
+They are Rust ports of AgentRQ's built-in Go hooks, event for event, and are built on
+`mesher-hook-sdk` from [agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also
+holds the `generic` hook mesher.sh embeds.
+
+## Use
+
+Each [release](https://github.com/agentrq/mesher-hooks/releases) carries every hook as
+`<name>.wasm`, with `SHA256SUMS`. Upload one as a hook in mesher.sh or AgentRQ, then register it with
+its inputs (its secret first).
+
+## Build and check
+
+```sh
+scripts/ci.sh            # licence notice, fmt, clippy (host + wasm32-wasip1), tests, 100% line coverage, cargo deny
+scripts/ci.sh build      # dist/<name>.wasm
+```
+
+`cargo llvm-cov` and `cargo deny` are needed for the `coverage` and `deny` jobs. A tag `vX.Y.Z`
+publishes a release (`.github/workflows/release.yml`).
+
+## Writing one
+
+A hook is a crate under `hooks/<name>` with a library (`manifest()` and `handle()`, tested on the
+host) and a binary `<name>` that runs them:
+
+```rust
+fn main() {
+    std::process::exit(mesher_hook_sdk::run(&my_hook::manifest(), my_hook::handle));
+}
+```
+
+See the [SDK's documentation](https://github.com/agentrq/mesher-sdks/tree/main/crates/mesher-hook-sdk)
+for the contract. Every line of a hook is covered by its tests.
+
+## Licence
+
+[Apache-2.0](LICENSE).
