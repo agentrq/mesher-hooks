@@ -5,7 +5,7 @@
 name: Licence review
 
 # Every dependency must carry a licence that can ship inside these Apache-2.0
-# hooks, with no known vulnerability and only from crates.io or mesher-sdks.
+# hooks, with no known vulnerability and only from crates.io.
 # `cargo deny check` (deny.toml) checks the whole of Cargo.lock: run it locally
 # with scripts/ci.sh deny. The weekly run catches advisories published since
 # the last change. Not filtered by path: a run that skips the file somebody

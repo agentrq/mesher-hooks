@@ -12,8 +12,9 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
 
 They are Rust ports of AgentRQ's built-in Go hooks, event for event, and are built on
-`mesher-hook-sdk` from [agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also
-holds the `generic` hook mesher.sh embeds.
+[`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
+[agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also holds the `generic` hook
+mesher.sh embeds.
 
 ## Use
 
@@ -42,7 +43,7 @@ fn main() {
 }
 ```
 
-See the [SDK's documentation](https://github.com/agentrq/mesher-sdks/tree/main/crates/mesher-hook-sdk)
+See the [SDK's documentation](https://docs.rs/mesher-hook-sdk)
 for the contract. Every line of a hook is covered by its tests.
 
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a

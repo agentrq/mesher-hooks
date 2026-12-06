@@ -135,7 +135,8 @@ dependencies = [
 [[package]]
 name = "mesher-hook-sdk"
 version = "0.1.0"
-source = "git+https://github.com/agentrq/mesher-sdks?rev=a03e218cd5e05e082e1ce51c68c3077ff573992f#a03e218cd5e05e082e1ce51c68c3077ff573992f"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc695ff0467a32c7b69bc45d675a1fc8efe0ba0526ce2580abef20a1b86b3687"
 dependencies = [
  "base64",
  "hmac",
