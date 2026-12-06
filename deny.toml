@@ -48,6 +48,4 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# The SDK the hooks are built on.
-allow-git = ["https://github.com/agentrq/mesher-sdks"]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
