@@ -1,0 +1,47 @@
+{
+  "abiVersion": 1,
+  "name": "grafana",
+  "version": "1.0.0",
+  "description": "Grafana Alerting: an alert firing or resolved. Checks the webhook's HMAC-SHA256 signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret: the webhook's HMAC Signature secret in Grafana",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "signatureHeader",
+      "label": "The HMAC Signature header (empty is X-Grafana-Alerting-Signature)",
+      "placeholder": "X-Grafana-Alerting-Signature",
+      "type": "string"
+    },
+    {
+      "name": "timestampHeader",
+      "label": "The HMAC Signature timestamp header, as set in Grafana (empty when none is set)",
+      "placeholder": "X-Grafana-Alerting-Timestamp",
+      "type": "string"
+    },
+    {
+      "name": "labels",
+      "label": "Labels the alert must have, each name=value (empty is every alert)",
+      "placeholder": "team=blue, severity=critical",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "alert.firing",
+      "description": "An alert is firing"
+    },
+    {
+      "name": "alert.resolved",
+      "description": "An alert was resolved"
+    }
+  ]
+}

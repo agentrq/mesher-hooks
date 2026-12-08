@@ -273,6 +273,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-grafana"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-jira"
 version = "1.4.0"
 dependencies = [
