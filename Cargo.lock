@@ -349,6 +349,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-rootly"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-sdk"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
