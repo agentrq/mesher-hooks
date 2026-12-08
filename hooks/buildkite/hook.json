@@ -1,0 +1,50 @@
+{
+  "abiVersion": 1,
+  "name": "buildkite",
+  "version": "1.0.0",
+  "description": "Buildkite builds that failed, passed or were canceled, and failed jobs. Checks X-Buildkite-Signature or X-Buildkite-Token.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Webhook token (the webhook's Token in Buildkite, sent as X-Buildkite-Signature or X-Buildkite-Token)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "pipelines",
+      "label": "Pipelines, as slug globs such as deploy-* (empty is every pipeline)",
+      "placeholder": "my-pipeline",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "branches",
+      "label": "Branches, as globs such as release/* (empty is every branch)",
+      "placeholder": "main, release/*",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "build.failed",
+      "description": "A build finished failed"
+    },
+    {
+      "name": "build.passed",
+      "description": "A build finished passed"
+    },
+    {
+      "name": "build.canceled",
+      "description": "A build finished canceled"
+    },
+    {
+      "name": "job.failed",
+      "description": "A job finished failed or timed out"
+    }
+  ]
+}
