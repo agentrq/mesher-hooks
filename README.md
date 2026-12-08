@@ -9,10 +9,12 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | --- | --- | --- |
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`betterstack`](hooks/betterstack) | `X-Hook-Token` custom header (Better Stack does not sign webhooks) | `incident.started`, `incident.acknowledged`, `incident.resolved`, from the body template in its README; optionally only for some monitors |
+| [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `push`; narrowed by repository, branch and author globs |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
 | [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
+| [`honeycomb`](hooks/honeycomb) | `X-Honeycomb-Webhook-Token` (the webhook's Shared Secret; Honeycomb does not sign webhooks) | `trigger.fired`, `trigger.resolved`, `slo.burning`, `slo.recovered`, from the payload templates in its README; narrowed by trigger or SLO names and datasets |
 | [`incident-io`](hooks/incident-io) | `webhook-signature` (Svix: `webhook-id`, `webhook-timestamp` within 5 minutes) | `incident.created`, `incident.status_changed`, `incident.resolved`, `follow_up.created`; optionally only for some severities and incident types |
 | [`grafana`](hooks/grafana) | HMAC-SHA256 signature header (`X-Grafana-Alerting-Signature` by default), with a signed timestamp header when set | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`heroku`](hooks/heroku) | `Heroku-Webhook-Hmac-SHA256` (base64 HMAC-SHA256 of the body) | `build.failed`, `build.succeeded`, `release.failed`, `release.succeeded`, `dyno.crashed`; optionally only for some apps |
@@ -43,6 +45,11 @@ select **Generate signing token** and paste that `whsec_…` token as the hook's
 GitLab before 19.0, paste the webhook's **Secret token**), and tick the triggers it reads: push,
 work item (issue), merge request, job, pipeline and release events. Leave **Custom webhook
 template** empty: the hook reads GitLab's own payloads.
+
+For `bitbucket`, add a webhook to the repository (**Settings**, **Webhooks** under Workflow, **Add
+webhook**) with the hook's URL, enter a **Secret** (or **Generate secret**) and paste it as the hook's `secret`,
+and choose the triggers it reads from the full list: repository push, build status created and
+updated, pull request created, changes request created and comment created.
 
 ## Build and check
 

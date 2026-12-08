@@ -1,0 +1,65 @@
+{
+  "abiVersion": 1,
+  "name": "bitbucket",
+  "version": "1.0.0",
+  "description": "Bitbucket Cloud build statuses, pull requests and pushes. Checks X-Hub-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Webhook secret (the webhook's Secret in Bitbucket)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "repositories",
+      "label": "Repositories, as globs such as my-workspace/* (empty is all)",
+      "placeholder": "my-workspace/my-repo",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "branches",
+      "label": "Branches pushed to or pull requests target, as globs such as release/* (empty is every branch; build statuses name no branch)",
+      "placeholder": "main, release/*",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "authors",
+      "label": "Pull request authors and pushers, as Bitbucket nicknames (empty is anyone)",
+      "placeholder": "user_name",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "ci.failed",
+      "description": "A build status on a commit is FAILED"
+    },
+    {
+      "name": "ci.succeeded",
+      "description": "A build status on a commit is SUCCESSFUL"
+    },
+    {
+      "name": "pr.opened",
+      "description": "A pull request was created"
+    },
+    {
+      "name": "pr.changes_requested",
+      "description": "Changes were requested on a pull request"
+    },
+    {
+      "name": "pr.commented",
+      "description": "A pull request was commented on"
+    },
+    {
+      "name": "push",
+      "description": "Commits were pushed to a branch"
+    }
+  ]
+}
