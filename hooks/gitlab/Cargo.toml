@@ -1,0 +1,24 @@
+[package]
+name = "mesher-hook-gitlab"
+description = "The GitLab hook: checks the webhook's signing token (webhook-signature) or secret token (X-Gitlab-Token) and turns pipelines, failed jobs, merge requests, issues, releases and pushes into events."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64 = "0.23"
+hmac = "0.13"
+mesher-hook-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+
+[[bin]]
+name = "gitlab"
+path = "src/main.rs"

@@ -8,10 +8,12 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | Hook | Checks | Writes |
 | --- | --- | --- |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
+| [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
 
-They are Rust ports of AgentRQ's built-in Go hooks, event for event, and are built on
+`github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event;
+`gitlab` is new. All are built on
 [`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
 [agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also holds the `generic` hook
 mesher.sh embeds.
@@ -21,6 +23,12 @@ mesher.sh embeds.
 Each [release](https://github.com/agentrq/mesher-hooks/releases) carries every hook as
 `<name>.wasm`, with `SHA256SUMS`. Upload one as a hook in mesher.sh or AgentRQ, then register it with
 its inputs (its secret first).
+
+For `gitlab`, give the GitLab webhook (project or group **Settings > Webhooks**) the hook's URL,
+select **Generate signing token** and paste that `whsec_…` token as the hook's `token` (or, on a
+GitLab before 19.0, paste the webhook's **Secret token**), and tick the triggers it reads: push,
+work item (issue), merge request, job, pipeline and release events. Leave **Custom webhook
+template** empty: the hook reads GitLab's own payloads.
 
 ## Build and check
 

@@ -124,6 +124,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-gitlab"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-jira"
 version = "1.4.0"
 dependencies = [
