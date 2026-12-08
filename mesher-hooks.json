@@ -11,6 +11,7 @@
     { "manifest": "hooks/incident-io/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
+    { "manifest": "hooks/newrelic/hook.json" },
     { "manifest": "hooks/pagerduty/hook.json" },
     { "manifest": "hooks/rootly/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
