@@ -1,0 +1,68 @@
+{
+  "abiVersion": 1,
+  "name": "azure-devops",
+  "version": "1.0.0",
+  "description": "Azure DevOps builds and failed pipeline stages, new pull requests and comments, and new work items. Checks the subscription's basic authentication.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "username",
+      "label": "Username (the Web Hooks subscription's basic authentication username)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "password",
+      "label": "Password (the Web Hooks subscription's basic authentication password)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Projects, as name globs such as Fabrikam* (empty is every project; events that name no project, such as pipeline stages, are not narrowed)",
+      "placeholder": "Fabrikam",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "repositories",
+      "label": "Repositories, as name globs (empty is every repository; events that name no repository, such as work items, are not narrowed)",
+      "placeholder": "web, api-*",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "build.failed",
+      "description": "A build completed failed"
+    },
+    {
+      "name": "build.partially_succeeded",
+      "description": "A build completed partially succeeded"
+    },
+    {
+      "name": "build.succeeded",
+      "description": "A build completed succeeded"
+    },
+    {
+      "name": "stage.failed",
+      "description": "A pipeline run stage completed failed"
+    },
+    {
+      "name": "pr.created",
+      "description": "A pull request was created"
+    },
+    {
+      "name": "pr.commented",
+      "description": "A pull request was commented on"
+    },
+    {
+      "name": "workitem.created",
+      "description": "A work item was created"
+    }
+  ]
+}
