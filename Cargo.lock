@@ -421,6 +421,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-opsgenie"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-pagerduty"
 version = "1.0.0"
 dependencies = [
