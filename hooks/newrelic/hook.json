@@ -1,0 +1,46 @@
+{
+  "abiVersion": 1,
+  "name": "newrelic",
+  "version": "1.0.0",
+  "description": "New Relic alert issues: activated, acknowledged, closed. Checks the Authorization bearer token.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook destination's Bearer Token authorization",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "priorities",
+      "label": "Issue priorities (empty is every issue)",
+      "placeholder": "CRITICAL, HIGH",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "policies",
+      "label": "Alert policy names, one of which the issue must have (empty is every issue)",
+      "placeholder": "Production services",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issue.activated",
+      "description": "An issue was activated"
+    },
+    {
+      "name": "issue.acknowledged",
+      "description": "An issue was acknowledged"
+    },
+    {
+      "name": "issue.closed",
+      "description": "An issue was closed"
+    }
+  ]
+}
