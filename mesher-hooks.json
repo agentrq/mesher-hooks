@@ -3,6 +3,7 @@
   "hooks": [
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/github/hook.json" },
+    { "manifest": "hooks/grafana/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
     { "manifest": "hooks/pagerduty/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
