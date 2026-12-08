@@ -1,0 +1,85 @@
+{
+  "abiVersion": 1,
+  "name": "gitlab",
+  "version": "1.0.0",
+  "description": "Pipelines, failed jobs, merge requests, issues, releases and pushes. Checks webhook-signature (signing token) or X-Gitlab-Token (secret token).",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "The webhook's signing token (whsec_…, recommended) or its secret token",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Projects, as path globs such as my-group/* (empty is all)",
+      "placeholder": "my-group/my-project",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "branches",
+      "label": "Branches, as globs such as release/* (empty is every branch)",
+      "placeholder": "main, release/*",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "labels",
+      "label": "Labels for mr.labeled (empty is any label)",
+      "placeholder": "code-review",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "users",
+      "label": "Who acted, as GitLab usernames: who opened, labeled, pushed or ran it (empty is anyone; releases carry no user)",
+      "placeholder": "jsmith",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "pipeline.failed",
+      "description": "A pipeline failed"
+    },
+    {
+      "name": "pipeline.succeeded",
+      "description": "A pipeline succeeded"
+    },
+    {
+      "name": "job.failed",
+      "description": "A job failed, one that is not allowed to fail"
+    },
+    {
+      "name": "mr.opened",
+      "description": "A merge request was opened"
+    },
+    {
+      "name": "mr.review_requested",
+      "description": "A review was requested or re-requested on a merge request"
+    },
+    {
+      "name": "mr.labeled",
+      "description": "A label was added to a merge request"
+    },
+    {
+      "name": "issue.opened",
+      "description": "An issue was opened"
+    },
+    {
+      "name": "release.created",
+      "description": "A release was created"
+    },
+    {
+      "name": "push",
+      "description": "Commits were pushed to a branch"
+    }
+  ]
+}
