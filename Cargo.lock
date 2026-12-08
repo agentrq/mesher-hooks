@@ -304,6 +304,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-heroku"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-honeycomb"
 version = "1.0.0"
 dependencies = [
@@ -348,6 +361,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-newrelic"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-pagerduty"
 version = "1.0.0"
 dependencies = [
@@ -355,6 +377,19 @@ dependencies = [
  "mesher-hook-sdk",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-render"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
