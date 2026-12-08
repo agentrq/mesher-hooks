@@ -4,12 +4,14 @@
     { "manifest": "hooks/alertmanager/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/github/hook.json" },
+    { "manifest": "hooks/gitlab/hook.json" },
     { "manifest": "hooks/grafana/hook.json" },
     { "manifest": "hooks/incident-io/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
     { "manifest": "hooks/pagerduty/hook.json" },
     { "manifest": "hooks/render/hook.json" },
+    { "manifest": "hooks/rootly/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
     { "manifest": "hooks/vercel/hook.json" }
   ]

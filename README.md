@@ -10,12 +10,14 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
+| [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
 | [`incident-io`](hooks/incident-io) | `webhook-signature` (Svix: `webhook-id`, `webhook-timestamp` within 5 minutes) | `incident.created`, `incident.status_changed`, `incident.resolved`, `follow_up.created`; optionally only for some severities and incident types |
 | [`grafana`](hooks/grafana) | HMAC-SHA256 signature header (`X-Grafana-Alerting-Signature` by default), with a signed timestamp header when set | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
 | [`netlify`](hooks/netlify) | `X-Webhook-Signature` (JWS, HS256, body SHA-256) | `deploy.failed`, `deploy.succeeded`, `deploy.locked`, `deploy.unlocked`; narrowed by site and branch |
 | [`pagerduty`](hooks/pagerduty) | `X-PagerDuty-Signature` (V3 webhook subscription; any of its `v1` signatures) | `incident.triggered`, `incident.acknowledged`, `incident.escalated`, `incident.reassigned`, `incident.reopened`, `incident.resolved`, `incident.annotated` (a note); optionally only for some services |
 | [`render`](hooks/render) | `webhook-signature` (Standard Webhooks: `webhook-id`, `webhook-timestamp` within 5 minutes) | `deploy.failed`, `deploy.succeeded`, `build.failed`, `server.failed`, `server.hardware_failed`, `service.suspended`, `cron_job.failed`; optionally only for some services |
+| [`rootly`](hooks/rootly) | `X-Rootly-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) | `incident.created`, `incident.updated`, `incident.mitigated`, `incident.resolved`, `incident.cancelled`, `alert.created`; alerts optionally only of some urgencies |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
 | [`vercel`](hooks/vercel) | `x-vercel-signature` (HMAC-SHA1) | `deployment.failed`, `deployment.succeeded`, `deployment.ready`, `deployment.canceled`, `deployment.promoted`; narrowed by project and target |
 
@@ -31,6 +33,12 @@ Each hook is [released](https://github.com/agentrq/mesher-hooks/releases) on its
 `<name>-v<version>` with `<name>.wasm` and `<name>.wasm.sha256`. Upload one as a hook in mesher.sh or
 AgentRQ, then register it with its inputs (its secret first). [`mesher-hooks.json`](mesher-hooks.json)
 lists every hook's `hook.json` for the hooks catalog.
+
+For `gitlab`, give the GitLab webhook (project or group **Settings > Webhooks**) the hook's URL,
+select **Generate signing token** and paste that `whsec_…` token as the hook's `token` (or, on a
+GitLab before 19.0, paste the webhook's **Secret token**), and tick the triggers it reads: push,
+work item (issue), merge request, job, pipeline and release events. Leave **Custom webhook
+template** empty: the hook reads GitLab's own payloads.
 
 ## Build and check
 
