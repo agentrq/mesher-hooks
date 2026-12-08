@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/gojson", "hooks/github", "hooks/jira", "hooks/pagerduty", "hooks/sentry"]
+members = ["crates/gojson", "crates/hook-file", "hooks/github", "hooks/jira", "hooks/pagerduty", "hooks/sentry"]
 
 [workspace.package]
 edition = "2024"
@@ -11,9 +11,11 @@ publish = false
 
 [workspace.dependencies]
 gojson = { path = "crates/gojson" }
+hook-file = { path = "crates/hook-file" }
 mesher-hook-sdk = "0.1"
+mesher-manifest = "0.2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0.157"
 
 [workspace.lints.rust]
 unsafe_code = "deny"
