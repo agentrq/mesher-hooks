@@ -1,0 +1,76 @@
+{
+  "abiVersion": 1,
+  "name": "linear",
+  "version": "1.0.0",
+  "description": "Issues created, assigned, moved to another status and labeled, and comments on issues. Checks Linear-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Signing secret of the Linear webhook",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "teams",
+      "label": "Team keys, such as ENG (empty is every team)",
+      "placeholder": "ENG, OPS",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "assignees",
+      "label": "Assignees: Linear user ids or emails; an issue event's issue must be assigned to one (empty is any issue; comments are not narrowed)",
+      "placeholder": "agent@example.com",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "labels",
+      "label": "Labels; an issue event's issue must have one, a labeled event must add one (empty is any issue; comments are not narrowed)",
+      "placeholder": "agent, bug",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "commentKeywords",
+      "label": "Comment keywords; a comment must contain one (empty is any comment)",
+      "placeholder": "/agent",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "ignore",
+      "label": "Ignore: Linear user ids or emails whose own changes and comments never fire, such as the agent's",
+      "placeholder": "agent@example.com",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issue.created",
+      "description": "An issue was created"
+    },
+    {
+      "name": "issue.assigned",
+      "description": "An issue was assigned to someone"
+    },
+    {
+      "name": "issue.status_changed",
+      "description": "An issue moved to another status, such as In Progress or Done"
+    },
+    {
+      "name": "issue.labeled",
+      "description": "An issue was given a label"
+    },
+    {
+      "name": "comment.created",
+      "description": "A comment was added to an issue"
+    }
+  ]
+}
