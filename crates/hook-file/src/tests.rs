@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use mesher_hook_sdk::{Input, Manifest, png_icon, svg_icon};
 use serde_json::{Value, json};
 
-use super::{HOOK_FILE, assert_matches, check};
+use super::{HOOK_FILE, INDEX_FILE, assert_matches, check, check_index};
 
 const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"/>"#;
 
@@ -186,4 +186,43 @@ fn every_hook_has_a_checked_hook_file() {
         seen += 1;
     }
     assert!(seen > 0);
+}
+
+#[test]
+fn the_repository_index_lists_every_hook() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if let Err(err) = check_index(&root) {
+        panic!("{err}");
+    }
+}
+
+#[test]
+fn an_index_that_misses_or_adds_a_hook_says_what_it_should_hold() {
+    let root = folder("index");
+    let err = check_index(&root).unwrap_err().to_string();
+    assert!(err.starts_with("hooks/ cannot be read: "), "{err}");
+    for name in ["b", "a"] {
+        fs::create_dir_all(root.join("hooks").join(name)).unwrap();
+        fs::write(root.join("hooks").join(name).join(HOOK_FILE), "{}").unwrap();
+    }
+    fs::create_dir_all(root.join("hooks/not-a-hook")).unwrap();
+    let wanted = "mesher-hooks.json must list every hook's hook.json, in path order, and nothing else:\n{\n  \"manifestVersion\": 1,\n  \"hooks\": [\n    { \"manifest\": \"hooks/a/hook.json\" },\n    { \"manifest\": \"hooks/b/hook.json\" }\n  ]\n}";
+    let index = |hooks: Value| json!({ "manifestVersion": 1, "hooks": hooks });
+    let a = json!({ "manifest": "hooks/a/hook.json" });
+    let b = json!({ "manifest": "hooks/b/hook.json" });
+    for bad in [
+        index(json!([a])),
+        index(json!([b, a])),
+        index(json!([a, b, { "manifest": "hooks/c/hook.json" }])),
+        index(json!([a, { "file": "hooks/b/hook.json" }])),
+        index(json!("hooks")),
+        json!({ "manifestVersion": 2, "hooks": [a, b] }),
+        json!({ "manifestVersion": 1, "hooks": [a, b], "extra": true }),
+        json!([a, b]),
+    ] {
+        fs::write(root.join(INDEX_FILE), bad.to_string()).unwrap();
+        assert_eq!(check_index(&root).unwrap_err().to_string(), wanted, "{bad}");
+    }
+    fs::write(root.join(INDEX_FILE), index(json!([a, b])).to_string()).unwrap();
+    assert_eq!(check_index(&root), Ok(()));
 }
