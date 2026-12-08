@@ -1,0 +1,50 @@
+{
+  "abiVersion": 1,
+  "name": "netlify",
+  "version": "0.1.0",
+  "description": "Deploys failed and succeeded, sites locked and unlocked. Checks X-Webhook-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "JWS secret token of the deploy notifications (HTTP POST request); end each one's URL with &event=deploy.failed, deploy.succeeded, deploy.locked or deploy.unlocked",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "sites",
+      "label": "Site names or ids (empty is every site)",
+      "placeholder": "my-site, 0d3a9d2f-ef94-4380-93df-27ee400e2048",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "branches",
+      "label": "Branches deployed (empty is every branch)",
+      "placeholder": "main",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "deploy.failed",
+      "description": "A deploy failed: it did not complete"
+    },
+    {
+      "name": "deploy.succeeded",
+      "description": "A deploy succeeded: it is uploaded to Netlify's CDN"
+    },
+    {
+      "name": "deploy.locked",
+      "description": "The site was locked to a published deploy: auto publishing stopped"
+    },
+    {
+      "name": "deploy.unlocked",
+      "description": "The site's deploys were unlocked: auto publishing resumed"
+    }
+  ]
+}
