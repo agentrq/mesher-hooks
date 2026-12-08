@@ -1,0 +1,46 @@
+{
+   "action": "destroy",
+   "actor": {
+      "email": "noreply+webhooks@heroku.com",
+      "id": "1030c06a-bcbe-4738-9134-89af5c717fb1"
+   },
+   "created_at": "2025-04-07T23:00:03Z",
+   "data": {
+      "app": {
+         "id": "7921ed93-b8b3-4437-9d13-509fcf32595c",
+         "name": "glacial-taiga-45701"
+      },
+      "command": "/cnb/process/web",
+      "exit_status": 2,
+      "id": "8c99cd3e-acd5-47ab-9c55-34b27e2fccf5",
+      "management": "formation",
+      "name": "web.5995dbc4f9-cftsn",
+      "release": {
+         "id": "bc4e8e65-6adb-4b25-a68a-42307e11919e",
+         "version": 5
+      },
+      "size": "dyno-1c-0.5gb",
+      "state": "down",
+      "type": "web"
+   },
+   "id": "84a25906-aaa3-4c25-a697-4078415dbaaa",
+   "previous_data": {},
+   "published_at": null,
+   "resource": "dyno",
+   "version": "application/vnd.heroku+json; version=3",
+   "webhook_metadata": {
+      "attempt": {
+         "id": "905f3265-1534-49a0-919e-f4d1482d7200"
+      },
+      "delivery": {
+         "id": "0937ecfa-251f-4d1f-86b5-82a782820ec6"
+      },
+      "event": {
+         "id": "84a25906-aaa3-4c25-a697-4078415dbaaa",
+         "include": "dyno"
+      },
+      "webhook": {
+         "id": "94e23701-7084-40b8-b4b4-2bbd5e6e4e68"
+      }
+   }
+}
