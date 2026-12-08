@@ -1,0 +1,52 @@
+{
+  "abiVersion": 1,
+  "name": "rootly",
+  "version": "1.0.0",
+  "description": "Incidents created, updated, mitigated, resolved and cancelled, and alerts created. Checks X-Rootly-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Signing secret of the Rootly webhook endpoint",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "urgencies",
+      "label": "Alert urgencies (empty is every alert; incidents are not narrowed)",
+      "placeholder": "high",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.created",
+      "description": "An incident was opened"
+    },
+    {
+      "name": "incident.updated",
+      "description": "A field of an incident changed"
+    },
+    {
+      "name": "incident.mitigated",
+      "description": "An incident was marked as mitigated"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    },
+    {
+      "name": "incident.cancelled",
+      "description": "An incident was cancelled"
+    },
+    {
+      "name": "alert.created",
+      "description": "An alert was created"
+    }
+  ]
+}
