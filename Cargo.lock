@@ -263,6 +263,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-azure-devops"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-betterstack"
 version = "1.0.0"
 dependencies = [
