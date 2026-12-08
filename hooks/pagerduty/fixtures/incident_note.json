@@ -1,0 +1,13 @@
+{
+  "incident": {
+    "html_url": "https://acme.pagerduty.com/incidents/PGR0VU2",
+    "id": "PGR0VU2",
+    "self": "https://api.pagerduty.com/incidents/PGR0VU2",
+    "summary": "A little bump in the road",
+    "type": "incident_reference"
+  },
+  "id": "P2LA89X",
+  "content": "I sure am glad we are using PagerDuty!",
+  "trimmed": false,
+  "type": "incident_note"
+}
