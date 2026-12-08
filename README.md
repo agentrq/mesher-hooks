@@ -8,6 +8,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | Hook | Checks | Writes |
 | --- | --- | --- |
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
+| [`betterstack`](hooks/betterstack) | `X-Hook-Token` custom header (Better Stack does not sign webhooks) | `incident.started`, `incident.acknowledged`, `incident.resolved`, from the body template in its README; optionally only for some monitors |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |

@@ -2,6 +2,7 @@
   "manifestVersion": 1,
   "hooks": [
     { "manifest": "hooks/alertmanager/hook.json" },
+    { "manifest": "hooks/betterstack/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/firehydrant/hook.json" },
     { "manifest": "hooks/github/hook.json" },

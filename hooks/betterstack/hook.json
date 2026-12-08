@@ -1,0 +1,39 @@
+{
+  "abiVersion": 1,
+  "name": "betterstack",
+  "version": "1.0.0",
+  "description": "Incidents: started, acknowledged, resolved (a monitor or heartbeat down or up). Checks the X-Hook-Token custom header.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook's custom header X-Hook-Token, with the token as its value",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "monitors",
+      "label": "Monitor ids (empty is every incident)",
+      "placeholder": "123456, 234567",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.started",
+      "description": "An incident started"
+    },
+    {
+      "name": "incident.acknowledged",
+      "description": "An incident was acknowledged"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    }
+  ]
+}
