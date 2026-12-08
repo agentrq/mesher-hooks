@@ -9,6 +9,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | --- | --- | --- |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
+| [`netlify`](hooks/netlify) | `X-Webhook-Signature` (JWS, HS256, body SHA-256) | `deploy.failed`, `deploy.succeeded`, `deploy.locked`, `deploy.unlocked`; narrowed by site and branch |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
 
 They are Rust ports of AgentRQ's built-in Go hooks, event for event, and are built on
