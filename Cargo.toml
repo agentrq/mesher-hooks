@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/gojson", "crates/hook-file", "hooks/github", "hooks/jira", "hooks/pagerduty", "hooks/sentry"]
+members = ["crates/gojson", "crates/hook-file", "hooks/datadog", "hooks/github", "hooks/jira", "hooks/pagerduty", "hooks/sentry"]
 
 [workspace.package]
 edition = "2024"

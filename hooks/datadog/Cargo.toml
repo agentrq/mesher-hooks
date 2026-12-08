@@ -1,0 +1,23 @@
+[package]
+name = "mesher-hook-datadog"
+description = "The Datadog webhook hook: checks a token in a custom header and writes monitor alert events an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mesher-hook-sdk.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "datadog"
+path = "src/main.rs"
+
+[dev-dependencies]
+hook-file.workspace = true
