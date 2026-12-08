@@ -6,6 +6,30 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "CircleCI",
+    "docs": "https://circleci.com/docs/guides/integration/outbound-webhooks/",
+    "steps": [
+      {
+        "text": "In the project's **Project Settings > Webhooks**, select **Add Webhook**."
+      },
+      {
+        "text": "Paste the hook URL as its URL, and keep **Certificate Validation** on.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Enter a **Secret token** and paste it into the hook.",
+        "input": "secret"
+      },
+      {
+        "text": "Select these events.",
+        "events": [
+          "workflow-completed",
+          "job-completed"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

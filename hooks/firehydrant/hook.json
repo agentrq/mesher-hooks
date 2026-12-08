@@ -6,6 +6,31 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "FireHydrant",
+    "docs": "https://docs.firehydrant.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "Open **Settings › Webhooks** and select **Add webhook**."
+      },
+      {
+        "text": "Paste the hook URL as its URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set a secret, and paste the same secret into the hook.",
+        "input": "secret"
+      },
+      {
+        "text": "Subscribe to these, as wanted.",
+        "events": [
+          "Incidents",
+          "Incidents (Private)",
+          "Signals"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

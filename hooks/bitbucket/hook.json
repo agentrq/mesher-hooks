@@ -6,6 +6,26 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Bitbucket",
+    "docs": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
+    "steps": [
+      {
+        "text": "In the repository, open **Settings**, then **Webhooks** under Workflow, and select **Add webhook**."
+      },
+      {
+        "text": "Paste the hook URL as its URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Enter a **Secret** (or **Generate secret**) and paste it into the hook.",
+        "input": "secret"
+      },
+      {
+        "text": "Choose the triggers it reads from the full list: repository push, build status created and updated, pull request created, changes request created and comment created."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

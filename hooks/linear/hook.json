@@ -6,6 +6,30 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Linear",
+    "docs": "https://linear.app/developers/webhooks.md",
+    "steps": [
+      {
+        "text": "Go to **Settings** → **API** → **New webhook** (or use the `webhookCreate` mutation)."
+      },
+      {
+        "text": "Give it the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Select these data change events.",
+        "events": [
+          "Issues",
+          "Issue comments"
+        ]
+      },
+      {
+        "text": "Paste the webhook's signing secret, shown on its detail page.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

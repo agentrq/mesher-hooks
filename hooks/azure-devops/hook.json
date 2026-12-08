@@ -6,6 +6,27 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Azure DevOps",
+    "docs": "https://learn.microsoft.com/en-us/azure/devops/service-hooks/services/webhooks?view=azure-devops",
+    "steps": [
+      {
+        "text": "In the project's **Project settings > Service hooks**, create a **Web Hooks** subscription for each event it reads: Build completed, Run stage state changed, Pull request created, Pull request commented on, Work item created."
+      },
+      {
+        "text": "Give each subscription the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Basic authentication**, enter a username of your choice, the same as the hook's.",
+        "input": "username"
+      },
+      {
+        "text": "Enter a password of your choice, the same as the hook's.",
+        "input": "password"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "username",

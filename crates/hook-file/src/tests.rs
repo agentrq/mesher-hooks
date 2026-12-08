@@ -226,3 +226,132 @@ fn an_index_that_misses_or_adds_a_hook_says_what_it_should_hold() {
     fs::write(root.join(INDEX_FILE), index(json!([a, b])).to_string()).unwrap();
     assert_eq!(check_index(&root), Ok(()));
 }
+
+/// A `setup` that passes every rule, for the [`manifest`]'s input.
+fn setup() -> Value {
+    json!({
+        "vendor": "Demo",
+        "docs": "https://demo.example/docs/webhooks",
+        "steps": [
+            { "text": "Open **Settings › Webhooks**." },
+            { "text": "Paste the hook URL.", "copy": "{{url}}" },
+            { "text": "Tick these.", "events": ["demo.happened"] },
+            { "text": "Paste the secret Demo shows.", "input": "webhookSecret" },
+            { "text": "Use this payload.", "template": "{\"id\": \"$ID\"}", "language": "json" },
+        ],
+    })
+}
+
+#[test]
+fn a_setup_is_not_what_the_hook_prints() {
+    let mut value = file();
+    value["setup"] = setup();
+    assert_eq!(check(&manifest(), &hook("setup", &value)), Ok(()));
+}
+
+/// `setup` with the value at `pointer` set to `value`, or removed when it
+/// is null.
+fn changed_setup(pointer: &str, value: Value) -> Value {
+    let mut setup = setup();
+    if pointer.is_empty() {
+        return value;
+    }
+    if value.is_null() {
+        let (parent, key) = pointer.rsplit_once('/').unwrap();
+        setup
+            .pointer_mut(parent)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(key);
+    } else if let Some(at) = setup.pointer_mut(pointer) {
+        *at = value;
+    } else {
+        let (parent, key) = pointer.rsplit_once('/').unwrap();
+        setup.pointer_mut(parent).unwrap()[key] = value;
+    }
+    setup
+}
+
+#[test]
+fn a_setup_breaking_a_rule_says_which() {
+    let steps = json!(vec![json!({ "text": "x" }); 13]);
+    let cases = [
+        ("", json!([]), "must be an object"),
+        ("/extra", json!(1), "holds no \"extra\""),
+        ("/vendor", json!(""), "\"vendor\" is 1 to 64 bytes"),
+        (
+            "/vendor",
+            json!("x".repeat(65)),
+            "\"vendor\" is 1 to 64 bytes",
+        ),
+        (
+            "/docs",
+            json!("http://demo.example"),
+            "\"docs\" is the https URL of the vendor's documentation",
+        ),
+        (
+            "/docs",
+            json!("https://demo .example"),
+            "\"docs\" is the https URL of the vendor's documentation",
+        ),
+        ("/steps", json!([]), "\"steps\" lists 1 to 12 steps"),
+        ("/steps", steps, "\"steps\" lists 1 to 12 steps"),
+        ("/steps/0", json!("x"), "step 1: must be an object"),
+        ("/steps/0/at", json!(1), "step 1: holds no \"at\""),
+        (
+            "/steps/0/text",
+            json!(" "),
+            "step 1: \"text\" is 1 to 512 bytes",
+        ),
+        (
+            "/steps/1/copy",
+            json!(""),
+            "step 2: \"copy\" is 1 to 512 bytes",
+        ),
+        (
+            "/steps/2/events",
+            json!([""]),
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names",
+        ),
+        (
+            "/steps/2/events",
+            json!([]),
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names",
+        ),
+        (
+            "/steps/3/input",
+            json!("token"),
+            "step 4: \"input\" \"token\" is not an input the hook declares",
+        ),
+        (
+            "/steps/4/template",
+            json!("x".repeat(4097)),
+            "step 5: \"template\" is 1 to 4096 bytes",
+        ),
+        (
+            "/steps/4/language",
+            json!("JSON"),
+            "step 5: \"language\" names the template's language, such as \"json\"",
+        ),
+        (
+            "/steps/4/language",
+            Value::Null,
+            "step 5: \"template\" and \"language\" go together",
+        ),
+        (
+            "/steps/4/template",
+            Value::Null,
+            "step 5: \"template\" and \"language\" go together",
+        ),
+    ];
+    for (i, (pointer, value, wanted)) in cases.into_iter().enumerate() {
+        let mut file = file();
+        file["setup"] = changed_setup(pointer, value);
+        assert_eq!(
+            reason(&format!("setup-{i}"), &file),
+            format!("hook.json: setup: {wanted}"),
+            "{pointer}"
+        );
+    }
+}

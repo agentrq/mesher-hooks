@@ -6,6 +6,25 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Snyk",
+    "docs": "https://docs.snyk.io/developer-tools/snyk-api/reference/webhooks-v1",
+    "steps": [
+      {
+        "text": "Snyk has no screen for webhooks: create it with Snyk's Webhooks API (beta, v1 only), with an API token allowed to create outbound webhooks. Use your region's API URL if it is not `api.snyk.io`.",
+        "copy": "POST https://api.snyk.io/v1/org/<orgId>/webhooks"
+      },
+      {
+        "text": "Send this body, with the hook URL and a secret of your choice.",
+        "template": "{\"url\": \"{{url}}\", \"secret\": \"<secret>\"}",
+        "language": "json"
+      },
+      {
+        "text": "Paste the same secret into the hook. Snyk then sends a `ping`, which the hook takes.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

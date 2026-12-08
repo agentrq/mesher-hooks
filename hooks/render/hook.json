@@ -6,6 +6,34 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Render",
+    "docs": "https://render.com/docs/webhooks.md",
+    "steps": [
+      {
+        "text": "In the Render workspace, open **Integrations › Webhooks** and create a webhook."
+      },
+      {
+        "text": "Give it the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Select these event types.",
+        "events": [
+          "deploy_ended",
+          "build_ended",
+          "server_failed",
+          "server_hardware_failure",
+          "service_suspended",
+          "cron_job_run_ended"
+        ]
+      },
+      {
+        "text": "Paste the webhook's **Signing secret** (`whsec_…`, on its **Settings** page).",
+        "input": "signingSecret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "signingSecret",

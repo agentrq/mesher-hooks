@@ -6,6 +6,34 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Rootly",
+    "docs": "https://docs.rootly.com/configuration/webhooks.md",
+    "steps": [
+      {
+        "text": "Open **Settings › Webhooks** and select **New Webhook**."
+      },
+      {
+        "text": "Give the endpoint the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Pick these event types (an empty list sends every event).",
+        "events": [
+          "incident.created",
+          "incident.updated",
+          "incident.mitigated",
+          "incident.resolved",
+          "incident.cancelled",
+          "alert.created"
+        ]
+      },
+      {
+        "text": "Save, then paste the signing secret Rootly shows once.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

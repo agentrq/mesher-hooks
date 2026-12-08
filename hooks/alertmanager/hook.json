@@ -6,6 +6,28 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Prometheus Alertmanager",
+    "docs": "https://prometheus.io/docs/alerting/latest/configuration/#webhook_config",
+    "steps": [
+      {
+        "text": "Add a receiver to Alertmanager's configuration, and route the alerts an agent should get to it.",
+        "template": "receivers:\n  - name: mesher\n    webhook_configs:\n      - url: <the hook's URL>\n        send_resolved: true\n        http_config:\n          authorization:\n            credentials: <the token>\n",
+        "language": "yaml"
+      },
+      {
+        "text": "Set `url` to the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set `credentials` to the hook's token. Leave `authorization.type` and `payload` unset.",
+        "input": "token"
+      },
+      {
+        "text": "Reload Alertmanager."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

@@ -5,14 +5,16 @@
 //! A hook's `hook.json`: what a hooks catalog lists it from, without
 //! running its `.wasm`.
 //!
-//! It is what `<hook> manifest` prints, with two differences:
+//! It is what `<hook> manifest` prints, with three differences:
 //!
 //! - `group` and `category` file the hook in the catalog, one slug each
 //!   from mesher's table (`mesher_manifest::taxonomy`), such as
 //!   `"software"` and `"developer-tools"`;
 //! - `icon` is the path of the icon file next to `hook.json` (`"icon.svg"`
 //!   or `"icon.png"`), not a `data:` URI. The hook must embed that same
-//!   file as its manifest's icon.
+//!   file as its manifest's icon;
+//! - `setup`, optional, says how to set the vendor up to call the hook, step
+//!   by step ([`setup`]).
 //!
 //! ```json
 //! {
@@ -45,6 +47,8 @@ use mesher_hook_sdk::{Manifest, png_icon, svg_icon};
 use mesher_manifest::taxonomy::Classification;
 use serde_json::{Map, Value};
 
+pub mod setup;
+
 /// The file's name, in the hook's folder.
 pub const HOOK_FILE: &str = "hook.json";
 
@@ -52,7 +56,7 @@ pub const HOOK_FILE: &str = "hook.json";
 pub const ICON_MAX_BYTES: u64 = 64 * 1024;
 
 /// The keys `hook.json` adds to, or changes in, what the hook prints.
-const CATALOG_KEYS: [&str; 3] = ["group", "category", "icon"];
+const CATALOG_KEYS: [&str; 4] = ["group", "category", "icon", "setup"];
 
 /// Why a `hook.json` does not describe its hook.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,13 +100,23 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
         .map_err(|err| mismatch(format!("{HOOK_FILE}: {err}")))?;
     icon(manifest, dir, &text(&file, "icon")?)?;
 
-    for key in CATALOG_KEYS {
-        file.remove(key);
-    }
     let mut printed: Map<String, Value> = serde_json::to_value(manifest)
         .ok()
         .and_then(|value| value.as_object().cloned())
         .unwrap_or_default();
+    if let Some(steps) = file.get("setup") {
+        let inputs: Vec<&str> = printed
+            .get("inputs")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|input| input.get("name").and_then(Value::as_str))
+            .collect();
+        setup::check(steps, &inputs)?;
+    }
+    for key in CATALOG_KEYS {
+        file.remove(key);
+    }
     printed.remove("icon");
     if file == printed {
         return Ok(());

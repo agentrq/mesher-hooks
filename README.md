@@ -127,6 +127,14 @@ no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list ev
 `hook.json` in path order (add one line, `{ "manifest": "hooks/<name>/hook.json" }`; the test prints
 the whole file it expects).
 
+A `hook.json` may also say how to set the vendor up, for a host to show next to the hook's URL:
+`setup`, with the vendor's name, the `https` link to its webhook documentation and 1 to 12 steps.
+A step's `text` is markdown (bold and code only); it may add a value to copy (`copy`, where
+`{{url}}` is the hook's URL), the vendor's event names to tick (`events`), the input the step
+yields (`input`), or a body to paste (`template` with its `language`). Write only what the
+vendor's documentation says, and leave `setup` out rather than guess
+([`crates/hook-file/src/setup.rs`](crates/hook-file/src/setup.rs) has the rules and an example).
+
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an
 earlier one, bytes that are not UTF-8 as U+FFFD, 10000 levels deep. Check a port by running it and

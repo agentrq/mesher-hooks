@@ -6,6 +6,35 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Netlify",
+    "docs": "https://docs.netlify.com/deploy/deploy-notifications/",
+    "steps": [
+      {
+        "text": "Open the site's **Project configuration › Notifications › Deploy notifications**, and add an **HTTP POST request** notification for each event you want."
+      },
+      {
+        "text": "For **Deploy failed**, put this in **URL to notify**.",
+        "copy": "{{url}}&event=deploy.failed"
+      },
+      {
+        "text": "For **Deploy succeeded**, put this in **URL to notify**.",
+        "copy": "{{url}}&event=deploy.succeeded"
+      },
+      {
+        "text": "For **Deploy locked**, put this in **URL to notify**.",
+        "copy": "{{url}}&event=deploy.locked"
+      },
+      {
+        "text": "For **Deploy unlocked**, put this in **URL to notify**.",
+        "copy": "{{url}}&event=deploy.unlocked"
+      },
+      {
+        "text": "In each notification, put the hook's secret in **JWS secret token**.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

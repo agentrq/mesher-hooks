@@ -6,6 +6,31 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "HCP Terraform",
+    "docs": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/notifications",
+    "steps": [
+      {
+        "text": "Create a notification configuration on the workspace or the project, with the generic (webhook) destination and the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set its **Token** to the hook's token: HCP Terraform signs each notification with it.",
+        "input": "token"
+      },
+      {
+        "text": "Choose these triggers.",
+        "events": [
+          "run:errored",
+          "run:needs_attention",
+          "run:completed",
+          "assessment:drifted",
+          "assessment:check_failure",
+          "assessment:failed"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

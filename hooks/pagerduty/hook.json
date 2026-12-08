@@ -6,6 +6,35 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "PagerDuty",
+    "docs": "https://docs.pagerduty.com/integrations/webhooks",
+    "steps": [
+      {
+        "text": "Open **Integrations › Generic Webhooks (v3)**, or a service's **Webhooks**, and set up a subscription."
+      },
+      {
+        "text": "Give it the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Subscribe to these event types.",
+        "events": [
+          "incident.triggered",
+          "incident.acknowledged",
+          "incident.escalated",
+          "incident.reassigned",
+          "incident.reopened",
+          "incident.resolved",
+          "incident.annotated"
+        ]
+      },
+      {
+        "text": "Paste the secret PagerDuty shows when the subscription is created.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

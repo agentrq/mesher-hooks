@@ -6,6 +6,33 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Vercel",
+    "docs": "https://vercel.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "Open the team's **Settings › Webhooks** and create a webhook."
+      },
+      {
+        "text": "Give it the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Select these events.",
+        "events": [
+          "deployment.error",
+          "deployment.succeeded",
+          "deployment.ready",
+          "deployment.canceled",
+          "deployment.promoted"
+        ]
+      },
+      {
+        "text": "Paste the secret Vercel shows when the webhook is created.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

@@ -6,6 +6,44 @@
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Honeycomb",
+    "docs": "https://docs.honeycomb.io/notify/webhooks/",
+    "steps": [
+      {
+        "text": "Go to **Team Settings** > **Integrations** > **Trigger, SLOs, and Anomaly Detection Recipients**, and select **Add Integration**."
+      },
+      {
+        "text": "Set **Provider** to **Webhook** and **Name** to anything, say `mesher`."
+      },
+      {
+        "text": "Paste the hook URL as **Webhook URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set **Shared Secret** to the hook's token.",
+        "input": "token"
+      },
+      {
+        "text": "On the **Payload** tab, enable **Triggers** and give it this payload, exactly.",
+        "template": "{\n  \"kind\": \"trigger\",\n  \"id\": {{ toJson .ID }},\n  \"name\": {{ toJson .Name }},\n  \"description\": {{ toJson .Description }},\n  \"url\": {{ toJson .URL }},\n  \"environment\": {{ toJson .Environment }},\n  \"datasets\": {{ toJson .Datasets }},\n  \"status\": {{ toJson .Alert.Status }},\n  \"summary\": {{ toJson .Alert.Summary }},\n  \"details\": {{ toJson .Alert.Description }},\n  \"instance_id\": {{ toJson .Alert.InstanceID }},\n  \"is_test\": {{ toJson .Alert.IsTest }},\n  \"timestamp\": {{ toJson .Alert.Timestamp }},\n  \"result_url\": {{ toJson .Result.URL }}\n}",
+        "language": "gotemplate"
+      },
+      {
+        "text": "Enable **Budget Rate Burn** and give it this payload, exactly.",
+        "template": "{\n  \"kind\": \"slo_budget_rate\",\n  \"id\": {{ toJson .ID }},\n  \"name\": {{ toJson .Name }},\n  \"description\": {{ toJson .Description }},\n  \"url\": {{ toJson .URL }},\n  \"environment\": {{ toJson .Environment }},\n  \"datasets\": {{ toJson .Datasets }},\n  \"status\": {{ toJson .Alert.Status }},\n  \"summary\": {{ toJson .Alert.Summary }},\n  \"details\": {{ toJson .Alert.Description }},\n  \"instance_id\": {{ toJson .Alert.InstanceID }},\n  \"is_test\": {{ toJson .Alert.IsTest }},\n  \"timestamp\": {{ toJson .Alert.Timestamp }},\n  \"slo_url\": {{ toJson .SLO.URL }}\n}",
+        "language": "gotemplate"
+      },
+      {
+        "text": "Enable **Exhaustion Time Burn Alerts** and give it this payload, exactly.",
+        "template": "{\n  \"kind\": \"slo_exhaustion_time\",\n  \"id\": {{ toJson .ID }},\n  \"name\": {{ toJson .Name }},\n  \"description\": {{ toJson .Description }},\n  \"url\": {{ toJson .URL }},\n  \"environment\": {{ toJson .Environment }},\n  \"datasets\": {{ toJson .Datasets }},\n  \"status\": {{ toJson .Alert.Status }},\n  \"summary\": {{ toJson .Alert.Summary }},\n  \"details\": {{ toJson .Alert.Description }},\n  \"instance_id\": {{ toJson .Alert.InstanceID }},\n  \"is_test\": {{ toJson .Alert.IsTest }},\n  \"timestamp\": {{ toJson .Alert.Timestamp }},\n  \"slo_url\": {{ toJson .SLO.URL }}\n}",
+        "language": "gotemplate"
+      },
+      {
+        "text": "Add the webhook as a recipient of the triggers and SLO burn alerts an agent should get."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",
