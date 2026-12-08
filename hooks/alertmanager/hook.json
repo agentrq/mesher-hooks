@@ -1,0 +1,35 @@
+{
+  "abiVersion": 1,
+  "name": "alertmanager",
+  "version": "1.0.0",
+  "description": "Prometheus Alertmanager: an alert firing or resolved. Checks the Authorization bearer token.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook_config's http_config.authorization.credentials",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "labels",
+      "label": "Labels the alert must have, each name=value (empty is every alert)",
+      "placeholder": "severity=critical, team=payments",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "alert.firing",
+      "description": "An alert is firing"
+    },
+    {
+      "name": "alert.resolved",
+      "description": "An alert was resolved"
+    }
+  ]
+}
