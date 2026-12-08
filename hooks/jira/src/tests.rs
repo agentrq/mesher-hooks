@@ -1002,3 +1002,8 @@ fn the_manifest_is_the_go_hooks() {
         })
     );
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}

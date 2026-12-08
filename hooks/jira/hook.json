@@ -1,0 +1,101 @@
+{
+  "abiVersion": 1,
+  "name": "jira",
+  "version": "1.4.0",
+  "description": "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an Automation rule's Send web request (checks a bearer token).",
+  "group": "productivity",
+  "category": "project-management",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "webhookSecret",
+      "label": "Secret (the webhook's secret, or the rule's Authorization: Bearer token)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "assignees",
+      "label": "Assignees: Jira account ids; the issue must be assigned to one",
+      "placeholder": "5b10ac8d82e05b22cc7d4ef5",
+      "type": "array",
+      "items": "string",
+      "required": true
+    },
+    {
+      "name": "actors",
+      "label": "Actors: Jira account ids; one must have run the rule, changed the issue or commented",
+      "placeholder": "5b10ac8d82e05b22cc7d4ef5",
+      "type": "array",
+      "items": "string",
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project keys, such as ABC (empty is every project)",
+      "placeholder": "ABC, OPS",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "labels",
+      "label": "Labels; the issue must have one (empty is any issue)",
+      "placeholder": "bug, backend",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "ignore",
+      "label": "Ignore: Jira account ids whose own changes and comments never fire, such as the agent's",
+      "placeholder": "712020:5c8f3d2a-9b1e-4c6d-8f7a-2e4b6d8a0c1f",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "fields",
+      "label": "Changed fields; an update must change one (empty is any change)",
+      "placeholder": "status, assignee",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "commentKeywords",
+      "label": "Comment keywords; a comment must contain one (empty is any comment)",
+      "placeholder": "/agent",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "site",
+      "label": "Jira site, for the issue's link; an Automation rule's request does not name it",
+      "placeholder": "https://acme.atlassian.net",
+      "type": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "jira.issue.sent",
+      "description": "An Automation rule sent an issue, such as from a manual \"Send to AgentRQ\" action"
+    },
+    {
+      "name": "jira.issue.created",
+      "description": "An issue was created"
+    },
+    {
+      "name": "jira.issue.updated",
+      "description": "An issue was updated; the payload says what changed"
+    },
+    {
+      "name": "jira.issue.deleted",
+      "description": "An issue was deleted"
+    },
+    {
+      "name": "jira.comment.created",
+      "description": "A comment was added to an issue"
+    },
+    {
+      "name": "jira.comment.updated",
+      "description": "A comment on an issue was edited"
+    }
+  ]
+}
