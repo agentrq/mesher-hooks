@@ -26,6 +26,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`render`](hooks/render) | `webhook-signature` (Standard Webhooks: `webhook-id`, `webhook-timestamp` within 5 minutes) | `deploy.failed`, `deploy.succeeded`, `build.failed`, `server.failed`, `server.hardware_failed`, `service.suspended`, `cron_job.failed`; optionally only for some services |
 | [`rootly`](hooks/rootly) | `X-Rootly-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) | `incident.created`, `incident.updated`, `incident.mitigated`, `incident.resolved`, `incident.cancelled`, `alert.created`; alerts optionally only of some urgencies |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
+| [`snyk`](hooks/snyk) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `issues.found`, `issues.removed`: the new and no longer found issues of a project's test (`project_snapshot`), at or above a severity; narrowed by organization and project globs |
 | [`vercel`](hooks/vercel) | `x-vercel-signature` (HMAC-SHA1) | `deployment.failed`, `deployment.succeeded`, `deployment.ready`, `deployment.canceled`, `deployment.promoted`; narrowed by project and target |
 
 `github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event; the
@@ -56,6 +57,11 @@ For `buildkite`, add a **Webhook** under **Settings > Notification Services** wi
 paste its **Token** as the hook's `token` and choose to send it as `X-Buildkite-Signature` (the more
 secure; checked within 5 minutes) or `X-Buildkite-Token`, and select the `build.finished` and
 `job.finished` events.
+
+For `snyk`, create the webhook with Snyk's API (the Webhooks API is in beta, v1 only; Snyk has no
+screen for it): `POST https://api.snyk.io/v1/org/<orgId>/webhooks` (or your region's API URL) with
+`{"url": "<hook URL>", "secret": "<secret>"}` and an API token allowed to create outbound webhooks,
+and paste the same secret as the hook's `secret`. Snyk then sends a `ping`, which the hook takes.
 
 ## Build and check
 
