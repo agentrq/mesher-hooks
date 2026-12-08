@@ -1,0 +1,56 @@
+{
+  "abiVersion": 1,
+  "name": "pagerduty",
+  "version": "1.0.0",
+  "description": "Incidents triggered, acknowledged, escalated, reassigned, reopened and resolved, and notes. Checks X-PagerDuty-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret of the PagerDuty webhook subscription",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "services",
+      "label": "Service IDs (empty is every service; notes name no service and are skipped when set)",
+      "placeholder": "PF9KMXH",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.triggered",
+      "description": "An incident was triggered"
+    },
+    {
+      "name": "incident.acknowledged",
+      "description": "An incident was acknowledged"
+    },
+    {
+      "name": "incident.escalated",
+      "description": "An incident was escalated to another user"
+    },
+    {
+      "name": "incident.reassigned",
+      "description": "An incident was reassigned to another user"
+    },
+    {
+      "name": "incident.reopened",
+      "description": "A resolved incident was reopened"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    },
+    {
+      "name": "incident.annotated",
+      "description": "A note was added to an incident"
+    }
+  ]
+}

@@ -254,12 +254,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "mesher-hook-datadog"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-github"
 version = "1.4.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-grafana"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
  "serde_json",
 ]
 
@@ -287,6 +305,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-pagerduty"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-sdk"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -307,6 +335,17 @@ dependencies = [
  "hook-file",
  "mesher-hook-sdk",
  "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-vercel"
+version = "0.1.0"
+dependencies = [
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+ "sha1",
 ]
 
 [[package]]
@@ -406,6 +445,17 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "sha1"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
+dependencies = [
+ "cfg-if",
+ "cpufeatures",
+ "digest",
 ]
 
 [[package]]
