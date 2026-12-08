@@ -14,6 +14,7 @@
     { "manifest": "hooks/jira/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
     { "manifest": "hooks/newrelic/hook.json" },
+    { "manifest": "hooks/opsgenie/hook.json" },
     { "manifest": "hooks/pagerduty/hook.json" },
     { "manifest": "hooks/render/hook.json" },
     { "manifest": "hooks/rootly/hook.json" },

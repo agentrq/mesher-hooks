@@ -1,0 +1,43 @@
+{
+  "abiVersion": 1,
+  "name": "opsgenie",
+  "version": "1.0.0",
+  "description": "Alerts: created, acknowledged, closed, escalated. Checks the X-Hook-Token custom header.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the integration's custom header X-Hook-Token, with the token as its value",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "tags",
+      "label": "Alert tags, one of which the alert must have (empty is every alert; an escalation names no tags and always passes)",
+      "placeholder": "critical, payments",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "alert.created",
+      "description": "An alert was created"
+    },
+    {
+      "name": "alert.acknowledged",
+      "description": "An alert was acknowledged"
+    },
+    {
+      "name": "alert.closed",
+      "description": "An alert was closed"
+    },
+    {
+      "name": "alert.escalated",
+      "description": "An alert was escalated"
+    }
+  ]
+}
