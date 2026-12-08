@@ -1,0 +1,55 @@
+{
+  "abiVersion": 1,
+  "name": "vercel",
+  "version": "0.1.0",
+  "description": "Deployments failed, succeeded, ready, canceled and promoted. Checks x-vercel-signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret shown when the account webhook was created, or the integration's Integration Secret",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project names or ids (empty is every project)",
+      "placeholder": "my-app, prj_12HKQaOmR5t5Uy6vdcQsNIiZgHGB",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "targets",
+      "label": "Targets: production, staging or preview, a deployment with no target (empty is every target)",
+      "placeholder": "production",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "deployment.failed",
+      "description": "A deployment failed"
+    },
+    {
+      "name": "deployment.succeeded",
+      "description": "A deployment succeeded: it is ready and its blocking checks passed"
+    },
+    {
+      "name": "deployment.ready",
+      "description": "A deployment was built; the integration's checks run next"
+    },
+    {
+      "name": "deployment.canceled",
+      "description": "A deployment was canceled"
+    },
+    {
+      "name": "deployment.promoted",
+      "description": "A deployment was promoted to serve production traffic"
+    }
+  ]
+}
