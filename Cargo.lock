@@ -263,6 +263,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-azure-devops"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-betterstack"
 version = "1.0.0"
 dependencies = [
@@ -352,6 +363,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-hcp-terraform"
+version = "1.0.0"
+dependencies = [
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-heroku"
 version = "1.0.0"
 dependencies = [
@@ -393,6 +416,16 @@ dependencies = [
  "gojson",
  "hook-file",
  "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-linear"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -480,6 +513,16 @@ dependencies = [
  "gojson",
  "hook-file",
  "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-snyk"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
  "serde_json",
 ]
 

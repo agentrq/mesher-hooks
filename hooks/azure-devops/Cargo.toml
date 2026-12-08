@@ -1,0 +1,25 @@
+[package]
+name = "mesher-hook-azure-devops"
+description = "The Azure DevOps service hooks (Web Hooks) hook: checks the subscription's basic authentication and writes build, pipeline stage, pull request and work item events an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+mesher-hook-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+hook-file.workspace = true
+
+[[bin]]
+name = "azure-devops"
+path = "src/main.rs"

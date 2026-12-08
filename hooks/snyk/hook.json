@@ -1,0 +1,48 @@
+{
+  "abiVersion": 1,
+  "name": "snyk",
+  "version": "1.0.0",
+  "description": "Snyk issues found or removed by a project's test. Checks X-Hub-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Webhook secret (the secret given when the Snyk webhook was created)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "minSeverity",
+      "label": "Lowest severity to report: low, medium, high or critical (empty is low)",
+      "placeholder": "high",
+      "type": "string"
+    },
+    {
+      "name": "organizations",
+      "label": "Organizations, as slugs, names or ids, globs such as team-* (empty is all)",
+      "placeholder": "my-org",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "projects",
+      "label": "Projects, as names or ids, globs such as my-org/* (empty is all)",
+      "placeholder": "snyk/goof",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issues.found",
+      "description": "A test of a project found new issues at or above the severity"
+    },
+    {
+      "name": "issues.removed",
+      "description": "A test of a project no longer found issues at or above the severity"
+    }
+  ]
+}

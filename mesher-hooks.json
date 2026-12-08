@@ -2,6 +2,7 @@
   "manifestVersion": 1,
   "hooks": [
     { "manifest": "hooks/alertmanager/hook.json" },
+    { "manifest": "hooks/azure-devops/hook.json" },
     { "manifest": "hooks/betterstack/hook.json" },
     { "manifest": "hooks/bitbucket/hook.json" },
     { "manifest": "hooks/buildkite/hook.json" },
@@ -11,10 +12,12 @@
     { "manifest": "hooks/github/hook.json" },
     { "manifest": "hooks/gitlab/hook.json" },
     { "manifest": "hooks/grafana/hook.json" },
+    { "manifest": "hooks/hcp-terraform/hook.json" },
     { "manifest": "hooks/heroku/hook.json" },
     { "manifest": "hooks/honeycomb/hook.json" },
     { "manifest": "hooks/incident-io/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
+    { "manifest": "hooks/linear/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
     { "manifest": "hooks/newrelic/hook.json" },
     { "manifest": "hooks/opsgenie/hook.json" },
@@ -22,6 +25,7 @@
     { "manifest": "hooks/render/hook.json" },
     { "manifest": "hooks/rootly/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
+    { "manifest": "hooks/snyk/hook.json" },
     { "manifest": "hooks/vercel/hook.json" }
   ]
 }

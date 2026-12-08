@@ -1,0 +1,62 @@
+{
+  "abiVersion": 1,
+  "name": "hcp-terraform",
+  "version": "1.0.0",
+  "description": "HCP Terraform and Terraform Enterprise runs that errored, were canceled, need attention or completed, and health assessments that found drift or failed checks. Checks X-TFE-Notification-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token (the notification configuration's Token, which signs X-TFE-Notification-Signature)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "organizations",
+      "label": "Organizations, as name globs (empty is every organization)",
+      "placeholder": "acme-org",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "workspaces",
+      "label": "Workspaces, as name globs such as prod-* (empty is every workspace)",
+      "placeholder": "prod-*",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "run.errored",
+      "description": "A run errored"
+    },
+    {
+      "name": "run.canceled",
+      "description": "A run was canceled"
+    },
+    {
+      "name": "run.needs_attention",
+      "description": "A run needs attention: plan or apply approval, or a policy override"
+    },
+    {
+      "name": "run.completed",
+      "description": "A run completed"
+    },
+    {
+      "name": "assessment.drifted",
+      "description": "A health assessment found drift"
+    },
+    {
+      "name": "assessment.check_failed",
+      "description": "Continuous validation checks failed"
+    },
+    {
+      "name": "assessment.failed",
+      "description": "A health assessment failed"
+    }
+  ]
+}
