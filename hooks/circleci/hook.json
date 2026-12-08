@@ -1,0 +1,54 @@
+{
+  "abiVersion": 1,
+  "name": "circleci",
+  "version": "1.0.0",
+  "description": "CircleCI workflows that failed, succeeded, errored or were canceled, and failed jobs. Checks circleci-signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret token (the webhook's Secret token in CircleCI, which signs circleci-signature)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Projects, as globs on the slug such as github/my-org/* or on the name (empty is every project)",
+      "placeholder": "github/my-org/my-project",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "branches",
+      "label": "Branches, as globs such as release/* (empty is every branch; a tag's pipeline has none)",
+      "placeholder": "main, release/*",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "workflow.failed",
+      "description": "A workflow completed failed"
+    },
+    {
+      "name": "workflow.succeeded",
+      "description": "A workflow completed successfully"
+    },
+    {
+      "name": "workflow.errored",
+      "description": "A workflow completed with an error"
+    },
+    {
+      "name": "workflow.canceled",
+      "description": "A workflow was canceled"
+    },
+    {
+      "name": "job.failed",
+      "description": "A job completed failed"
+    }
+  ]
+}

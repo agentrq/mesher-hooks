@@ -13,6 +13,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `push`; narrowed by repository, branch and author globs |
 | [`buildkite`](hooks/buildkite) | `X-Buildkite-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) or `X-Buildkite-Token`, as the webhook's **Token** setting chooses | `build.failed`, `build.passed`, `build.canceled`, `job.failed`; narrowed by pipeline and branch globs |
 | [`checkly`](hooks/checkly) | `x-checkly-signature` (HMAC-SHA256 of the body, the alert channel's webhook secret) | `check.failed`, `check.degraded`, `check.recovered`, `certificate.expiring`, from the body template in its README; narrowed by check names, groups and tags; reminders optional |
+| [`circleci`](hooks/circleci) | `circleci-signature` (its `v1`: HMAC-SHA256 of the body under the webhook's Secret token) | `workflow.failed`, `workflow.succeeded`, `workflow.errored`, `workflow.canceled`, `job.failed`; narrowed by project and branch globs |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
@@ -68,6 +69,10 @@ For `buildkite`, add a **Webhook** under **Settings > Notification Services** wi
 paste its **Token** as the hook's `token` and choose to send it as `X-Buildkite-Signature` (the more
 secure; checked within 5 minutes) or `X-Buildkite-Token`, and select the `build.finished` and
 `job.finished` events.
+
+For `circleci`, add a webhook in the project's **Project Settings > Webhooks** (**Add Webhook**) with the
+hook's URL, keep **Certificate Validation** on, enter a **Secret token** and paste it as the hook's
+`secret`, and select the **workflow-completed** and **job-completed** events.
 
 For `snyk`, create the webhook with Snyk's API (the Webhooks API is in beta, v1 only; Snyk has no
 screen for it): `POST https://api.snyk.io/v1/org/<orgId>/webhooks` (or your region's API URL) with
