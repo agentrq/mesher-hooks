@@ -255,7 +255,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mesher-hook-alertmanager"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-azure-devops"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "hook-file",
@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-betterstack"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-bitbucket"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-buildkite"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-checkly"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -313,7 +313,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-circleci"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-datadog"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -332,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-firehydrant"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-gitlab"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "hmac",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-grafana"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -374,7 +374,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-hcp-terraform"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hmac",
  "hook-file",
@@ -386,7 +386,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-heroku"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "hmac",
@@ -399,7 +399,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-honeycomb"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-incident-io"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "hmac",
@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-linear"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -441,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-netlify"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64",
  "hmac",
@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-newrelic"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -462,7 +462,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-opsgenie"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-pagerduty"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -482,7 +482,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-render"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "hmac",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-rootly"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -528,7 +528,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-snyk"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -538,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-vercel"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hmac",
  "hook-file",

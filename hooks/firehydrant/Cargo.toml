@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-firehydrant"
 description = "The FireHydrant hook: checks fh-signature and writes incident and Signals alert events an agent can act on."
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

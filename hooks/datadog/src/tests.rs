@@ -133,7 +133,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "datadog", "version": "1.0.0", "icon": null,
+            "abiVersion": 1, "name": "datadog", "version": "1.0.1", "icon": null,
             "description": "Monitor alerts: triggered, warning, recovered, no data. Checks the X-Hook-Token custom header.",
             "inputs": [
                 {"name": "token", "label": "Token: the webhook's custom headers are {\"X-Hook-Token\": \"<token>\"}", "type": "string", "secret": true, "required": true},

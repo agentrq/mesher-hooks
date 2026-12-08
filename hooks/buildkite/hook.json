@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "buildkite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Buildkite builds that failed, passed or were canceled, and failed jobs. Checks X-Buildkite-Signature or X-Buildkite-Token.",
   "group": "software",
   "category": "developer-tools",

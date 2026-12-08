@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "circleci",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CircleCI workflows that failed, succeeded, errored or were canceled, and failed jobs. Checks circleci-signature.",
   "group": "software",
   "category": "developer-tools",

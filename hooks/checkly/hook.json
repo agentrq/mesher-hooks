@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "checkly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Checks: failed, degraded, recovered; SSL certificates about to expire. Checks the x-checkly-signature of a webhook alert channel.",
   "group": "software",
   "category": "developer-tools",

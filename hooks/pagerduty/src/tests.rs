@@ -136,7 +136,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "pagerduty", "version": "1.0.0", "icon": null,
+            "abiVersion": 1, "name": "pagerduty", "version": "1.0.1", "icon": null,
             "description": "Incidents triggered, acknowledged, escalated, reassigned, reopened and resolved, and notes. Checks X-PagerDuty-Signature.",
             "inputs": [
                 {"name": "secret", "label": "Secret of the PagerDuty webhook subscription", "type": "string", "secret": true, "fromProvider": true, "required": true},

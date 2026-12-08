@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "netlify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deploys failed and succeeded, sites locked and unlocked. Checks X-Webhook-Signature.",
   "group": "software",
   "category": "developer-tools",

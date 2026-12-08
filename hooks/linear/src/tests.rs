@@ -156,7 +156,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "linear", "version": "1.0.0", "icon": null,
+            "abiVersion": 1, "name": "linear", "version": "1.0.1", "icon": null,
             "description": "Issues created, assigned, moved to another status and labeled, and comments on issues. Checks Linear-Signature.",
             "inputs": [
                 {"name": "secret", "label": "Signing secret of the Linear webhook", "type": "string", "secret": true, "fromProvider": true, "required": true},

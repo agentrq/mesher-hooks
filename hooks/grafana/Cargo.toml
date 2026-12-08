@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-grafana"
 description = "The Grafana Alerting webhook hook: checks the HMAC-SHA256 signature of the webhook contact point and writes an event for each alert that fires or resolves."
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

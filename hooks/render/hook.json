@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "render",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Deploys failed or succeeded, builds failed, services failed or suspended, and cron job runs failed. Checks webhook-signature (Standard Webhooks).",
   "group": "software",
   "category": "developer-tools",

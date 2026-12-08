@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "opsgenie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Alerts: created, acknowledged, closed, escalated. Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",

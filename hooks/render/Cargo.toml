@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-render"
 description = "The Render hook: checks webhook-signature (Standard Webhooks) and writes deploy, build, server, suspension and cron job events an agent can act on."
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

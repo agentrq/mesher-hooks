@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "vercel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deployments failed, succeeded, ready, canceled and promoted. Checks x-vercel-signature.",
   "group": "software",
   "category": "developer-tools",

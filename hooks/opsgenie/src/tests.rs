@@ -101,7 +101,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "opsgenie", "version": "1.0.0", "icon": null,
+            "abiVersion": 1, "name": "opsgenie", "version": "1.0.1", "icon": null,
             "description": "Alerts: created, acknowledged, closed, escalated. Checks the X-Hook-Token custom header.",
             "inputs": [
                 {"name": "token", "label": "Token: the integration's custom header X-Hook-Token, with the token as its value", "type": "string", "secret": true, "required": true},

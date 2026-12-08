@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "gitlab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pipelines, failed jobs, merge requests, issues, releases and pushes. Checks webhook-signature (signing token) or X-Gitlab-Token (secret token).",
   "group": "software",
   "category": "developer-tools",

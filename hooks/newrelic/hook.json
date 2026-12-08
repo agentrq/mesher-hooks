@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "newrelic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "New Relic alert issues: activated, acknowledged, closed. Checks the Authorization bearer token.",
   "group": "software",
   "category": "developer-tools",

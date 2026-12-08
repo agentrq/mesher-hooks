@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "datadog",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Monitor alerts: triggered, warning, recovered, no data. Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",

@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "heroku",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Builds and releases that failed or succeeded, and crashed dynos. Checks Heroku-Webhook-Hmac-SHA256.",
   "group": "software",
   "category": "developer-tools",

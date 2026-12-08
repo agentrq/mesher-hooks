@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "azure-devops",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Azure DevOps builds and failed pipeline stages, new pull requests and comments, and new work items. Checks the subscription's basic authentication.",
   "group": "software",
   "category": "developer-tools",

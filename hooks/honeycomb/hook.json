@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "honeycomb",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Triggers fired and resolved, SLO burn alerts fired and recovered. Checks X-Honeycomb-Webhook-Token.",
   "group": "software",
   "category": "developer-tools",

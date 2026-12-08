@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "rootly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents created, updated, mitigated, resolved and cancelled, and alerts created. Checks X-Rootly-Signature.",
   "group": "software",
   "category": "developer-tools",

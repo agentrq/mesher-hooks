@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "betterstack",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents: started, acknowledged, resolved (a monitor or heartbeat down or up). Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",

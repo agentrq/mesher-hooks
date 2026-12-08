@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-incident-io"
 description = "The incident.io hook: checks webhook-signature (Svix) and writes incident and follow-up events an agent can act on."
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

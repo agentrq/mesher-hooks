@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "alertmanager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Prometheus Alertmanager: an alert firing or resolved. Checks the Authorization bearer token.",
   "group": "software",
   "category": "developer-tools",

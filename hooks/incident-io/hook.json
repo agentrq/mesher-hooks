@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "incident-io",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents created, changing status and resolved, and follow-ups created. Checks webhook-signature (Svix).",
   "group": "software",
   "category": "developer-tools",
