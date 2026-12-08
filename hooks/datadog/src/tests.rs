@@ -366,3 +366,8 @@ fn tags_narrow_the_events() {
         &json!({"tags": ["env:prod", "role:computing-node"], "priorities": ["P2"]}),
     ));
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}

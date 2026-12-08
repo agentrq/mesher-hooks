@@ -569,3 +569,8 @@ fn a_later_list_of_projects_decodes_into_what_an_earlier_one_left() {
     }
     none(&handle(&delivery("metric_alert", alert(&["[]"]), &["a"])));
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}

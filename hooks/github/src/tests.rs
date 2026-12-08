@@ -508,3 +508,8 @@ fn helpers_cut_as_go_does() {
     assert_eq!(first_line("one\ntwo"), "one");
     assert_eq!(first_line(""), "");
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}

@@ -1,0 +1,72 @@
+{
+  "abiVersion": 1,
+  "name": "sentry",
+  "version": "1.1.0",
+  "description": "Issues, errors, issue and metric alerts, and comments. Checks Sentry-Hook-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "clientSecret",
+      "label": "Client secret of the Sentry integration",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project slugs (empty is every project)",
+      "placeholder": "backend, web",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issue.created",
+      "description": "A new issue was created"
+    },
+    {
+      "name": "issue.unresolved",
+      "description": "A resolved or archived issue came back"
+    },
+    {
+      "name": "issue.assigned",
+      "description": "An issue was assigned"
+    },
+    {
+      "name": "issue.resolved",
+      "description": "An issue was resolved"
+    },
+    {
+      "name": "issue.archived",
+      "description": "An issue was archived"
+    },
+    {
+      "name": "error.created",
+      "description": "An error event was received"
+    },
+    {
+      "name": "alert.triggered",
+      "description": "An issue alert rule fired"
+    },
+    {
+      "name": "metric_alert.critical",
+      "description": "A metric alert went critical"
+    },
+    {
+      "name": "metric_alert.warning",
+      "description": "A metric alert went to warning"
+    },
+    {
+      "name": "metric_alert.resolved",
+      "description": "A metric alert was resolved"
+    },
+    {
+      "name": "comment.created",
+      "description": "A comment was added to an issue"
+    }
+  ]
+}

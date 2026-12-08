@@ -1,0 +1,84 @@
+{
+  "abiVersion": 1,
+  "name": "github",
+  "version": "1.4.0",
+  "description": "CI runs, pull requests, issues, releases, pushes and Dependabot alerts. Checks X-Hub-Signature-256.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "webhookSecret",
+      "label": "Webhook secret",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "branches",
+      "label": "Branches, as globs such as release/* (empty is every branch)",
+      "placeholder": "main, release/*",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "repositories",
+      "label": "Repositories, as globs such as agentrq/* (empty is all)",
+      "placeholder": "agentrq/agentrq",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "labels",
+      "label": "Labels for pr.labeled (empty is any label)",
+      "placeholder": "code-review",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "authors",
+      "label": "Authors for pr.labeled, as GitHub logins (empty is anyone)",
+      "placeholder": "octocat",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "ci.failed",
+      "description": "A GitHub Actions workflow run finished with failure or timed out"
+    },
+    {
+      "name": "ci.succeeded",
+      "description": "A GitHub Actions workflow run finished with success"
+    },
+    {
+      "name": "pr.opened",
+      "description": "A pull request was opened"
+    },
+    {
+      "name": "pr.review_requested",
+      "description": "A review was requested on a pull request"
+    },
+    {
+      "name": "pr.labeled",
+      "description": "A label was added to a pull request"
+    },
+    {
+      "name": "issue.opened",
+      "description": "An issue was opened"
+    },
+    {
+      "name": "release.published",
+      "description": "A release was published"
+    },
+    {
+      "name": "push",
+      "description": "Commits were pushed to a branch"
+    },
+    {
+      "name": "dependabot.alert",
+      "description": "A Dependabot alert was opened, reopened or reintroduced"
+    }
+  ]
+}

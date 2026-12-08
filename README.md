@@ -47,6 +47,26 @@ fn main() {
 See the [SDK's documentation](https://docs.rs/mesher-hook-sdk)
 for the contract. Every line of a hook is covered by its tests.
 
+Next to its `Cargo.toml`, a hook keeps its icon (`icon.svg`, or `icon.png`, at most 64 KiB) and a
+`hook.json`, the file the hooks catalog lists it from without running it: what
+`<name> manifest` prints, with `"icon": "icon.svg"` (the file the hook embeds with
+`svg_icon(include_str!("../icon.svg"))`) instead of the `data:` URI, plus `group` and `category`,
+one slug each from [mesher's table](https://github.com/agentrq/mesher/blob/main/docs/manifest.md#groups-and-categories)
+(such as `software` / `developer-tools`). Its tests check that the file still describes it:
+
+```rust
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+```
+
+with `hook-file.workspace = true` under `[dev-dependencies]`. To write the file, print the manifest
+(`cargo run -q -p mesher-hook-<name> --bin <name> -- manifest`), swap its `icon` for the file name
+and add `group` and `category`; on a mismatch the test prints what the file should hold.
+[`crates/hook-file`](crates/hook-file) also fails when a hook under `hooks/` has no `hook.json` or
+no such test.
+
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an
 earlier one, bytes that are not UTF-8 as U+FFFD, 10000 levels deep. Check a port by running it and
