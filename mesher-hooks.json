@@ -3,6 +3,7 @@
   "hooks": [
     { "manifest": "hooks/alertmanager/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
+    { "manifest": "hooks/firehydrant/hook.json" },
     { "manifest": "hooks/github/hook.json" },
     { "manifest": "hooks/grafana/hook.json" },
     { "manifest": "hooks/incident-io/hook.json" },
