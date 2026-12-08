@@ -22,7 +22,7 @@
         "input": "username"
       },
       {
-        "text": "Enter a password of your choice, the same as the hook's.",
+        "text": "Enter a password of your choice, the same as the hook's, then select **Finish**.",
         "input": "password"
       }
     ]

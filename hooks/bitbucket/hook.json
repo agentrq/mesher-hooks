@@ -11,7 +11,7 @@
     "docs": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
     "steps": [
       {
-        "text": "In the repository, open **Settings**, then **Webhooks** under Workflow, and select **Add webhook**."
+        "text": "In the repository, open **Settings** (**More actions** next to its name), then **Webhooks** under Workflow, select **Add webhook** and enter a **Title**."
       },
       {
         "text": "Paste the hook URL as its URL.",
@@ -22,7 +22,7 @@
         "input": "secret"
       },
       {
-        "text": "Choose the triggers it reads from the full list: repository push, build status created and updated, pull request created, changes request created and comment created."
+        "text": "Select **Choose from a full list of triggers** and tick the repository's **Push**, **Build status created** and **Build status updated**, and the pull request's **Created**, **Changes Request created** and **Comment created**. Then select **Save**."
       }
     ]
   },

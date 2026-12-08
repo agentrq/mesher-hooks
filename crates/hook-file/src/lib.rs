@@ -105,15 +105,21 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
         .and_then(|value| value.as_object().cloned())
         .unwrap_or_default();
     if let Some(steps) = file.get("setup") {
-        let inputs: Vec<&str> = printed
+        let inputs: Vec<setup::Input> = printed
             .get("inputs")
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .filter_map(|input| input.get("name").and_then(Value::as_str))
+            .filter_map(|input| {
+                Some(setup::Input {
+                    name: input.get("name").and_then(Value::as_str)?,
+                    secret: input.get("secret").and_then(Value::as_bool) == Some(true),
+                })
+            })
             .collect();
         setup::check(steps, &inputs)?;
     }
+    let steps = file.get("setup").cloned();
     for key in CATALOG_KEYS {
         file.remove(key);
     }
@@ -123,6 +129,9 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
     }
     printed.insert("group".into(), group.into());
     printed.insert("category".into(), category.into());
+    if let Some(steps) = steps {
+        printed.insert("setup".into(), steps);
+    }
     Err(mismatch(format!(
         "{HOOK_FILE} is not what the hook prints for `manifest` (with \"icon\" its file): it should hold\n{}",
         serde_json::to_string_pretty(&printed).unwrap_or_default()
@@ -172,6 +181,33 @@ pub fn assert_matches(manifest: &Manifest, dir: &str) {
     if let Err(err) = check(manifest, Path::new(dir)) {
         panic!("{err}");
     }
+}
+
+/// The `template` of each of `<dir>/hook.json`'s setup steps, in order: a
+/// hook whose body is a template the person pastes (its `TEMPLATE`) tests
+/// that its setup shows exactly that.
+///
+/// ```ignore
+/// assert_eq!(hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")), [TEMPLATE]);
+/// ```
+///
+/// # Panics
+///
+/// When `<dir>/hook.json` cannot be read as JSON.
+#[must_use]
+pub fn setup_templates(dir: &str) -> Vec<String> {
+    let path = Path::new(dir).join(HOOK_FILE);
+    let file: Value = fs::read_to_string(&path)
+        .ok()
+        .and_then(|source| serde_json::from_str(&source).ok())
+        .unwrap_or_else(|| panic!("{} is not JSON", path.display()));
+    file.pointer("/setup/steps")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|step| step.get("template").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The repository's index of hooks, at its root.

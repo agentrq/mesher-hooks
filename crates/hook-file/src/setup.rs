@@ -20,10 +20,14 @@
 //! }
 //! ```
 //!
-//! - `text`: markdown, bold and code only; at most [`MAX_TEXT`] bytes.
+//! - `text`: markdown, bold and code only; at most [`MAX_TEXT`] bytes. It
+//!   holds no `<` or `[`, so no HTML, link or image: a host shows it as
+//!   plain text with bold and code.
 //! - `copy`: a value shown with a Copy button. In it and in `template`, a
-//!   host fills in `{{url}}` and `{{input.<name>}}` (an input that is not
-//!   secret).
+//!   host replaces exactly `{{url}}` and `{{input.<name>}}` (an input the
+//!   hook declares that is not secret) and leaves every other `{{` as it
+//!   is: a vendor's own template syntax (`{{{ALERT_TYPE}}}`, `{{ toJson .ID }}`)
+//!   is copied unchanged.
 //! - `events`: the vendor's own names of what to tick, with Copy all.
 //! - `input`: the step yields that input's value; the host shows it there.
 //! - `template` (at most [`MAX_TEMPLATE`] bytes) and its `language`: a body
@@ -52,12 +56,21 @@ pub const MAX_EVENTS: usize = 64;
 const SETUP_KEYS: [&str; 3] = ["vendor", "docs", "steps"];
 const STEP_KEYS: [&str; 6] = ["text", "copy", "events", "input", "template", "language"];
 
-/// Checks `setup`, given the names of the inputs the hook declares.
+/// An input the hook declares, as [`check`] needs it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Input<'a> {
+    /// Its name.
+    pub name: &'a str,
+    /// Whether its value is a secret, which no step may show.
+    pub secret: bool,
+}
+
+/// Checks `setup`, given the inputs the hook declares.
 ///
 /// # Errors
 ///
 /// The first rule it breaks, addressed to the hook's author.
-pub fn check(setup: &Value, inputs: &[&str]) -> Result<(), Mismatch> {
+pub fn check(setup: &Value, inputs: &[Input<'_>]) -> Result<(), Mismatch> {
     let bad = |why: String| mismatch(format!("{HOOK_FILE}: setup: {why}"));
     let Value::Object(setup) = setup else {
         return Err(bad("must be an object".into()));
@@ -88,7 +101,7 @@ pub fn check(setup: &Value, inputs: &[&str]) -> Result<(), Mismatch> {
 }
 
 /// Checks one step.
-fn step(step: &Value, inputs: &[&str]) -> Result<(), String> {
+fn step(step: &Value, inputs: &[Input<'_>]) -> Result<(), String> {
     let Value::Object(step) = step else {
         return Err("must be an object".into());
     };
@@ -97,12 +110,20 @@ fn step(step: &Value, inputs: &[&str]) -> Result<(), String> {
     if text.trim().is_empty() || text.len() > MAX_TEXT {
         return Err(format!("\"text\" is 1 to {MAX_TEXT} bytes"));
     }
+    if text.contains(['<', '[']) {
+        return Err("\"text\" is markdown with bold and code only: no \"<\" or \"[\"".into());
+    }
     if let Some(copy) = step.get("copy")
         && !copy
             .as_str()
             .is_some_and(|copy| !copy.is_empty() && copy.len() <= MAX_TEXT)
     {
         return Err(format!("\"copy\" is 1 to {MAX_TEXT} bytes"));
+    }
+    for key in ["copy", "template"] {
+        if let Some(value) = string(step, key) {
+            fills(value, inputs).map_err(|why| format!("{key:?} {why}"))?;
+        }
     }
     if let Some(events) = step.get("events") {
         let names = events.as_array().map_or(&[][..], Vec::as_slice);
@@ -118,7 +139,7 @@ fn step(step: &Value, inputs: &[&str]) -> Result<(), String> {
     }
     if let Some(input) = step.get("input") {
         let input = input.as_str().unwrap_or_default();
-        if !inputs.contains(&input) {
+        if !inputs.iter().any(|declared| declared.name == input) {
             return Err(format!(
                 "\"input\" {input:?} is not an input the hook declares"
             ));
@@ -139,6 +160,34 @@ fn step(step: &Value, inputs: &[&str]) -> Result<(), String> {
         }
         _ => Err("\"template\" and \"language\" go together".into()),
     }
+}
+
+/// Checks each `{{input.<name>}}` in `value`: an input the hook declares
+/// that is not secret.
+fn fills(value: &str, inputs: &[Input<'_>]) -> Result<(), String> {
+    const OPEN: &str = "{{input.";
+    let mut rest = value;
+    while let Some(at) = rest.find(OPEN) {
+        rest = &rest[at + OPEN.len()..];
+        let Some(end) = rest.find("}}") else {
+            return Err("opens {{input. and never closes it".into());
+        };
+        let name = &rest[..end];
+        match inputs.iter().find(|input| input.name == name) {
+            None => {
+                return Err(format!(
+                    "fills in {{{{input.{name}}}}}, not an input the hook declares"
+                ));
+            }
+            Some(input) if input.secret => {
+                return Err(format!(
+                    "fills in {{{{input.{name}}}}}, a secret, which no step shows"
+                ));
+            }
+            Some(_) => {}
+        }
+    }
+    Ok(())
 }
 
 /// The string `key` of `object`, if it is one.

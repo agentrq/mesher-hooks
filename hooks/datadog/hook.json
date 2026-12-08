@@ -23,7 +23,7 @@
       },
       {
         "text": "Set **Payload** to exactly this.",
-        "template": "{\n  \"id\": \"$ID\",\n  \"alert_id\": \"$ALERT_ID\",\n  \"transition\": \"$ALERT_TRANSITION\",\n  \"priority\": \"$ALERT_PRIORITY\",\n  \"title\": \"$ALERT_TITLE\",\n  \"status\": \"$ALERT_STATUS\",\n  \"scope\": \"$ALERT_SCOPE\",\n  \"query\": \"$ALERT_QUERY\",\n  \"event_type\": \"$EVENT_TYPE\",\n  \"hostname\": \"$HOSTNAME\",\n  \"tags\": \"$TAGS\",\n  \"link\": \"$LINK\"\n}\n",
+        "template": "{\n  \"id\": \"$ID\",\n  \"alert_id\": \"$ALERT_ID\",\n  \"transition\": \"$ALERT_TRANSITION\",\n  \"priority\": \"$ALERT_PRIORITY\",\n  \"title\": \"$ALERT_TITLE\",\n  \"status\": \"$ALERT_STATUS\",\n  \"scope\": \"$ALERT_SCOPE\",\n  \"query\": \"$ALERT_QUERY\",\n  \"event_type\": \"$EVENT_TYPE\",\n  \"hostname\": \"$HOSTNAME\",\n  \"tags\": \"$TAGS\",\n  \"link\": \"$LINK\"\n}",
         "language": "json"
       },
       {

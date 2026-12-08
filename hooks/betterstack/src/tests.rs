@@ -165,6 +165,14 @@ fn hook_json_describes_this_hook() {
 }
 
 #[test]
+fn hook_json_setup_shows_exactly_the_payload_template() {
+    assert_eq!(
+        hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")),
+        [TEMPLATE]
+    );
+}
+
+#[test]
 fn the_readme_gives_the_template() {
     let lines = |text: &str| text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
     let readme = lines(include_str!("../README.md"));

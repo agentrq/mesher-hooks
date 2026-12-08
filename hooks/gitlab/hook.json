@@ -11,21 +11,21 @@
     "docs": "https://docs.gitlab.com/user/project/integrations/webhooks/",
     "steps": [
       {
-        "text": "In the project or group, open **Settings > Webhooks** and add a webhook."
+        "text": "In the project or group, open **Settings > Webhooks** and select **Add new webhook**."
       },
       {
         "text": "Paste the hook URL as its URL.",
         "copy": "{{url}}"
       },
       {
-        "text": "Select **Generate signing token** and paste that `whsec_…` token into the hook. On a GitLab before 19.0, paste the webhook's **Secret token** instead.",
+        "text": "Select **Generate signing token**, copy that `whsec_…` token (GitLab shows it only once) and paste it into the hook. On a GitLab before 19.0, enter a token of your choice in **Secret token** and paste the same into the hook.",
         "input": "token"
       },
       {
         "text": "Tick the triggers it reads: push, work item (issue), merge request, job, pipeline and release events."
       },
       {
-        "text": "Leave **Custom webhook template** empty: the hook reads GitLab's own payloads."
+        "text": "Leave **Custom webhook template** empty: the hook reads GitLab's own payloads. Then select **Add webhook**."
       }
     ]
   },

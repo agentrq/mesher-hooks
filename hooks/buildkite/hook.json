@@ -8,7 +8,7 @@
   "icon": "icon.svg",
   "setup": {
     "vendor": "Buildkite",
-    "docs": "https://buildkite.com/docs/apis/webhooks/pipelines.md",
+    "docs": "https://buildkite.com/docs/apis/webhooks/pipelines",
     "steps": [
       {
         "text": "Open **Settings > Notification Services** and add a **Webhook**."
@@ -22,7 +22,7 @@
         "input": "token"
       },
       {
-        "text": "Select these events.",
+        "text": "Select these events, then select **Add Webhook Notification**.",
         "events": [
           "build.finished",
           "job.finished"

@@ -11,21 +11,23 @@
     "docs": "https://vercel.com/docs/webhooks",
     "steps": [
       {
-        "text": "Open the team's **Settings › Webhooks** and create a webhook."
+        "text": "Choose the team on the dashboard (Pro or Enterprise), open **Settings › Webhooks** and create a webhook."
       },
       {
-        "text": "Give it the hook URL.",
-        "copy": "{{url}}"
-      },
-      {
-        "text": "Select these events.",
+        "text": "Under **Deployment Events**, select these (`deployment.ready` comes only to an integration's webhook with registered checks).",
         "events": [
-          "deployment.error",
-          "deployment.succeeded",
-          "deployment.ready",
-          "deployment.canceled",
-          "deployment.promoted"
+          "Deployment Error",
+          "Deployment Succeeded",
+          "Deployment Cancelled",
+          "Deployment Promoted"
         ]
+      },
+      {
+        "text": "Choose the projects it listens to."
+      },
+      {
+        "text": "Enter the hook URL as the endpoint URL, and create the webhook.",
+        "copy": "{{url}}"
       },
       {
         "text": "Paste the secret Vercel shows when the webhook is created.",

@@ -32,7 +32,7 @@
       },
       {
         "text": "Set the request body to exactly this.",
-        "template": "{\n  \"incident_id\": \"$INCIDENT_ID\",\n  \"incident_url\": \"$INCIDENT_URL\",\n  \"name\": \"$NAME\",\n  \"status\": \"$STATUS\",\n  \"cause\": \"$CAUSE\",\n  \"url\": \"$URL\",\n  \"monitor_id\": \"$MONITOR_ID\",\n  \"resource_type\": \"$RESOURCE_TYPE\",\n  \"resource_id\": \"$RESOURCE_ID\",\n  \"team_name\": \"$TEAM_NAME\",\n  \"started_at\": \"$STARTED_AT_ISO8601\",\n  \"acknowledged_at\": \"$ACKNOWLEDGED_AT_ISO8601\",\n  \"acknowledged_by\": \"$ACKNOWLEDGED_BY\",\n  \"resolved_at\": \"$RESOLVED_AT_ISO8601\",\n  \"resolved_by\": \"$RESOLVED_BY\",\n  \"comment_id\": \"$COMMENT_ID\"\n}\n",
+        "template": "{\n  \"incident_id\": \"$INCIDENT_ID\",\n  \"incident_url\": \"$INCIDENT_URL\",\n  \"name\": \"$NAME\",\n  \"status\": \"$STATUS\",\n  \"cause\": \"$CAUSE\",\n  \"url\": \"$URL\",\n  \"monitor_id\": \"$MONITOR_ID\",\n  \"resource_type\": \"$RESOURCE_TYPE\",\n  \"resource_id\": \"$RESOURCE_ID\",\n  \"team_name\": \"$TEAM_NAME\",\n  \"started_at\": \"$STARTED_AT_ISO8601\",\n  \"acknowledged_at\": \"$ACKNOWLEDGED_AT_ISO8601\",\n  \"acknowledged_by\": \"$ACKNOWLEDGED_BY\",\n  \"resolved_at\": \"$RESOLVED_AT_ISO8601\",\n  \"resolved_by\": \"$RESOLVED_BY\",\n  \"comment_id\": \"$COMMENT_ID\"\n}",
         "language": "json"
       },
       {

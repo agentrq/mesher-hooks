@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use mesher_hook_sdk::{Input, Manifest, png_icon, svg_icon};
 use serde_json::{Value, json};
 
-use super::{HOOK_FILE, INDEX_FILE, assert_matches, check, check_index};
+use super::{HOOK_FILE, INDEX_FILE, assert_matches, check, check_index, setup_templates};
 
 const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"/>"#;
 
@@ -354,4 +354,93 @@ fn a_setup_breaking_a_rule_says_which() {
             "{pointer}"
         );
     }
+}
+
+#[test]
+fn a_setup_showing_html_links_or_a_secret_says_which() {
+    let cases = [
+        (
+            "/steps/0/text",
+            json!("Open <b>Settings</b>."),
+            "step 1: \"text\" is markdown with bold and code only: no \"<\" or \"[\"",
+        ),
+        (
+            "/steps/0/text",
+            json!("Open [Settings](javascript:alert(1))."),
+            "step 1: \"text\" is markdown with bold and code only: no \"<\" or \"[\"",
+        ),
+        (
+            "/steps/1/copy",
+            json!("{{input.token}}"),
+            "step 2: \"copy\" fills in {{input.token}}, not an input the hook declares",
+        ),
+        (
+            "/steps/1/copy",
+            json!("{{url}}&secret={{input.webhookSecret}}"),
+            "step 2: \"copy\" fills in {{input.webhookSecret}}, a secret, which no step shows",
+        ),
+        (
+            "/steps/4/template",
+            json!("{\"site\": \"{{input.webhookSecret\"}"),
+            "step 5: \"template\" opens {{input. and never closes it",
+        ),
+    ];
+    for (i, (pointer, value, wanted)) in cases.into_iter().enumerate() {
+        let mut file = file();
+        file["setup"] = changed_setup(pointer, value);
+        assert_eq!(
+            reason(&format!("setup-shows-{i}"), &file),
+            format!("hook.json: setup: {wanted}"),
+            "{pointer}"
+        );
+    }
+}
+
+#[test]
+fn a_setup_fills_in_only_inputs_it_may_show() {
+    let manifest = manifest().input(Input::string("site", "Site"));
+    let mut value = serde_json::to_value(&manifest).unwrap();
+    value["icon"] = json!("icon.svg");
+    value["group"] = json!("software");
+    value["category"] = json!("developer-tools");
+    value["setup"] = setup();
+    value["setup"]["steps"][1]["copy"] = json!("{{url}}&site={{input.site}}");
+    // A vendor's own template syntax is the vendor's: it is copied as is.
+    value["setup"]["steps"][4]["template"] = json!(
+        "{\"type\": \"{{{ALERT_TYPE}}}\", \"id\": {{ toJson .ID }}, \"site\": \"{{input.site}}\"}"
+    );
+    assert_eq!(check(&manifest, &hook("setup-fills", &value)), Ok(()));
+}
+
+#[test]
+fn a_mismatch_keeps_setup_in_what_the_file_should_hold() {
+    let mut value = file();
+    value["setup"] = setup();
+    value["version"] = json!("2.0.0");
+    let why = reason("setup-kept", &value);
+    let (_, wanted) = why.split_once("it should hold\n").unwrap();
+    let wanted: Value = serde_json::from_str(wanted).unwrap();
+    assert_eq!(wanted["setup"], setup());
+    assert_eq!(wanted["version"], json!("1.0.0"));
+}
+
+#[test]
+fn setup_templates_are_the_bodies_to_paste() {
+    let mut value = file();
+    value["setup"] = setup();
+    let dir = hook("setup-templates", &value);
+    assert_eq!(
+        setup_templates(dir.to_str().unwrap()),
+        ["{\"id\": \"$ID\"}"]
+    );
+    let dir = hook("setup-templates-none", &file());
+    assert_eq!(setup_templates(dir.to_str().unwrap()), [] as [String; 0]);
+}
+
+#[test]
+#[should_panic(expected = "hook.json is not JSON")]
+fn setup_templates_panic_on_a_file_that_is_not_json() {
+    let dir = folder("setup-templates-bad");
+    fs::write(dir.join(HOOK_FILE), "{").unwrap();
+    let _ = setup_templates(dir.to_str().unwrap());
 }

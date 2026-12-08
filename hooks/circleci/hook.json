@@ -14,7 +14,7 @@
         "text": "In the project's **Project Settings > Webhooks**, select **Add Webhook**."
       },
       {
-        "text": "Paste the hook URL as its URL, and keep **Certificate Validation** on.",
+        "text": "Give it a **Webhook name**, paste the hook URL as its **URL**, and keep **Certificate Validation** on.",
         "copy": "{{url}}"
       },
       {

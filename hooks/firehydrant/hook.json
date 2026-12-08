@@ -22,11 +22,11 @@
         "input": "secret"
       },
       {
-        "text": "Subscribe to these, as wanted.",
+        "text": "Keep **Status** **Active**, tick these **Event Subscriptions** as wanted, and select **Add webhook**.",
         "events": [
           "Incidents",
           "Incidents (Private)",
-          "Signals"
+          "Signals (BETA)"
         ]
       }
     ]

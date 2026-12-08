@@ -8,7 +8,7 @@
   "icon": "icon.svg",
   "setup": {
     "vendor": "Linear",
-    "docs": "https://linear.app/developers/webhooks.md",
+    "docs": "https://linear.app/developers/webhooks",
     "steps": [
       {
         "text": "Go to **Settings** → **API** → **New webhook** (or use the `webhookCreate` mutation)."

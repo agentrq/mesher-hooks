@@ -371,3 +371,11 @@ fn tags_narrow_the_events() {
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
 }
+
+#[test]
+fn hook_json_setup_shows_exactly_the_payload_template() {
+    assert_eq!(
+        hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")),
+        [TEMPLATE]
+    );
+}

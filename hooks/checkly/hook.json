@@ -23,20 +23,20 @@
       },
       {
         "text": "Set **Body** to exactly this.",
-        "template": "{\n  \"alertType\": \"{{{ALERT_TYPE}}}\",\n  \"title\": \"{{{ALERT_TITLE}}}\",\n  \"check\": \"{{{CHECK_NAME}}}\",\n  \"checkId\": \"{{{CHECK_ID}}}\",\n  \"type\": \"{{{CHECK_TYPE}}}\",\n  \"group\": \"{{{GROUP_NAME}}}\",\n  \"tags\": [{{#each TAGS}}\"{{{this}}}\"{{#unless @last}},{{/unless}}{{/each}}],\n  \"resultId\": \"{{{CHECK_RESULT_ID}}}\",\n  \"resultLink\": \"{{{RESULT_LINK}}}\",\n  \"isReminder\": \"{{{IS_REMINDER}}}\",\n  \"reminderSequence\": \"{{{REMINDER_SEQUENCE}}}\",\n  \"startedAt\": \"{{{STARTED_AT}}}\",\n  \"state\": \"{{{STATE}}}\",\n  \"location\": \"{{{RUN_LOCATION}}}\",\n  \"region\": \"{{{REGION}}}\",\n  \"responseTime\": \"{{{RESPONSE_TIME}}}\",\n  \"error\": \"{{CHECK_ERROR_MESSAGE}}\",\n  \"requestMethod\": \"{{{API_CHECK_REQUEST_METHOD}}}\",\n  \"requestUrl\": \"{{{API_CHECK_REQUEST_URL}}}\",\n  \"statusCode\": \"{{{API_CHECK_RESPONSE_STATUS_CODE}}}\",\n  \"statusText\": \"{{{API_CHECK_RESPONSE_STATUS_TEXT}}}\",\n  \"sslDomain\": \"{{{SSL_CHECK_DOMAIN}}}\",\n  \"sslDaysRemaining\": \"{{{SSL_DAYS_REMAINING}}}\",\n  \"rootCause\": \"{{{AI_ANALYSIS_ROOT_CAUSE}}}\",\n  \"analysisLink\": \"{{{AI_ANALYSIS_LINK}}}\"\n}\n",
+        "template": "{\n  \"alertType\": \"{{{ALERT_TYPE}}}\",\n  \"title\": \"{{{ALERT_TITLE}}}\",\n  \"check\": \"{{{CHECK_NAME}}}\",\n  \"checkId\": \"{{{CHECK_ID}}}\",\n  \"type\": \"{{{CHECK_TYPE}}}\",\n  \"group\": \"{{{GROUP_NAME}}}\",\n  \"tags\": [{{#each TAGS}}\"{{{this}}}\"{{#unless @last}},{{/unless}}{{/each}}],\n  \"resultId\": \"{{{CHECK_RESULT_ID}}}\",\n  \"resultLink\": \"{{{RESULT_LINK}}}\",\n  \"isReminder\": \"{{{IS_REMINDER}}}\",\n  \"reminderSequence\": \"{{{REMINDER_SEQUENCE}}}\",\n  \"startedAt\": \"{{{STARTED_AT}}}\",\n  \"state\": \"{{{STATE}}}\",\n  \"location\": \"{{{RUN_LOCATION}}}\",\n  \"region\": \"{{{REGION}}}\",\n  \"responseTime\": \"{{{RESPONSE_TIME}}}\",\n  \"error\": \"{{CHECK_ERROR_MESSAGE}}\",\n  \"requestMethod\": \"{{{API_CHECK_REQUEST_METHOD}}}\",\n  \"requestUrl\": \"{{{API_CHECK_REQUEST_URL}}}\",\n  \"statusCode\": \"{{{API_CHECK_RESPONSE_STATUS_CODE}}}\",\n  \"statusText\": \"{{{API_CHECK_RESPONSE_STATUS_TEXT}}}\",\n  \"sslDomain\": \"{{{SSL_CHECK_DOMAIN}}}\",\n  \"sslDaysRemaining\": \"{{{SSL_DAYS_REMAINING}}}\",\n  \"rootCause\": \"{{{AI_ANALYSIS_ROOT_CAUSE}}}\",\n  \"analysisLink\": \"{{{AI_ANALYSIS_LINK}}}\"\n}",
         "language": "handlebars"
       },
       {
-        "text": "Choose the alert types to send (a recovery from degraded is sent only when degradations are on too).",
+        "text": "Under **Notification events**, select these (a recovery from degraded is sent only when a check degrades is selected too).",
         "events": [
-          "failures",
-          "recoveries",
-          "degradations",
-          "SSL certificate expiry"
+          "a check fails",
+          "a check recovers",
+          "a check degrades",
+          "SSL certificate expiration"
         ]
       },
       {
-        "text": "Under **Subscriptions**, pick the checks and groups that alert through the channel."
+        "text": "Under **Subscriptions**, select **Add subscribers** and pick the checks and groups that alert through the channel, then save the channel."
       },
       {
         "text": "Send a test message from the webhook editor to check that the hook accepts it."

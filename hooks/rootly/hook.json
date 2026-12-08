@@ -8,13 +8,13 @@
   "icon": "icon.svg",
   "setup": {
     "vendor": "Rootly",
-    "docs": "https://docs.rootly.com/configuration/webhooks.md",
+    "docs": "https://docs.rootly.com/configuration/webhooks",
     "steps": [
       {
         "text": "Open **Settings › Webhooks** and select **New Webhook**."
       },
       {
-        "text": "Give the endpoint the hook URL.",
+        "text": "Give the endpoint a **Name**, and the hook URL as its **URL**.",
         "copy": "{{url}}"
       },
       {

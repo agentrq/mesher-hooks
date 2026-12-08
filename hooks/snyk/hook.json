@@ -11,17 +11,17 @@
     "docs": "https://docs.snyk.io/developer-tools/snyk-api/reference/webhooks-v1",
     "steps": [
       {
-        "text": "Snyk has no screen for webhooks: create it with Snyk's Webhooks API (beta, v1 only), with an API token allowed to create outbound webhooks. Use your region's API URL if it is not `api.snyk.io`.",
+        "text": "Choose a secret and set it as the hook's secret first: Snyk signs its first request, a `ping`, with it as soon as the webhook is created.",
+        "input": "secret"
+      },
+      {
+        "text": "Snyk has no screen for webhooks: create it with Snyk's Webhooks API (beta, v1 only), authenticated with the header `Authorization: token API_TOKEN` for an API token allowed to create outbound webhooks. Use your region's API URL if it is not `api.snyk.io`.",
         "copy": "POST https://api.snyk.io/v1/org/<orgId>/webhooks"
       },
       {
-        "text": "Send this body, with the hook URL and a secret of your choice.",
+        "text": "Send this body, with the hook URL and the same secret. Snyk then sends a `ping`, which the hook takes.",
         "template": "{\"url\": \"{{url}}\", \"secret\": \"<secret>\"}",
         "language": "json"
-      },
-      {
-        "text": "Paste the same secret into the hook. Snyk then sends a `ping`, which the hook takes.",
-        "input": "secret"
       }
     ]
   },

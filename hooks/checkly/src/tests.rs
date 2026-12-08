@@ -145,6 +145,14 @@ fn hook_json_describes_this_hook() {
 }
 
 #[test]
+fn hook_json_setup_shows_exactly_the_payload_template() {
+    assert_eq!(
+        hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")),
+        [TEMPLATE]
+    );
+}
+
+#[test]
 fn the_icon_is_a_plain_svg() {
     let svg = include_str!("../icon.svg");
     assert!(svg.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""));

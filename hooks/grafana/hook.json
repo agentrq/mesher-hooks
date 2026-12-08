@@ -11,7 +11,7 @@
     "docs": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/",
     "steps": [
       {
-        "text": "Go to **Alerts & IRM** > **Alerting** > **Notification configuration** > **Contact points**, add a contact point (or edit one), and add the **Webhook** integration."
+        "text": "Go to **Alerts & IRM** > **Alerting** > **Notification configuration** > **Contact points**, select **+ Add contact point** and give it a name (or edit one), and from the **Integration** list select **Webhook**."
       },
       {
         "text": "Paste the hook URL as **URL**, with **HTTP Method** `POST`.",

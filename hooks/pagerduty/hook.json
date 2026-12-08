@@ -11,10 +11,10 @@
     "docs": "https://docs.pagerduty.com/integrations/webhooks",
     "steps": [
       {
-        "text": "Open **Integrations › Generic Webhooks (v3)**, or a service's **Webhooks**, and set up a subscription."
+        "text": "Open **Configuration › Integrations › Generic Webhooks (v3)** (**Integrations › Generic Webhooks (v3)** on an account not on PD Reliability Platform), or a service's **Integrations** tab › **Webhooks** › **Add or manage webhooks for this service**, and select **New Webhook**."
       },
       {
-        "text": "Give it the hook URL.",
+        "text": "Paste the hook URL as **Webhook URL**.",
         "copy": "{{url}}"
       },
       {

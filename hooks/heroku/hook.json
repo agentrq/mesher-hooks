@@ -11,7 +11,7 @@
     "docs": "https://devcenter.heroku.com/articles/app-webhooks",
     "steps": [
       {
-        "text": "Add an app webhook: **Dashboard** → **More** → **View Webhooks**, or `heroku webhooks:add`."
+        "text": "Add an app webhook: **Dashboard** → **More** → **View Webhooks**, or `heroku webhooks:add` (which also needs `--level`: `sync` retries failed deliveries, `notify` does not)."
       },
       {
         "text": "Give it the hook URL.",
