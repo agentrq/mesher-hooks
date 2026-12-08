@@ -8,6 +8,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | Hook | Checks | Writes |
 | --- | --- | --- |
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
+| [`azure-devops`](hooks/azure-devops) | `Authorization: Basic`, the Web Hooks subscription's basic authentication username and password (Azure DevOps does not sign service hooks) | `build.failed`, `build.partially_succeeded`, `build.succeeded`, `stage.failed` (a pipeline run stage), `pr.created`, `pr.commented`, `workitem.created`; narrowed by project and repository globs |
 | [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `push`; narrowed by repository, branch and author globs |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
@@ -49,6 +50,12 @@ For `bitbucket`, add a webhook to the repository (**Settings**, **Webhooks** und
 webhook**) with the hook's URL, enter a **Secret** (or **Generate secret**) and paste it as the hook's `secret`,
 and choose the triggers it reads from the full list: repository push, build status created and
 updated, pull request created, changes request created and comment created.
+
+For `azure-devops`, in the project's **Project settings > Service hooks**, create a **Web Hooks**
+subscription per event it reads (Build completed, Run stage state changed, Pull request created,
+Pull request commented on, Work item created) with the hook's URL, and give it **Basic
+authentication** with a username and password of your choice, the same as the hook's `username` and
+`password`.
 
 ## Build and check
 
