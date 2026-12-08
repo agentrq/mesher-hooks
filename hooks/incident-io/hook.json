@@ -1,0 +1,52 @@
+{
+  "abiVersion": 1,
+  "name": "incident-io",
+  "version": "1.0.0",
+  "description": "Incidents created, changing status and resolved, and follow-ups created. Checks webhook-signature (Svix).",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "signingSecret",
+      "label": "Signing secret of the incident.io webhook endpoint",
+      "placeholder": "whsec_…",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "severities",
+      "label": "Severity names (empty is every severity; private incidents and follow-ups are skipped when set)",
+      "placeholder": "Critical, Major",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "incidentTypes",
+      "label": "Incident type names (empty is every type; private incidents and follow-ups are skipped when set)",
+      "placeholder": "Production Outage",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.created",
+      "description": "An incident was created"
+    },
+    {
+      "name": "incident.status_changed",
+      "description": "An incident moved to another status"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident moved into a post-incident or closed status"
+    },
+    {
+      "name": "follow_up.created",
+      "description": "A follow-up was created on an incident"
+    }
+  ]
+}
