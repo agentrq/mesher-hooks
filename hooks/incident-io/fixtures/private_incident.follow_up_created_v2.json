@@ -1,0 +1,6 @@
+{
+  "event_type": "private_incident.follow_up_created_v2",
+  "private_incident.follow_up_created_v2": {
+    "id": "abc123"
+  }
+}
