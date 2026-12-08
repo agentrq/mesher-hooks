@@ -1,0 +1,164 @@
+// Copyright 2026 Contextual, Inc. https://mesher.sh
+// This notice may not be modified or removed.
+// SPDX-License-Identifier: Apache-2.0
+
+//! A hook's `hook.json`: what a hooks catalog lists it from, without
+//! running its `.wasm`.
+//!
+//! It is what `<hook> manifest` prints, with two differences:
+//!
+//! - `group` and `category` file the hook in the catalog, one slug each
+//!   from mesher's table (`mesher_manifest::taxonomy`), such as
+//!   `"software"` and `"developer-tools"`;
+//! - `icon` is the path of the icon file next to `hook.json` (`"icon.svg"`
+//!   or `"icon.png"`), not a `data:` URI. The hook must embed that same
+//!   file as its manifest's icon.
+//!
+//! ```json
+//! {
+//!   "abiVersion": 1,
+//!   "name": "github",
+//!   "version": "1.4.0",
+//!   "description": "CI runs, pull requests, …",
+//!   "group": "software",
+//!   "category": "developer-tools",
+//!   "icon": "icon.svg",
+//!   "inputs": [ … ],
+//!   "events": [ … ]
+//! }
+//! ```
+//!
+//! Each hook keeps it true with one test:
+//!
+//! ```ignore
+//! #[test]
+//! fn hook_json_describes_this_hook() {
+//!     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+//! }
+//! ```
+
+use std::fmt;
+use std::fs;
+use std::path::Path;
+
+use mesher_hook_sdk::{Manifest, png_icon, svg_icon};
+use mesher_manifest::taxonomy::Classification;
+use serde_json::{Map, Value};
+
+/// The file's name, in the hook's folder.
+pub const HOOK_FILE: &str = "hook.json";
+
+/// The most bytes an icon file may have.
+pub const ICON_MAX_BYTES: u64 = 64 * 1024;
+
+/// The keys `hook.json` adds to, or changes in, what the hook prints.
+const CATALOG_KEYS: [&str; 3] = ["group", "category", "icon"];
+
+/// Why a `hook.json` does not describe its hook.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mismatch(String);
+
+impl fmt::Display for Mismatch {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Mismatch {}
+
+fn mismatch(why: impl Into<String>) -> Mismatch {
+    Mismatch(why.into())
+}
+
+/// Checks that `<dir>/hook.json` describes the hook whose manifest is
+/// `manifest`: filed under a group and category from the table, its `icon`
+/// a PNG or SVG file next to it that the hook embeds, and every other key
+/// exactly what the hook prints.
+///
+/// # Errors
+///
+/// What is missing or different, addressed to the hook's author.
+pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
+    let source = fs::read_to_string(dir.join(HOOK_FILE))
+        .map_err(|err| mismatch(format!("{HOOK_FILE} cannot be read: {err}")))?;
+    let Ok(Value::Object(mut file)) = serde_json::from_str(&source) else {
+        return Err(mismatch(format!("{HOOK_FILE} must be a JSON object")));
+    };
+    let text = |file: &Map<String, Value>, key: &str| {
+        file.get(key)
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| mismatch(format!("{HOOK_FILE} needs \"{key}\", a string")))
+    };
+    let group = text(&file, "group")?;
+    let category = text(&file, "category")?;
+    Classification::parse(&group, &category)
+        .map_err(|err| mismatch(format!("{HOOK_FILE}: {err}")))?;
+    icon(manifest, dir, &text(&file, "icon")?)?;
+
+    for key in CATALOG_KEYS {
+        file.remove(key);
+    }
+    let mut printed: Map<String, Value> = serde_json::to_value(manifest)
+        .ok()
+        .and_then(|value| value.as_object().cloned())
+        .unwrap_or_default();
+    printed.remove("icon");
+    if file == printed {
+        return Ok(());
+    }
+    printed.insert("group".into(), group.into());
+    printed.insert("category".into(), category.into());
+    Err(mismatch(format!(
+        "{HOOK_FILE} is not what the hook prints for `manifest` (with \"icon\" its file): it should hold\n{}",
+        serde_json::to_string_pretty(&printed).unwrap_or_default()
+    )))
+}
+
+/// Checks the `icon` path: a PNG or SVG file in the hook's folder, at most
+/// [`ICON_MAX_BYTES`], that the hook embeds as its manifest's icon.
+fn icon(manifest: &Manifest, dir: &Path, path: &str) -> Result<(), Mismatch> {
+    let named = Path::new(path);
+    let plain = named.components().count() == 1 && named.file_name().is_some();
+    let embed: fn(&[u8]) -> Option<String> = match named.extension().and_then(|ext| ext.to_str()) {
+        Some("svg") if plain => |bytes| std::str::from_utf8(bytes).ok().map(svg_icon),
+        Some("png") if plain => |bytes| Some(png_icon(bytes)),
+        _ => {
+            return Err(mismatch(format!(
+                "{HOOK_FILE}: \"icon\" is the name of a .svg or .png file next to it, not {path:?}"
+            )));
+        }
+    };
+    let bytes = fs::read(dir.join(named)).map_err(|err| {
+        mismatch(format!(
+            "{HOOK_FILE}: its icon {path} cannot be read: {err}"
+        ))
+    })?;
+    if bytes.len() as u64 > ICON_MAX_BYTES {
+        return Err(mismatch(format!(
+            "{HOOK_FILE}: its icon {path} has {} bytes, at most {ICON_MAX_BYTES} are allowed",
+            bytes.len()
+        )));
+    }
+    if embed(&bytes).as_deref() == Some(manifest.icon.as_str()) {
+        Ok(())
+    } else {
+        Err(mismatch(format!(
+            "the hook does not embed {path} as its icon: use .icon(svg_icon(include_str!(\"../{path}\"))) (png_icon(include_bytes!(…)) for a PNG)"
+        )))
+    }
+}
+
+/// [`check`], as a test: panics with the reason.
+///
+/// # Panics
+///
+/// When `<dir>/hook.json` does not describe the hook.
+pub fn assert_matches(manifest: &Manifest, dir: &str) {
+    if let Err(err) = check(manifest, Path::new(dir)) {
+        panic!("{err}");
+    }
+}
+
+#[cfg(test)]
+mod tests;

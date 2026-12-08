@@ -22,3 +22,6 @@ sha2 = "0.11"
 [[bin]]
 name = "gitlab"
 path = "src/main.rs"
+
+[dev-dependencies]
+hook-file.workspace = true

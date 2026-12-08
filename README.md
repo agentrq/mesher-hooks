@@ -7,13 +7,15 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 
 | Hook | Checks | Writes |
 | --- | --- | --- |
+| [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
 | [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
+| [`pagerduty`](hooks/pagerduty) | `X-PagerDuty-Signature` (V3 webhook subscription; any of its `v1` signatures) | `incident.triggered`, `incident.acknowledged`, `incident.escalated`, `incident.reassigned`, `incident.reopened`, `incident.resolved`, `incident.annotated` (a note); optionally only for some services |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved`, `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `comment.created`; optionally only for some projects |
 
-`github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event;
-`gitlab` is new. All are built on
+`github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event; the
+others are new. All are built on
 [`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
 [agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also holds the `generic` hook
 mesher.sh embeds.
@@ -53,6 +55,26 @@ fn main() {
 
 See the [SDK's documentation](https://docs.rs/mesher-hook-sdk)
 for the contract. Every line of a hook is covered by its tests.
+
+Next to its `Cargo.toml`, a hook keeps its icon (`icon.svg`, or `icon.png`, at most 64 KiB) and a
+`hook.json`, the file the hooks catalog lists it from without running it: what
+`<name> manifest` prints, with `"icon": "icon.svg"` (the file the hook embeds with
+`svg_icon(include_str!("../icon.svg"))`) instead of the `data:` URI, plus `group` and `category`,
+one slug each from [mesher's table](https://github.com/agentrq/mesher/blob/main/docs/manifest.md#groups-and-categories)
+(such as `software` / `developer-tools`). Its tests check that the file still describes it:
+
+```rust
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+```
+
+with `hook-file.workspace = true` under `[dev-dependencies]`. To write the file, print the manifest
+(`cargo run -q -p mesher-hook-<name> --bin <name> -- manifest`), swap its `icon` for the file name
+and add `group` and `category`; on a mismatch the test prints what the file should hold.
+[`crates/hook-file`](crates/hook-file) also fails when a hook under `hooks/` has no `hook.json` or
+no such test.
 
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an

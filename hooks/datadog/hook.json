@@ -1,0 +1,50 @@
+{
+  "abiVersion": 1,
+  "name": "datadog",
+  "version": "1.0.0",
+  "description": "Monitor alerts: triggered, warning, recovered, no data. Checks the X-Hook-Token custom header.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook's custom headers are {\"X-Hook-Token\": \"<token>\"}",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "priorities",
+      "label": "Monitor priorities (empty is every monitor)",
+      "placeholder": "P1, P2",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "tags",
+      "label": "Tags, one of which the event must have (empty is every event)",
+      "placeholder": "env:prod, team:payments",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "monitor.triggered",
+      "description": "A monitor triggered"
+    },
+    {
+      "name": "monitor.warning",
+      "description": "A monitor went to warning"
+    },
+    {
+      "name": "monitor.recovered",
+      "description": "A monitor recovered"
+    },
+    {
+      "name": "monitor.no_data",
+      "description": "A monitor has no data"
+    }
+  ]
+}
