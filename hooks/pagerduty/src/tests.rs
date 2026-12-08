@@ -508,3 +508,8 @@ fn only_watched_services() {
     none(&handle(&delivery(&note, &["PF9KMXH"])));
     one(handle(&delivery(&note, &[])));
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
