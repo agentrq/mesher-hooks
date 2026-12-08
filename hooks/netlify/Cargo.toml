@@ -1,0 +1,26 @@
+[package]
+name = "mesher-hook-netlify"
+description = "The Netlify deploy notification hook: checks the X-Webhook-Signature JWS and writes deploy failed, succeeded, locked and unlocked events an agent can act on."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+hmac.workspace = true
+mesher-hook-sdk.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+hook-file.workspace = true
+
+[[bin]]
+name = "netlify"
+path = "src/main.rs"

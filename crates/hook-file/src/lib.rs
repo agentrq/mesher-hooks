@@ -160,5 +160,61 @@ pub fn assert_matches(manifest: &Manifest, dir: &str) {
     }
 }
 
+/// The repository's index of hooks, at its root.
+pub const INDEX_FILE: &str = "mesher-hooks.json";
+
+/// Checks that `<root>/mesher-hooks.json` lists the `hook.json` of every
+/// hook under `<root>/hooks/`, and nothing else, in path order:
+///
+/// ```json
+/// { "manifestVersion": 1, "hooks": [{ "manifest": "hooks/github/hook.json" }] }
+/// ```
+///
+/// # Errors
+///
+/// What is missing or different, with the list the index should hold.
+pub fn check_index(root: &Path) -> Result<(), Mismatch> {
+    let mut expected: Vec<String> = fs::read_dir(root.join("hooks"))
+        .map_err(|err| mismatch(format!("hooks/ cannot be read: {err}")))?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().join(HOOK_FILE).is_file())
+        .map(|entry| format!("hooks/{}/{HOOK_FILE}", entry.file_name().to_string_lossy()))
+        .collect();
+    expected.sort_unstable();
+    let wanted = || {
+        let lines: Vec<String> = expected
+            .iter()
+            .map(|path| format!("    {{ \"manifest\": \"{path}\" }}"))
+            .collect();
+        format!(
+            "{{\n  \"manifestVersion\": 1,\n  \"hooks\": [\n{}\n  ]\n}}",
+            lines.join(",\n")
+        )
+    };
+    let source = fs::read_to_string(root.join(INDEX_FILE)).unwrap_or_default();
+    let index: Value = serde_json::from_str(&source).unwrap_or_default();
+    let listed: Option<Vec<&str>> =
+        index
+            .get("hooks")
+            .and_then(Value::as_array)
+            .and_then(|hooks| {
+                hooks
+                    .iter()
+                    .map(|hook| hook.get("manifest").and_then(Value::as_str))
+                    .collect()
+            });
+    let keys_ok = index.as_object().is_some_and(|index| {
+        index.len() == 2 && index.get("manifestVersion") == Some(&Value::from(1))
+    });
+    if keys_ok && listed.is_some_and(|listed| listed == expected) {
+        Ok(())
+    } else {
+        Err(mismatch(format!(
+            "{INDEX_FILE} must list every hook's {HOOK_FILE}, in path order, and nothing else:\n{}",
+            wanted()
+        )))
+    }
+}
+
 #[cfg(test)]
 mod tests;
