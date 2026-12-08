@@ -274,7 +274,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-betterstack"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-bitbucket"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-buildkite"
 version = "1.0.0"
 dependencies = [
  "hook-file",
