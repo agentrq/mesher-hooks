@@ -1,0 +1,57 @@
+{
+  "abiVersion": 1,
+  "name": "render",
+  "version": "1.0.0",
+  "description": "Deploys failed or succeeded, builds failed, services failed or suspended, and cron job runs failed. Checks webhook-signature (Standard Webhooks).",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "signingSecret",
+      "label": "Signing secret of the Render webhook",
+      "placeholder": "whsec_…",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "services",
+      "label": "Service IDs or names (empty is every service)",
+      "placeholder": "srv-cukouhrtq21c73e9scng",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "deploy.failed",
+      "description": "A deploy failed"
+    },
+    {
+      "name": "deploy.succeeded",
+      "description": "A deploy succeeded"
+    },
+    {
+      "name": "build.failed",
+      "description": "A build failed"
+    },
+    {
+      "name": "server.failed",
+      "description": "A service became unavailable, usually due to a runtime error"
+    },
+    {
+      "name": "server.hardware_failed",
+      "description": "A service became unavailable due to a hardware failure"
+    },
+    {
+      "name": "service.suspended",
+      "description": "A service was suspended"
+    },
+    {
+      "name": "cron_job.failed",
+      "description": "A cron job run failed"
+    }
+  ]
+}
