@@ -304,6 +304,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-heroku"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-incident-io"
 version = "1.0.0"
 dependencies = [

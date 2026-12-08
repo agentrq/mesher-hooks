@@ -6,6 +6,7 @@
     { "manifest": "hooks/github/hook.json" },
     { "manifest": "hooks/gitlab/hook.json" },
     { "manifest": "hooks/grafana/hook.json" },
+    { "manifest": "hooks/heroku/hook.json" },
     { "manifest": "hooks/incident-io/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
