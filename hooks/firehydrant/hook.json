@@ -1,0 +1,48 @@
+{
+  "abiVersion": 1,
+  "name": "firehydrant",
+  "version": "1.0.0",
+  "description": "Incidents opened, moved to another milestone and resolved, and Signals alerts opened and resolved. Checks fh-signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret of the FireHydrant webhook",
+      "type": "string",
+      "secret": true,
+      "fromProvider": true,
+      "required": true
+    },
+    {
+      "name": "severities",
+      "label": "Incident severities (empty is every one; Signals alerts carry none and are always written)",
+      "placeholder": "SEV1",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.opened",
+      "description": "An incident was opened"
+    },
+    {
+      "name": "incident.milestone_changed",
+      "description": "An incident moved to another milestone (mitigated, a retrospective, closed, ...)"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    },
+    {
+      "name": "alert.opened",
+      "description": "A Signals alert was opened"
+    },
+    {
+      "name": "alert.resolved",
+      "description": "A Signals alert was resolved"
+    }
+  ]
+}
