@@ -62,13 +62,13 @@ fn a_hook_file_matching_its_hook_passes() {
     assert_eq!(check(&manifest(), &hook("ok", &file())), Ok(()));
     assert_matches(&manifest(), hook("ok-assert", &file()).to_str().unwrap());
 
-    let png = [0x89, b'P', b'N', b'G'];
+    let png = include_bytes!("test-icon.png");
     let dir = folder("png");
     let mut value = file();
     value["icon"] = json!("icon.png");
     fs::write(dir.join(HOOK_FILE), value.to_string()).unwrap();
     fs::write(dir.join("icon.png"), png).unwrap();
-    assert_eq!(check(&manifest().icon(png_icon(&png)), &dir), Ok(()));
+    assert_eq!(check(&manifest().icon(png_icon(png)), &dir), Ok(()));
 }
 
 #[test]
@@ -136,16 +136,40 @@ fn the_icon_is_a_file_next_to_it_that_the_hook_embeds() {
     );
 
     let dir = hook("other-icon", &file());
-    fs::write(dir.join("icon.svg"), "<svg/>").unwrap();
+    fs::write(
+        dir.join("icon.svg"),
+        r#"<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>"#,
+    )
+    .unwrap();
     let err = check(&manifest(), &dir).unwrap_err().to_string();
     assert!(
         err.starts_with("the hook does not embed icon.svg as its icon"),
         "{err}"
     );
-    fs::write(dir.join("icon.svg"), [0xff, 0xfe]).unwrap();
+}
+
+#[test]
+fn the_icon_file_is_a_safe_icon() {
+    let dir = hook("unsafe", &file());
+    for bytes in [
+        &br#"<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>"#[..],
+        &[0xff, 0xfe][..],
+    ] {
+        fs::write(dir.join("icon.svg"), bytes).unwrap();
+        let err = check(&manifest(), &dir).unwrap_err().to_string();
+        assert!(
+            err.starts_with("hook.json: its icon icon.svg is not a safe icon: "),
+            "{err}"
+        );
+    }
+    let dir = folder("unsafe-png");
+    let mut value = file();
+    value["icon"] = json!("icon.png");
+    fs::write(dir.join(HOOK_FILE), value.to_string()).unwrap();
+    fs::write(dir.join("icon.png"), [0x89, b'P', b'N', b'G']).unwrap();
     let err = check(&manifest(), &dir).unwrap_err().to_string();
     assert!(
-        err.starts_with("the hook does not embed icon.svg as its icon"),
+        err.starts_with("hook.json: its icon icon.png is not a safe icon: "),
         "{err}"
     );
 }
