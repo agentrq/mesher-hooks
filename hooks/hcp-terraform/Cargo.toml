@@ -1,0 +1,26 @@
+[package]
+name = "mesher-hook-hcp-terraform"
+description = "The HCP Terraform (and Terraform Enterprise) notifications hook: checks X-TFE-Notification-Signature and writes run and health assessment events an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hmac.workspace = true
+mesher-hook-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+hook-file.workspace = true
+
+[[bin]]
+name = "hcp-terraform"
+path = "src/main.rs"
