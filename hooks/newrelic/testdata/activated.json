@@ -1,0 +1,19 @@
+{
+  "issue_id": "9c0a8e74-3b1f-4f7e-9f0e-6d1f2b5c8a31",
+  "current_state": "open",
+  "state": "ACTIVATED",
+  "trigger_event": "STATE_CHANGE",
+  "title": "Error rate > 5% on checkout-service",
+  "priority": "CRITICAL",
+  "policies": ["Production services"],
+  "conditions": ["High error rate"],
+  "entities": ["checkout-service"],
+  "runbooks": ["https://runbooks.example.com/checkout-errors"],
+  "issue_url": "https://one.newrelic.com/alerts-ai/issues/9c0a8e74-3b1f-4f7e-9f0e-6d1f2b5c8a31",
+  "acknowledged_by": "",
+  "acknowledged_at": "",
+  "closed_by": "",
+  "closed_at": "",
+  "updated_at": "2026-12-08T14:02:11Z",
+  "workflow": "Page the on-call agent"
+}
