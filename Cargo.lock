@@ -292,6 +292,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-gitlab"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-grafana"
 version = "1.0.0"
 dependencies = [
@@ -337,6 +350,16 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-pagerduty"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-rootly"
 version = "1.0.0"
 dependencies = [
  "hook-file",
