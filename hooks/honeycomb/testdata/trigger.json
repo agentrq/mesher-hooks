@@ -1,0 +1,16 @@
+{
+  "kind": "trigger",
+  "id": "JwwZxfcP5kH",
+  "name": "Deflector Shield Overload",
+  "description": "One or more deflector shields are overloaded. Consider diverting power from other shields to compensate. See YT-1300 Operations Manual page 167 for diagnostics.",
+  "url": "https://ui.honeycomb.test/rebel-alliance/environments/test/datasets/falcon/triggers/4a77775a78666350356b48",
+  "environment": "test",
+  "datasets": ["test"],
+  "status": "TRIGGERED",
+  "summary": "TEST: Triggered: Rear Deflector Shield Overload",
+  "details": "test environment:\nCurrently less than or equal to threshold value (less than or equal to) for location: rear (value 0), location: port (value 0)",
+  "instance_id": "c0fd570f-e920-4022-96d2-39e7df3e0621",
+  "is_test": true,
+  "timestamp": "2024-11-21T16:40:22.896871538Z",
+  "result_url": "https://ui.honeycomb.test/rebel-alliance/environments/test/datasets/falcon/result/4656626d79/a/6e694854a6241"
+}
