@@ -22,9 +22,10 @@ mesher.sh embeds.
 
 ## Use
 
-Each [release](https://github.com/agentrq/mesher-hooks/releases) carries every hook as
-`<name>.wasm`, with `SHA256SUMS`. Upload one as a hook in mesher.sh or AgentRQ, then register it with
-its inputs (its secret first).
+Each hook is [released](https://github.com/agentrq/mesher-hooks/releases) on its own, as the tag
+`<name>-v<version>` with `<name>.wasm` and `<name>.wasm.sha256`. Upload one as a hook in mesher.sh or
+AgentRQ, then register it with its inputs (its secret first). [`mesher-hooks.json`](mesher-hooks.json)
+lists every hook's `hook.json` for the hooks catalog.
 
 ## Build and check
 
@@ -33,8 +34,10 @@ scripts/ci.sh            # licence notice, fmt, clippy (host + wasm32-wasip1), t
 scripts/ci.sh build      # dist/<name>.wasm
 ```
 
-`cargo llvm-cov` and `cargo deny` are needed for the `coverage` and `deny` jobs. A tag `vX.Y.Z`
-publishes a release (`.github/workflows/release.yml`).
+`cargo llvm-cov` and `cargo deny` are needed for the `coverage` and `deny` jobs. A push to `main`
+releases every hook whose `<name>-v<version>` tag does not exist yet, after the checks pass
+(`.github/workflows/release.yml`, `scripts/release-plan.sh` prints which): bump a hook's version
+(its `Cargo.toml` and `hook.json`) to release it.
 
 ## Writing one
 
@@ -68,7 +71,9 @@ with `hook-file.workspace = true` under `[dev-dependencies]`. To write the file,
 (`cargo run -q -p mesher-hook-<name> --bin <name> -- manifest`), swap its `icon` for the file name
 and add `group` and `category`; on a mismatch the test prints what the file should hold.
 [`crates/hook-file`](crates/hook-file) also fails when a hook under `hooks/` has no `hook.json` or
-no such test.
+no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list every hook's
+`hook.json` in path order (add one line, `{ "manifest": "hooks/<name>/hook.json" }`; the test prints
+the whole file it expects).
 
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an

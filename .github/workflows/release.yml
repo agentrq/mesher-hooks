@@ -4,14 +4,30 @@
 
 name: Release
 
-# A tag vX.Y.Z publishes a GitHub release with every hook as <name>.wasm,
-# built by scripts/ci.sh build after the checks pass, and its SHA-256 sums.
+# Each hook is released on its own, as tag <name>-v<version> (the version
+# in its hook.json) with the asset <name>.wasm and its SHA-256, the release
+# a hooks catalog installs from. A push to main releases every hook whose
+# tag does not exist yet (scripts/release-plan.sh), after the checks pass;
+# so does a run from the Actions tab. Bumping a hook's version releases it.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths:
+      - "hooks/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "scripts/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+# One run at a time, so two never publish the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -22,12 +38,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      - id: plan
+        run: |
+          scripts/release-plan.sh > plan.txt
+          cat plan.txt
+          [ -s plan.txt ] && echo "any=true" >> "$GITHUB_OUTPUT" || echo "any=false" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.any == 'true'
+        run: rustup toolchain install
+      - if: steps.plan.outputs.any == 'true'
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-llvm-cov
-      - run: scripts/ci.sh notice fmt clippy test coverage build
-      - run: cd dist && sha256sum *.wasm > SHA256SUMS
-      - env:
+      - if: steps.plan.outputs.any == 'true'
+        run: scripts/ci.sh notice fmt clippy test coverage build
+      - if: steps.plan.outputs.any == 'true'
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.wasm dist/SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          while read -r name version; do
+            tag="$name-v$version"
+            (cd dist && sha256sum "$name.wasm" > "$name.wasm.sha256")
+            gh release create "$tag" "dist/$name.wasm" "dist/$name.wasm.sha256" \
+              --target "$GITHUB_SHA" --title "$name $version" \
+              --notes "The $name hook, version $version: \`$name.wasm\` (see hooks/$name/hook.json)."
+          done < plan.txt
