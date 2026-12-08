@@ -292,6 +292,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-circleci"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-datadog"
 version = "1.0.0"
 dependencies = [
