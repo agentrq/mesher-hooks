@@ -2,4 +2,4 @@ msrv = "1.100"
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 # Names that are not code in doc comments; ".." keeps clippy's own list.
-doc-valid-idents = ["FireHydrant", "PagerDuty", ".."]
+doc-valid-idents = ["CircleCI", "FireHydrant", "PagerDuty", ".."]
