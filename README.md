@@ -11,6 +11,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
+| [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
 | [`incident-io`](hooks/incident-io) | `webhook-signature` (Svix: `webhook-id`, `webhook-timestamp` within 5 minutes) | `incident.created`, `incident.status_changed`, `incident.resolved`, `follow_up.created`; optionally only for some severities and incident types |
 | [`grafana`](hooks/grafana) | HMAC-SHA256 signature header (`X-Grafana-Alerting-Signature` by default), with a signed timestamp header when set | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
@@ -31,6 +32,12 @@ Each hook is [released](https://github.com/agentrq/mesher-hooks/releases) on its
 `<name>-v<version>` with `<name>.wasm` and `<name>.wasm.sha256`. Upload one as a hook in mesher.sh or
 AgentRQ, then register it with its inputs (its secret first). [`mesher-hooks.json`](mesher-hooks.json)
 lists every hook's `hook.json` for the hooks catalog.
+
+For `gitlab`, give the GitLab webhook (project or group **Settings > Webhooks**) the hook's URL,
+select **Generate signing token** and paste that `whsec_…` token as the hook's `token` (or, on a
+GitLab before 19.0, paste the webhook's **Secret token**), and tick the triggers it reads: push,
+work item (issue), merge request, job, pipeline and release events. Leave **Custom webhook
+template** empty: the hook reads GitLab's own payloads.
 
 ## Build and check
 
