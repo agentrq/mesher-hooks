@@ -371,6 +371,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-render"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-rootly"
 version = "1.0.0"
 dependencies = [
