@@ -1,0 +1,24 @@
+[package]
+name = "mesher-hook-pagerduty"
+description = "The PagerDuty hook: checks X-PagerDuty-Signature and writes incident and note events an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mesher-hook-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "pagerduty"
+path = "src/main.rs"
+
+[dev-dependencies]
+hook-file.workspace = true
