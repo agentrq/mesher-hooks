@@ -15,6 +15,7 @@
     { "manifest": "hooks/honeycomb/hook.json" },
     { "manifest": "hooks/incident-io/hook.json" },
     { "manifest": "hooks/jira/hook.json" },
+    { "manifest": "hooks/linear/hook.json" },
     { "manifest": "hooks/netlify/hook.json" },
     { "manifest": "hooks/newrelic/hook.json" },
     { "manifest": "hooks/opsgenie/hook.json" },
