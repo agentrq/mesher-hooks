@@ -1,0 +1,189 @@
+// Copyright 2026 Contextual, Inc. https://mesher.sh
+// This notice may not be modified or removed.
+// SPDX-License-Identifier: Apache-2.0
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use mesher_hook_sdk::{Input, Manifest, png_icon, svg_icon};
+use serde_json::{Value, json};
+
+use super::{HOOK_FILE, assert_matches, check};
+
+const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"/>"#;
+
+/// A folder of its own under the target directory, emptied.
+fn folder(name: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/hook-file-tests")
+        .join(name);
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn manifest() -> Manifest {
+    Manifest::new("demo", "1.0.0")
+        .description("Demo events.")
+        .icon(svg_icon(SVG))
+        .input(
+            Input::string("webhookSecret", "Webhook secret")
+                .secret()
+                .required(),
+        )
+        .event("demo.happened", "Something happened.")
+}
+
+/// What `hook.json` should hold for [`manifest`].
+fn file() -> Value {
+    let mut file = serde_json::to_value(manifest()).unwrap();
+    file["icon"] = json!("icon.svg");
+    file["group"] = json!("software");
+    file["category"] = json!("developer-tools");
+    file
+}
+
+/// A hook folder holding `hook` as `hook.json` and the icon.
+fn hook(name: &str, hook: &Value) -> PathBuf {
+    let dir = folder(name);
+    fs::write(dir.join(HOOK_FILE), hook.to_string()).unwrap();
+    fs::write(dir.join("icon.svg"), SVG).unwrap();
+    dir
+}
+
+fn reason(name: &str, value: &Value) -> String {
+    check(&manifest(), &hook(name, value))
+        .unwrap_err()
+        .to_string()
+}
+
+#[test]
+fn a_hook_file_matching_its_hook_passes() {
+    assert_eq!(check(&manifest(), &hook("ok", &file())), Ok(()));
+    assert_matches(&manifest(), hook("ok-assert", &file()).to_str().unwrap());
+
+    let png = [0x89, b'P', b'N', b'G'];
+    let dir = folder("png");
+    let mut value = file();
+    value["icon"] = json!("icon.png");
+    fs::write(dir.join(HOOK_FILE), value.to_string()).unwrap();
+    fs::write(dir.join("icon.png"), png).unwrap();
+    assert_eq!(check(&manifest().icon(png_icon(&png)), &dir), Ok(()));
+}
+
+#[test]
+#[should_panic(expected = "hook.json needs \"group\"")]
+fn assert_matches_panics_with_the_reason() {
+    let mut value = file();
+    value.as_object_mut().unwrap().remove("group");
+    assert_matches(&manifest(), hook("panics", &value).to_str().unwrap());
+}
+
+#[test]
+fn a_missing_or_broken_hook_file_is_named() {
+    let err = check(&manifest(), &folder("missing"))
+        .unwrap_err()
+        .to_string();
+    assert!(err.starts_with("hook.json cannot be read: "), "{err}");
+    let dir = folder("array");
+    fs::write(dir.join(HOOK_FILE), "[]").unwrap();
+    assert_eq!(
+        check(&manifest(), &dir).unwrap_err().to_string(),
+        "hook.json must be a JSON object"
+    );
+}
+
+#[test]
+fn a_hook_is_filed_under_a_group_and_category() {
+    let mut value = file();
+    value["category"] = json!(1);
+    assert_eq!(
+        reason("no-category", &value),
+        "hook.json needs \"category\", a string"
+    );
+    value["category"] = json!("email");
+    let err = reason("bad-category", &value);
+    assert!(
+        err.starts_with("hook.json: \"email\" is not a category of software"),
+        "{err}"
+    );
+    value["group"] = json!("nope");
+    assert!(reason("bad-group", &value).starts_with("hook.json: \"nope\" is not a group"));
+}
+
+#[test]
+fn the_icon_is_a_file_next_to_it_that_the_hook_embeds() {
+    let mut value = file();
+    for path in ["icon.gif", "../icon.svg", "art/icon.svg", "icon", ""] {
+        value["icon"] = json!(path);
+        assert_eq!(
+            reason("bad-path", &value),
+            format!(
+                "hook.json: \"icon\" is the name of a .svg or .png file next to it, not {path:?}"
+            )
+        );
+    }
+    value["icon"] = json!("other.svg");
+    assert!(
+        reason("no-file", &value).starts_with("hook.json: its icon other.svg cannot be read: ")
+    );
+
+    let dir = hook("big", &file());
+    fs::write(dir.join("icon.svg"), vec![b' '; 64 * 1024 + 1]).unwrap();
+    assert_eq!(
+        check(&manifest(), &dir).unwrap_err().to_string(),
+        "hook.json: its icon icon.svg has 65537 bytes, at most 65536 are allowed"
+    );
+
+    let dir = hook("other-icon", &file());
+    fs::write(dir.join("icon.svg"), "<svg/>").unwrap();
+    let err = check(&manifest(), &dir).unwrap_err().to_string();
+    assert!(
+        err.starts_with("the hook does not embed icon.svg as its icon"),
+        "{err}"
+    );
+    fs::write(dir.join("icon.svg"), [0xff, 0xfe]).unwrap();
+    let err = check(&manifest(), &dir).unwrap_err().to_string();
+    assert!(
+        err.starts_with("the hook does not embed icon.svg as its icon"),
+        "{err}"
+    );
+}
+
+#[test]
+fn every_other_key_is_what_the_hook_prints() {
+    let mut value = file();
+    value["version"] = json!("2.0.0");
+    let err = reason("version", &value);
+    assert!(
+        err.starts_with("hook.json is not what the hook prints for `manifest`"),
+        "{err}"
+    );
+    assert!(err.contains("\"version\": \"1.0.0\""), "{err}");
+    assert!(err.contains("\"group\": \"software\""), "{err}");
+    let mut value = file();
+    value["extra"] = json!(true);
+    assert!(reason("extra", &value).starts_with("hook.json is not what the hook prints"));
+}
+
+/// Every hook in this repository has a `hook.json` its tests check.
+#[test]
+fn every_hook_has_a_checked_hook_file() {
+    let hooks = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../hooks");
+    let mut seen = 0;
+    for entry in fs::read_dir(&hooks).unwrap() {
+        let dir = entry.unwrap().path();
+        let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+        assert!(
+            dir.join(HOOK_FILE).is_file(),
+            "hooks/{name} has no {HOOK_FILE}"
+        );
+        let tests = fs::read_to_string(dir.join("src/tests.rs")).unwrap_or_default();
+        assert!(
+            tests.contains("hook_file::assert_matches"),
+            "hooks/{name}/src/tests.rs must call hook_file::assert_matches(&manifest(), env!(\"CARGO_MANIFEST_DIR\"))"
+        );
+        seen += 1;
+    }
+    assert!(seen > 0);
+}

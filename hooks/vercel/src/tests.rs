@@ -377,3 +377,8 @@ fn other_events_write_nothing() {
     }
     none(&handle(&delivery("[]", &[], &[])));
 }
+
+#[test]
+fn hook_json_describes_this_hook() {
+    hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
