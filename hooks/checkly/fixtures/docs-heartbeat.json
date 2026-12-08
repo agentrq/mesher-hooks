@@ -1,0 +1,7 @@
+{
+"check": "Nightly backup",
+"type": "HEARTBEAT",
+"alertType": "ALERT_FAILURE",
+"state": "FAILING",
+"startedAt": "2026-11-09 00:30:21"
+}
