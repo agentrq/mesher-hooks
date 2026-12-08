@@ -1,0 +1,62 @@
+{
+  "abiVersion": 1,
+  "name": "checkly",
+  "version": "1.0.0",
+  "description": "Checks: failed, degraded, recovered; SSL certificates about to expire. Checks the x-checkly-signature of a webhook alert channel.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Webhook secret: the same value as the alert channel's Webhook secret",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "checks",
+      "label": "Check names (empty is every check)",
+      "placeholder": "My API check, Checkout flow",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "groups",
+      "label": "Group names (empty is every check; heartbeat monitors have none)",
+      "placeholder": "Production",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "tags",
+      "label": "Tags, as written on the check or its group (empty is every check; one is enough)",
+      "placeholder": "team:payments, env=prod",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "reminders",
+      "label": "Write reminders too (a failing check alerts again)",
+      "type": "boolean"
+    }
+  ],
+  "events": [
+    {
+      "name": "check.failed",
+      "description": "A check failed"
+    },
+    {
+      "name": "check.degraded",
+      "description": "A check degraded"
+    },
+    {
+      "name": "check.recovered",
+      "description": "A check recovered"
+    },
+    {
+      "name": "certificate.expiring",
+      "description": "A check's SSL certificate is about to expire"
+    }
+  ]
+}

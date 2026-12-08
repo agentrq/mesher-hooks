@@ -5,6 +5,7 @@
     { "manifest": "hooks/betterstack/hook.json" },
     { "manifest": "hooks/bitbucket/hook.json" },
     { "manifest": "hooks/buildkite/hook.json" },
+    { "manifest": "hooks/checkly/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/firehydrant/hook.json" },
     { "manifest": "hooks/github/hook.json" },
