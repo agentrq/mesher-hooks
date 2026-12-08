@@ -1,0 +1,43 @@
+{
+  "event": {
+    "id": "9839c4ca-5e7b-416d-ad95-d09ae0c8eead",
+    "type": "pulse.created",
+    "issued_at": "2022-11-27T19:15:30.995-08:00"
+  },
+  "data": {
+    "id": "aa1cab03-00e7-4578-b1ae-72ad9ae417c6",
+    "team_id": 1,
+    "pulse_trail_id": "b59bfcb7-89ed-4641-b288-5ce1bb3dd801",
+    "summary": "Deployed to Kubernetes",
+    "labels": [
+      {
+        "key": "label1",
+        "value": "value1"
+      },
+      {
+        "key": "label2",
+        "value": "value2"
+      }
+    ],
+    "data": {
+      "hello": "world"
+    },
+    "external_id": null,
+    "started_at": "2022-11-27T19:15:30.995-08:00",
+    "ended_at": null,
+    "deleted_at": null,
+    "created_at": "2022-11-27T19:15:30.995-08:00",
+    "updated_at": "2022-11-27T19:15:30.995-08:00",
+    "webhook_type": null,
+    "webhook_id": null,
+    "webhook_idempotency_key": null,
+    "external_url": null,
+    "source": "k8s",
+    "refs": [
+      {
+        "key": "image",
+        "value": "registry.rootly.com/rootly/my-service:cd6214"
+      }
+    ]
+  }
+}

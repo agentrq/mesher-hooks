@@ -1,0 +1,110 @@
+{
+  "event": {
+    "id": "39ad7696-7e4c-4114-88c9-258c4211d630",
+    "type": "alert.updated",
+    "issued_at": "2026-08-05T17:00:01.000-07:00"
+  },
+  "data": {
+    "id": "826a9d01-3745-468c-977d-05a64202881e",
+    "source": "web",
+    "status": "open",
+    "summary": "API latency is above threshold",
+    "labels": [],
+    "services": [],
+    "environments": [],
+    "data": {
+      "rootly": {
+        "notification_target": {
+          "type": "escalation_policy",
+          "id": "9f8c123b-49fa-41c0-8ecf-7b1bef55f99c"
+        }
+      }
+    },
+    "alert_urgency": {
+      "id": "8c94544b-58eb-4a32-ae77-17f7091c292e",
+      "name": "High",
+      "description": "Immediate response required",
+      "urgency": "high",
+      "position": 0
+    },
+    "created_by": {
+      "id": 129,
+      "name": "Ada Lovelace",
+      "email": "ada@example.com",
+      "preferred_name": null,
+      "full_name": "Ada Lovelace",
+      "full_name_with_team": "[Acme] Ada Lovelace",
+      "slack_id": null
+    },
+    "started_at": "2026-08-05T16:55:00.000-07:00",
+    "ended_at": null,
+    "created_at": "2026-08-05T17:00:00.000-07:00",
+    "updated_at": "2026-08-05T17:00:01.000-07:00",
+    "events": [
+      {
+        "id": "276e87ef-1f2a-4b54-9267-feba4d7a2960",
+        "alert_id": "826a9d01-3745-468c-977d-05a64202881e",
+        "kind": "informational",
+        "source": "web",
+        "action": "created",
+        "details": null,
+        "user": {
+          "id": 129,
+          "name": "Ada Lovelace",
+          "email": "ada@example.com",
+          "preferred_name": null,
+          "full_name": "Ada Lovelace",
+          "full_name_with_team": "[Acme] Ada Lovelace",
+          "slack_id": null
+        },
+        "user_id": 129,
+        "incident_ids": [],
+        "created_at": "2026-08-05T17:00:00.000-07:00",
+        "updated_at": "2026-08-05T17:00:00.000-07:00"
+      },
+      {
+        "id": "b722de6d-55a6-4814-a576-e5e5e353745b",
+        "alert_id": "826a9d01-3745-468c-977d-05a64202881e",
+        "kind": "status_update",
+        "source": "web",
+        "action": "triggered",
+        "details": null,
+        "user": null,
+        "user_id": null,
+        "incident_ids": [],
+        "created_at": "2026-08-05T17:00:00.001-07:00",
+        "updated_at": "2026-08-05T17:00:00.001-07:00"
+      },
+      {
+        "id": "e626c88b-1bd7-4856-96c2-f95af0901457",
+        "alert_id": "826a9d01-3745-468c-977d-05a64202881e",
+        "kind": "action",
+        "source": "web",
+        "action": "paged",
+        "details": "Escalating to the secondary policy",
+        "user": {
+          "id": 129,
+          "name": "Ada Lovelace",
+          "email": "ada@example.com",
+          "preferred_name": null,
+          "full_name": "Ada Lovelace",
+          "full_name_with_team": "[Acme] Ada Lovelace",
+          "slack_id": null
+        },
+        "user_id": 129,
+        "notification_target": {
+          "type": "escalation_policy",
+          "id": "9f8c123b-49fa-41c0-8ecf-7b1bef55f99c",
+          "name": "Secondary escalation policy",
+          "description": "Fallback ownership policy",
+          "created_at": "2026-07-15T09:30:00.000-07:00",
+          "updated_at": "2026-08-05T16:45:00.000-07:00"
+        },
+        "incident_ids": [],
+        "created_at": "2026-08-05T17:00:00.500-07:00",
+        "updated_at": "2026-08-05T17:00:00.500-07:00",
+        "page_reason": "manual_reassignment"
+      }
+    ]
+  }
+}
