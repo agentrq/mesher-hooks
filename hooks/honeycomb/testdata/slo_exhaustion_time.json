@@ -1,0 +1,16 @@
+{
+  "kind": "slo_exhaustion_time",
+  "id": "U7nREbqQ3z",
+  "name": "Diagnostics Check Errors",
+  "description": "Many diagnostics checks are failing. If this continues, critical systems may go offline. BubbleUp on component to understand failures.",
+  "url": "https://ui.honeycomb.test/rebel-alliance/environments/test/datasets/falcon/slos/burn_alerts/55376e5245627151337a",
+  "environment": "test",
+  "datasets": ["test"],
+  "status": "TRIGGERED",
+  "summary": "Triggered: Diagnostics Check Errors will violate SLO in 1h",
+  "details": "Diagnostics Check Errors",
+  "instance_id": "c056e6a4-6a76-444d-a475-d4b02569fa26",
+  "is_test": true,
+  "timestamp": "2024-11-21T16:40:22.896871538Z",
+  "slo_url": "https://ui.honeycomb.test/rebel-alliance/environments/test/datasets/falcon/slo/6a373935455846566a4844"
+}
