@@ -23,6 +23,7 @@
     { "manifest": "hooks/render/hook.json" },
     { "manifest": "hooks/rootly/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
+    { "manifest": "hooks/snyk/hook.json" },
     { "manifest": "hooks/vercel/hook.json" }
   ]
 }
