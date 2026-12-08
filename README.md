@@ -8,6 +8,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | Hook | Checks | Writes |
 | --- | --- | --- |
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
+| [`azure-devops`](hooks/azure-devops) | `Authorization: Basic`, the Web Hooks subscription's basic authentication username and password (Azure DevOps does not sign service hooks) | `build.failed`, `build.partially_succeeded`, `build.succeeded`, `stage.failed` (a pipeline run stage), `pr.created`, `pr.commented`, `workitem.created`; narrowed by project and repository globs |
 | [`betterstack`](hooks/betterstack) | `X-Hook-Token` custom header (Better Stack does not sign webhooks) | `incident.started`, `incident.acknowledged`, `incident.resolved`, from the body template in its README; optionally only for some monitors |
 | [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `push`; narrowed by repository, branch and author globs |
 | [`buildkite`](hooks/buildkite) | `X-Buildkite-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) or `X-Buildkite-Token`, as the webhook's **Token** setting chooses | `build.failed`, `build.passed`, `build.canceled`, `job.failed`; narrowed by pipeline and branch globs |
@@ -20,8 +21,10 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`grafana`](hooks/grafana) | HMAC-SHA256 signature header (`X-Grafana-Alerting-Signature` by default), with a signed timestamp header when set | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`heroku`](hooks/heroku) | `Heroku-Webhook-Hmac-SHA256` (base64 HMAC-SHA256 of the body) | `build.failed`, `build.succeeded`, `release.failed`, `release.succeeded`, `dyno.crashed`; optionally only for some apps |
 | [`jira`](hooks/jira) | `X-Hub-Signature` (admin webhook) or `Authorization: Bearer` (Automation rule) | `jira.issue.sent`, `jira.issue.created`, `jira.issue.updated`, `jira.issue.deleted`, `jira.comment.created`, `jira.comment.updated`; narrowed by assignees, actors, projects, labels, changed fields and comment keywords |
+| [`linear`](hooks/linear) | `Linear-Signature` (HMAC-SHA256 of the body), `webhookTimestamp` within a minute | `issue.created`, `issue.assigned`, `issue.status_changed`, `issue.labeled`, `comment.created` (an issue's); narrowed by team keys, assignees, labels and comment keywords, ignoring some users' changes |
 | [`netlify`](hooks/netlify) | `X-Webhook-Signature` (JWS, HS256, body SHA-256) | `deploy.failed`, `deploy.succeeded`, `deploy.locked`, `deploy.unlocked`; narrowed by site and branch |
 | [`newrelic`](hooks/newrelic) | `Authorization: Bearer <token>` (the webhook destination's Bearer Token; New Relic does not sign webhooks) | `issue.activated`, `issue.acknowledged`, `issue.closed`, from the workflow payload template in its README; narrowed by priorities and policies |
+| [`opsgenie`](hooks/opsgenie) | `X-Hook-Token` custom header (Opsgenie does not sign webhooks); Opsgenie shuts down on 2027-12-15 | `alert.created`, `alert.acknowledged`, `alert.closed`, `alert.escalated`; optionally only alerts with some tags |
 | [`pagerduty`](hooks/pagerduty) | `X-PagerDuty-Signature` (V3 webhook subscription; any of its `v1` signatures) | `incident.triggered`, `incident.acknowledged`, `incident.escalated`, `incident.reassigned`, `incident.reopened`, `incident.resolved`, `incident.annotated` (a note); optionally only for some services |
 | [`render`](hooks/render) | `webhook-signature` (Standard Webhooks: `webhook-id`, `webhook-timestamp` within 5 minutes) | `deploy.failed`, `deploy.succeeded`, `build.failed`, `server.failed`, `server.hardware_failed`, `service.suspended`, `cron_job.failed`; optionally only for some services |
 | [`rootly`](hooks/rootly) | `X-Rootly-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) | `incident.created`, `incident.updated`, `incident.mitigated`, `incident.resolved`, `incident.cancelled`, `alert.created`; alerts optionally only of some urgencies |
@@ -52,6 +55,12 @@ For `bitbucket`, add a webhook to the repository (**Settings**, **Webhooks** und
 webhook**) with the hook's URL, enter a **Secret** (or **Generate secret**) and paste it as the hook's `secret`,
 and choose the triggers it reads from the full list: repository push, build status created and
 updated, pull request created, changes request created and comment created.
+
+For `azure-devops`, in the project's **Project settings > Service hooks**, create a **Web Hooks**
+subscription per event it reads (Build completed, Run stage state changed, Pull request created,
+Pull request commented on, Work item created) with the hook's URL, and give it **Basic
+authentication** with a username and password of your choice, the same as the hook's `username` and
+`password`.
 
 For `buildkite`, add a **Webhook** under **Settings > Notification Services** with the hook's URL,
 paste its **Token** as the hook's `token` and choose to send it as `X-Buildkite-Signature` (the more
