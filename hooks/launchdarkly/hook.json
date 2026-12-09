@@ -1,0 +1,73 @@
+{
+  "abiVersion": 1,
+  "name": "launchdarkly",
+  "version": "1.0.0",
+  "description": "Feature flags created, deleted, turned on or off, targeting changed, approvals requested. Checks X-LD-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "LaunchDarkly",
+    "docs": "https://launchdarkly.com/docs/home/infrastructure/webhooks",
+    "steps": [
+      {
+        "text": "Click the **gear** icon in the left sidebar to view Organization settings, click **Integrations**, search for or navigate to the **Webhooks** integration and click **Add integration**."
+      },
+      {
+        "text": "Enter the hook URL as the **URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Check **Sign this webhook**, then use the auto-generated secret or supply your own, and put it in the hook's secret.",
+        "input": "secret"
+      },
+      {
+        "text": "Optionally add a policy to select and filter the events: without one, LaunchDarkly sends all flag change events in the production environment. This policy, from LaunchDarkly's docs, receives all events from production.",
+        "template": "[\n  {\n    \"effect\": \"allow\",\n    \"actions\": [\"*\"],\n    \"resources\": [\"proj/*:env/production:flag/*\"]\n  }\n]",
+        "language": "json"
+      },
+      {
+        "text": "Check **I have read and agree to the Integration Terms and Conditions** and click **Save settings**."
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret: the webhook's secret (Sign this webhook checked)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "name": "flag.created",
+      "description": "A feature flag was created"
+    },
+    {
+      "name": "flag.deleted",
+      "description": "A feature flag was deleted"
+    },
+    {
+      "name": "flag.turned_on",
+      "description": "A feature flag's targeting was turned on in an environment"
+    },
+    {
+      "name": "flag.turned_off",
+      "description": "A feature flag's targeting was turned off in an environment"
+    },
+    {
+      "name": "flag.toggled",
+      "description": "A feature flag's targeting was turned on or off, and the entry does not say which"
+    },
+    {
+      "name": "flag.targeting_changed",
+      "description": "A feature flag's rules, targets, default or off variation, or prerequisites changed"
+    },
+    {
+      "name": "approval.requested",
+      "description": "An approval was requested for a change to a flag"
+    }
+  ]
+}
