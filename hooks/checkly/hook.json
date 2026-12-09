@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "checkly",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Checks: failed, degraded, recovered; SSL certificates about to expire. Checks the x-checkly-signature of a webhook alert channel.",
   "group": "software",
   "category": "developer-tools",
@@ -29,10 +29,30 @@
       {
         "text": "Under **Notification events**, select these (a recovery from degraded is sent only when a check degrades is selected too).",
         "events": [
-          "a check fails",
-          "a check recovers",
-          "a check degrades",
-          "SSL certificate expiration"
+          {
+            "name": "a check fails",
+            "sends": [
+              "check.failed"
+            ]
+          },
+          {
+            "name": "a check recovers",
+            "sends": [
+              "check.recovered"
+            ]
+          },
+          {
+            "name": "a check degrades",
+            "sends": [
+              "check.degraded"
+            ]
+          },
+          {
+            "name": "SSL certificate expiration",
+            "sends": [
+              "certificate.expiring"
+            ]
+          }
         ]
       },
       {

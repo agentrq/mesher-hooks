@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-rootly"
 description = "The Rootly hook: checks X-Rootly-Signature and writes incident and alert events an agent can act on."
-version = "1.0.1"
+version = "1.0.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

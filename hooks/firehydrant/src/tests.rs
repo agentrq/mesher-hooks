@@ -132,7 +132,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "firehydrant", "version": "1.0.1", "icon": null,
+            "abiVersion": 1, "name": "firehydrant", "version": "1.0.2", "icon": null,
             "description": "Incidents opened, moved to another milestone and resolved, and Signals alerts opened and resolved. Checks fh-signature.",
             "inputs": [
                 {

@@ -13,10 +13,14 @@
 //!   "steps": [
 //!     { "text": "Open **Integrations › Generic Webhooks (v3)** and select **New Webhook**." },
 //!     { "text": "Paste the hook URL as **Webhook URL**.", "copy": "{{url}}" },
-//!     { "text": "Under **Event Subscription**, tick these.", "events": ["incident.triggered"] },
+//!     { "text": "Under **Event Subscription**, tick these.", "events": [
+//!       { "name": "incident.triggered", "sends": ["incident.triggered"] },
+//!       "incident.priority_updated"
+//!     ] },
 //!     { "text": "Save, then paste the **Secret** PagerDuty shows.", "input": "webhookSecret" },
 //!     { "text": "Use this payload.", "template": "{ \"title\": \"$EVENT_TITLE\" }", "language": "json" }
-//!   ]
+//!   ],
+//!   "sendsUnticked": ["incident.annotated"]
 //! }
 //! ```
 //!
@@ -28,7 +32,15 @@
 //!   hook declares that is not secret) and leaves every other `{{` as it
 //!   is: a vendor's own template syntax (`{{{ALERT_TYPE}}}`, `{{ toJson .ID }}`)
 //!   is copied unchanged.
-//! - `events`: the vendor's own names of what to tick, with Copy all.
+//! - `events`: the vendor's own names of what to tick, with Copy all. Each
+//!   is a name, or `{"name", "sends"}`: the name and which of the hook's
+//!   events ticking it makes the vendor send, so a host can say which boxes
+//!   the events a person routes need. A name alone says nothing about what
+//!   the box sends: left so where the vendor's documentation does not say.
+//! - `sendsUnticked` (on `setup`): the hook's events the vendor sends with
+//!   no box of these steps ticked, such as those an alert rule sends. Once
+//!   any box says what it sends, every event of the hook is sent by a box
+//!   or named here, and none is both.
 //! - `input`: the step yields that input's value; the host shows it there.
 //! - `template` (at most [`MAX_TEMPLATE`] bytes) and its `language`: a body
 //!   to paste, shown as code with Copy.
@@ -36,6 +48,8 @@
 //! Like `group`, `category` and the icon file, it is not part of what the
 //! hook prints: it lives only in `hook.json`. Every step comes from the
 //! vendor's documentation, which `docs` links; nothing is guessed.
+
+use std::collections::BTreeMap;
 
 use serde_json::{Map, Value};
 
@@ -53,8 +67,9 @@ pub const MAX_TEMPLATE: usize = 4096;
 pub const MAX_EVENTS: usize = 64;
 
 /// The keys of `setup`, and of a step.
-const SETUP_KEYS: [&str; 3] = ["vendor", "docs", "steps"];
+const SETUP_KEYS: [&str; 4] = ["vendor", "docs", "steps", "sendsUnticked"];
 const STEP_KEYS: [&str; 6] = ["text", "copy", "events", "input", "template", "language"];
+const BOX_KEYS: [&str; 2] = ["name", "sends"];
 
 /// An input the hook declares, as [`check`] needs it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,12 +80,13 @@ pub struct Input<'a> {
     pub secret: bool,
 }
 
-/// Checks `setup`, given the inputs the hook declares.
+/// Checks `setup`, given the inputs and the names of the events the hook
+/// declares.
 ///
 /// # Errors
 ///
 /// The first rule it breaks, addressed to the hook's author.
-pub fn check(setup: &Value, inputs: &[Input<'_>]) -> Result<(), Mismatch> {
+pub fn check(setup: &Value, inputs: &[Input<'_>], events: &[&str]) -> Result<(), Mismatch> {
     let bad = |why: String| mismatch(format!("{HOOK_FILE}: setup: {why}"));
     let Value::Object(setup) = setup else {
         return Err(bad("must be an object".into()));
@@ -94,14 +110,44 @@ pub fn check(setup: &Value, inputs: &[Input<'_>]) -> Result<(), Mismatch> {
     if steps.is_empty() || steps.len() > MAX_STEPS {
         return Err(bad(format!("\"steps\" lists 1 to {MAX_STEPS} steps")));
     }
+    let mut sent = BTreeMap::new();
     for (i, step) in steps.iter().enumerate() {
-        self::step(step, inputs).map_err(|why| bad(format!("step {}: {why}", i + 1)))?;
+        self::step(step, inputs, events, &mut sent)
+            .map_err(|why| bad(format!("step {}: {why}", i + 1)))?;
     }
-    Ok(())
+    let unticked = match setup.get("sendsUnticked") {
+        None => Vec::new(),
+        Some(list) => {
+            hook_events(list, events).map_err(|why| bad(format!("\"sendsUnticked\" {why}")))?
+        }
+    };
+    if let Some((event, name)) = unticked.iter().find_map(|event| sent.get_key_value(event)) {
+        return Err(bad(format!(
+            "\"sendsUnticked\" names {event:?}, which the box {name:?} sends"
+        )));
+    }
+    if sent.is_empty() && unticked.is_empty() {
+        return Ok(());
+    }
+    match events
+        .iter()
+        .find(|event| !sent.contains_key(*event) && !unticked.contains(event))
+    {
+        Some(event) => Err(bad(format!(
+            "no box sends the event {event:?}: name it in a box's \"sends\", or in \"sendsUnticked\" if the vendor sends it with none ticked"
+        ))),
+        None => Ok(()),
+    }
 }
 
-/// Checks one step.
-fn step(step: &Value, inputs: &[Input<'_>]) -> Result<(), String> {
+/// Checks one step, adding to `sent` each event its boxes send, with the
+/// first box that sends it.
+fn step<'a>(
+    step: &'a Value,
+    inputs: &[Input<'_>],
+    events: &[&str],
+    sent: &mut BTreeMap<&'a str, &'a str>,
+) -> Result<(), String> {
     let Value::Object(step) = step else {
         return Err("must be an object".into());
     };
@@ -125,16 +171,38 @@ fn step(step: &Value, inputs: &[Input<'_>]) -> Result<(), String> {
             fills(value, inputs).map_err(|why| format!("{key:?} {why}"))?;
         }
     }
-    if let Some(events) = step.get("events") {
-        let names = events.as_array().map_or(&[][..], Vec::as_slice);
-        let valid = |name: &Value| {
-            name.as_str()
-                .is_some_and(|name| !name.is_empty() && name.len() <= MAX_TEXT)
+    if let Some(boxes) = step.get("events") {
+        let boxes = boxes.as_array().map_or(&[][..], Vec::as_slice);
+        let wrong = || {
+            format!(
+                "\"events\" lists 1 to {MAX_EVENTS} of the vendor's event names, each a name or {{\"name\", \"sends\"}}"
+            )
         };
-        if names.is_empty() || names.len() > MAX_EVENTS || !names.iter().all(valid) {
-            return Err(format!(
-                "\"events\" lists 1 to {MAX_EVENTS} of the vendor's event names"
-            ));
+        if boxes.is_empty() || boxes.len() > MAX_EVENTS {
+            return Err(wrong());
+        }
+        let mut named: Vec<&str> = Vec::with_capacity(boxes.len());
+        for tick in boxes {
+            let (name, sends) = match tick {
+                Value::Object(tick) => {
+                    unknown(tick, &BOX_KEYS).map_err(|why| format!("a box {why}"))?;
+                    (string(tick, "name"), tick.get("sends"))
+                }
+                name => (name.as_str(), None),
+            };
+            let Some(name) = name.filter(|name| !name.is_empty() && name.len() <= MAX_TEXT) else {
+                return Err(wrong());
+            };
+            if named.contains(&name) {
+                return Err(format!("\"events\" names the box {name:?} twice"));
+            }
+            named.push(name);
+            let Value::Object(_) = tick else { continue };
+            let sends = hook_events(sends.unwrap_or(&Value::Null), events)
+                .map_err(|why| format!("the box {name:?}: \"sends\" {why}"))?;
+            for event in sends {
+                sent.entry(event).or_insert(name);
+            }
         }
     }
     if let Some(input) = step.get("input") {
@@ -160,6 +228,26 @@ fn step(step: &Value, inputs: &[Input<'_>]) -> Result<(), String> {
         }
         _ => Err("\"template\" and \"language\" go together".into()),
     }
+}
+
+/// The names in `list`: 1 to [`MAX_EVENTS`] of the hook's `events`, each
+/// once.
+fn hook_events<'a>(list: &'a Value, events: &[&str]) -> Result<Vec<&'a str>, String> {
+    let list = list.as_array().map_or(&[][..], Vec::as_slice);
+    if list.is_empty() || list.len() > MAX_EVENTS {
+        return Err(format!("lists 1 to {MAX_EVENTS} of the hook's events"));
+    }
+    let mut names: Vec<&str> = Vec::with_capacity(list.len());
+    for name in list {
+        let Some(name) = name.as_str().filter(|name| events.contains(name)) else {
+            return Err(format!("names {name}, not one of the hook's events"));
+        };
+        if names.contains(&name) {
+            return Err(format!("names {name:?} twice"));
+        }
+        names.push(name);
+    }
+    Ok(names)
 }
 
 /// Checks each `{{input.<name>}}` in `value`: an input the hook declares

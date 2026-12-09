@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "jira",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an Automation rule's Send web request (checks a bearer token).",
   "group": "productivity",
   "category": "project-management",
@@ -27,11 +27,39 @@
       {
         "text": "Select these events.",
         "events": [
-          "Issue: created",
-          "Issue: updated",
-          "Issue: deleted",
-          "Comment: created",
-          "Comment: updated"
+          {
+            "name": "Issue: created",
+            "sends": [
+              "jira.issue.created"
+            ]
+          },
+          {
+            "name": "Issue: updated",
+            "sends": [
+              "jira.issue.updated",
+              "jira.issue.assigned",
+              "jira.issue.status_changed",
+              "jira.issue.priority_changed"
+            ]
+          },
+          {
+            "name": "Issue: deleted",
+            "sends": [
+              "jira.issue.deleted"
+            ]
+          },
+          {
+            "name": "Comment: created",
+            "sends": [
+              "jira.comment.created"
+            ]
+          },
+          {
+            "name": "Comment: updated",
+            "sends": [
+              "jira.comment.updated"
+            ]
+          }
         ]
       },
       {
@@ -41,6 +69,9 @@
       {
         "text": "Or send issues from an Automation rule instead: its **Send web request** action, with the body **Work item data (Jira format)** and the header `Authorization: Bearer` followed by the secret."
       }
+    ],
+    "sendsUnticked": [
+      "jira.issue.sent"
     ]
   },
   "inputs": [

@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-betterstack"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-buildkite"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-checkly"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -313,7 +313,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-circleci"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -332,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-firehydrant"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -351,7 +351,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-github"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-gitlab"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "base64",
  "hmac",
@@ -383,7 +383,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-hcp-terraform"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hmac",
  "hook-file",
@@ -395,7 +395,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-heroku"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64",
  "hmac",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-incident-io"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64",
  "hmac",
@@ -430,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-jira"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "gojson",
  "hook-file",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-linear"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -462,7 +462,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-newrelic"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-pagerduty"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-render"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64",
  "hmac",
@@ -504,7 +504,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-rootly"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -527,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-sentry"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "gojson",
  "hook-file",
@@ -547,7 +547,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-vercel"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hmac",
  "hook-file",

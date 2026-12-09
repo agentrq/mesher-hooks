@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "pagerduty",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Incidents triggered, acknowledged, escalated, reassigned, reopened and resolved, and notes. Checks X-PagerDuty-Signature.",
   "group": "software",
   "category": "developer-tools",
@@ -20,13 +20,48 @@
       {
         "text": "Subscribe to these event types.",
         "events": [
-          "incident.triggered",
-          "incident.acknowledged",
-          "incident.escalated",
-          "incident.reassigned",
-          "incident.reopened",
-          "incident.resolved",
-          "incident.annotated"
+          {
+            "name": "incident.triggered",
+            "sends": [
+              "incident.triggered"
+            ]
+          },
+          {
+            "name": "incident.acknowledged",
+            "sends": [
+              "incident.acknowledged"
+            ]
+          },
+          {
+            "name": "incident.escalated",
+            "sends": [
+              "incident.escalated"
+            ]
+          },
+          {
+            "name": "incident.reassigned",
+            "sends": [
+              "incident.reassigned"
+            ]
+          },
+          {
+            "name": "incident.reopened",
+            "sends": [
+              "incident.reopened"
+            ]
+          },
+          {
+            "name": "incident.resolved",
+            "sends": [
+              "incident.resolved"
+            ]
+          },
+          {
+            "name": "incident.annotated",
+            "sends": [
+              "incident.annotated"
+            ]
+          }
         ]
       },
       {

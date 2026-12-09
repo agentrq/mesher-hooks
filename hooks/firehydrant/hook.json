@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "firehydrant",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Incidents opened, moved to another milestone and resolved, and Signals alerts opened and resolved. Checks fh-signature.",
   "group": "software",
   "category": "developer-tools",
@@ -24,9 +24,29 @@
       {
         "text": "Keep **Status** **Active**, tick these **Event Subscriptions** as wanted, and select **Add webhook**.",
         "events": [
-          "Incidents",
-          "Incidents (Private)",
-          "Signals (BETA)"
+          {
+            "name": "Incidents",
+            "sends": [
+              "incident.opened",
+              "incident.milestone_changed",
+              "incident.resolved"
+            ]
+          },
+          {
+            "name": "Incidents (Private)",
+            "sends": [
+              "incident.opened",
+              "incident.milestone_changed",
+              "incident.resolved"
+            ]
+          },
+          {
+            "name": "Signals (BETA)",
+            "sends": [
+              "alert.opened",
+              "alert.resolved"
+            ]
+          }
         ]
       }
     ]

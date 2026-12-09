@@ -92,7 +92,7 @@ fn the_manifest_is_agentrqs() {
     let manifest = manifest();
     assert_eq!(
         (manifest.name.as_str(), manifest.version.as_str()),
-        ("github", "1.5.0")
+        ("github", "1.5.1")
     );
     assert!(manifest.icon.starts_with("data:image/svg+xml;base64,"));
     let secret = &manifest.inputs[0];

@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "linear",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Issues created, assigned, moved, reprioritized, added to a cycle, labeled and deleted, SLAs at risk or breached, comments on issues and project updates. Checks Linear-Signature.",
   "group": "software",
   "category": "developer-tools",
@@ -20,10 +20,38 @@
       {
         "text": "Select these events.",
         "events": [
-          "Issues",
-          "Issue comments",
-          "Project updates",
-          "Issue SLA"
+          {
+            "name": "Issues",
+            "sends": [
+              "issue.created",
+              "issue.assigned",
+              "issue.status_changed",
+              "issue.labeled",
+              "issue.priority_changed",
+              "issue.cycle_changed",
+              "issue.deleted"
+            ]
+          },
+          {
+            "name": "Issue comments",
+            "sends": [
+              "comment.created",
+              "comment.updated"
+            ]
+          },
+          {
+            "name": "Project updates",
+            "sends": [
+              "project_update.created"
+            ]
+          },
+          {
+            "name": "Issue SLA",
+            "sends": [
+              "issue.sla_high_risk",
+              "issue.sla_breached"
+            ]
+          }
         ]
       },
       {

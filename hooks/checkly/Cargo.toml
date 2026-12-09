@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-checkly"
 description = "The Checkly hook: checks the x-checkly-signature of a webhook alert channel and writes check events (failed, degraded, recovered, certificate expiring) an agent can act on."
-version = "1.0.1"
+version = "1.0.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

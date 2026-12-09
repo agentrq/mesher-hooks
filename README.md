@@ -160,6 +160,16 @@ a hook with a `TEMPLATE` tests that it is exactly that with `hook_file::setup_te
 vendor's documentation says, and leave `setup` out rather than guess
 ([`crates/hook-file/src/setup.rs`](crates/hook-file/src/setup.rs) has the rules and an example).
 
+Each box to tick in `events` may also say which of the hook's events it makes the vendor send, so a
+host can tell the person which boxes the events they route need, and which they ticked for nothing:
+`{ "name": "Issues", "sends": ["issue.created", "issue.deleted"] }` instead of `"Issues"`. A plain
+name stays valid, and is what a box keeps when the vendor's documentation does not say what it
+sends. `setup.sendsUnticked` names the hook's events the vendor sends with none of these boxes
+ticked, from another of its settings (a Sentry alert rule, a Jira Automation rule). Once any box
+says what it sends, every event of the hook is sent by a box or named in `sendsUnticked`, never
+both, and no step names a box twice. A host older than this field shows no `setup` for a hook that
+uses it (it still lists and installs the hook).
+
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an
 earlier one, bytes that are not UTF-8 as U+FFFD, 10000 levels deep. Check a port by running it and

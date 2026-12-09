@@ -341,12 +341,12 @@ fn a_setup_breaking_a_rule_says_which() {
         (
             "/steps/2/events",
             json!([""]),
-            "step 3: \"events\" lists 1 to 64 of the vendor's event names",
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names, each a name or {\"name\", \"sends\"}",
         ),
         (
             "/steps/2/events",
             json!([]),
-            "step 3: \"events\" lists 1 to 64 of the vendor's event names",
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names, each a name or {\"name\", \"sends\"}",
         ),
         (
             "/steps/3/input",
@@ -472,4 +472,150 @@ fn setup_templates_panic_on_a_file_that_is_not_json() {
     let dir = folder("setup-templates-bad");
     fs::write(dir.join(HOOK_FILE), "{").unwrap();
     let _ = setup_templates(dir.to_str().unwrap());
+}
+
+/// [`manifest`] with a second event, and the `hook.json` it should have,
+/// with `setup` set to `setup`.
+fn two_events(setup: Value) -> (Manifest, Value) {
+    let manifest = manifest().event("demo.ended", "Something ended.");
+    let mut value = serde_json::to_value(&manifest).unwrap();
+    value["icon"] = json!("icon.svg");
+    value["group"] = json!("software");
+    value["category"] = json!("developer-tools");
+    value["setup"] = setup;
+    (manifest, value)
+}
+
+/// [`setup`] whose box list is `boxes`, with `sendsUnticked` when given.
+fn boxes(boxes: Value, unticked: Option<Value>) -> Value {
+    let mut setup = setup();
+    setup["steps"][2]["events"] = boxes;
+    if let Some(unticked) = unticked {
+        setup["sendsUnticked"] = unticked;
+    }
+    setup
+}
+
+#[test]
+fn a_box_may_say_which_events_it_sends() {
+    let cases = [
+        // Every event sent by a box, beside a box that says nothing.
+        boxes(
+            json!([
+                { "name": "Demos", "sends": ["demo.happened", "demo.ended"] },
+                "Other demos",
+            ]),
+            None,
+        ),
+        // Two boxes send the same event; the other comes with none ticked.
+        boxes(
+            json!([
+                { "name": "Demos", "sends": ["demo.happened"] },
+                { "name": "All demos", "sends": ["demo.happened"] },
+            ]),
+            Some(json!(["demo.ended"])),
+        ),
+        // Only names: what the boxes send is not said, so nothing is held.
+        boxes(json!(["Demos"]), None),
+    ];
+    for (i, setup) in cases.into_iter().enumerate() {
+        let (manifest, value) = two_events(setup);
+        assert_eq!(
+            check(&manifest, &hook(&format!("setup-sends-{i}"), &value)),
+            Ok(()),
+            "{i}"
+        );
+    }
+}
+
+#[test]
+fn what_a_box_sends_breaking_a_rule_says_which() {
+    let both = json!({ "name": "Demos", "sends": ["demo.happened", "demo.ended"] });
+    let cases = [
+        (
+            boxes(
+                json!([{ "name": "Demos", "sends": ["demo.happened"], "at": 1 }]),
+                None,
+            ),
+            "step 3: a box holds no \"at\"",
+        ),
+        (
+            boxes(json!([{ "sends": ["demo.happened"] }]), None),
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names, each a name or {\"name\", \"sends\"}",
+        ),
+        (
+            boxes(json!([1]), None),
+            "step 3: \"events\" lists 1 to 64 of the vendor's event names, each a name or {\"name\", \"sends\"}",
+        ),
+        (
+            boxes(
+                json!(["Demos", { "name": "Demos", "sends": ["demo.happened"] }]),
+                None,
+            ),
+            "step 3: \"events\" names the box \"Demos\" twice",
+        ),
+        (
+            boxes(json!([{ "name": "Demos" }]), None),
+            "step 3: the box \"Demos\": \"sends\" lists 1 to 64 of the hook's events",
+        ),
+        (
+            boxes(json!([{ "name": "Demos", "sends": [] }]), None),
+            "step 3: the box \"Demos\": \"sends\" lists 1 to 64 of the hook's events",
+        ),
+        (
+            boxes(
+                json!([{ "name": "Demos", "sends": vec!["demo.happened"; 65] }]),
+                None,
+            ),
+            "step 3: the box \"Demos\": \"sends\" lists 1 to 64 of the hook's events",
+        ),
+        (
+            boxes(json!([{ "name": "Demos", "sends": ["demo.gone"] }]), None),
+            "step 3: the box \"Demos\": \"sends\" names \"demo.gone\", not one of the hook's events",
+        ),
+        (
+            boxes(json!([{ "name": "Demos", "sends": [7] }]), None),
+            "step 3: the box \"Demos\": \"sends\" names 7, not one of the hook's events",
+        ),
+        (
+            boxes(
+                json!([{ "name": "Demos", "sends": ["demo.ended", "demo.ended"] }]),
+                None,
+            ),
+            "step 3: the box \"Demos\": \"sends\" names \"demo.ended\" twice",
+        ),
+        (
+            boxes(json!([both]), Some(json!("demo.ended"))),
+            "\"sendsUnticked\" lists 1 to 64 of the hook's events",
+        ),
+        (
+            boxes(json!([both]), Some(json!(["demo.gone"]))),
+            "\"sendsUnticked\" names \"demo.gone\", not one of the hook's events",
+        ),
+        (
+            boxes(json!([both]), Some(json!(["demo.ended"]))),
+            "\"sendsUnticked\" names \"demo.ended\", which the box \"Demos\" sends",
+        ),
+        (
+            boxes(
+                json!([{ "name": "Demos", "sends": ["demo.happened"] }, "Ends"]),
+                None,
+            ),
+            "no box sends the event \"demo.ended\": name it in a box's \"sends\", or in \"sendsUnticked\" if the vendor sends it with none ticked",
+        ),
+        (
+            boxes(json!(["Demos"]), Some(json!(["demo.ended"]))),
+            "no box sends the event \"demo.happened\": name it in a box's \"sends\", or in \"sendsUnticked\" if the vendor sends it with none ticked",
+        ),
+    ];
+    for (i, (setup, wanted)) in cases.into_iter().enumerate() {
+        let (manifest, value) = two_events(setup);
+        assert_eq!(
+            check(&manifest, &hook(&format!("setup-sends-bad-{i}"), &value))
+                .unwrap_err()
+                .to_string(),
+            format!("hook.json: setup: {wanted}"),
+            "{i}"
+        );
+    }
 }

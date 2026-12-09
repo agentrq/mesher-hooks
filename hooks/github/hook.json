@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "github",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "CI runs, pull requests and reviews, issues, comments, deployments, releases, tags, pushes and security alerts. Checks X-Hub-Signature-256.",
   "group": "software",
   "category": "developer-tools",
@@ -27,19 +27,95 @@
       {
         "text": "Under **Which events would you like to trigger this webhook?**, choose **Let me select individual events** and tick the events it reads.",
         "events": [
-          "workflow_run",
-          "pull_request",
-          "pull_request_review",
-          "pull_request_review_comment",
-          "issues",
-          "issue_comment",
-          "release",
-          "push",
-          "dependabot_alert",
-          "deployment_status",
-          "create",
-          "code_scanning_alert",
-          "secret_scanning_alert"
+          {
+            "name": "workflow_run",
+            "sends": [
+              "ci.failed",
+              "ci.succeeded"
+            ]
+          },
+          {
+            "name": "pull_request",
+            "sends": [
+              "pr.opened",
+              "pr.review_requested",
+              "pr.labeled",
+              "pr.merged",
+              "pr.closed"
+            ]
+          },
+          {
+            "name": "pull_request_review",
+            "sends": [
+              "pr.approved",
+              "pr.changes_requested",
+              "pr.commented"
+            ]
+          },
+          {
+            "name": "pull_request_review_comment",
+            "sends": [
+              "pr.commented"
+            ]
+          },
+          {
+            "name": "issues",
+            "sends": [
+              "issue.opened",
+              "issue.closed",
+              "issue.reopened"
+            ]
+          },
+          {
+            "name": "issue_comment",
+            "sends": [
+              "pr.commented",
+              "comment.created"
+            ]
+          },
+          {
+            "name": "release",
+            "sends": [
+              "release.published"
+            ]
+          },
+          {
+            "name": "push",
+            "sends": [
+              "push"
+            ]
+          },
+          {
+            "name": "dependabot_alert",
+            "sends": [
+              "dependabot.alert"
+            ]
+          },
+          {
+            "name": "deployment_status",
+            "sends": [
+              "deploy.succeeded",
+              "deploy.failed"
+            ]
+          },
+          {
+            "name": "create",
+            "sends": [
+              "tag.created"
+            ]
+          },
+          {
+            "name": "code_scanning_alert",
+            "sends": [
+              "security.alert"
+            ]
+          },
+          {
+            "name": "secret_scanning_alert",
+            "sends": [
+              "security.alert"
+            ]
+          }
         ]
       },
       {

@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "vercel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Deployments failed, succeeded, ready, canceled and promoted. Checks x-vercel-signature.",
   "group": "software",
   "category": "developer-tools",
@@ -16,10 +16,30 @@
       {
         "text": "Under **Deployment Events**, select these (`deployment.ready` comes only to an integration's webhook with registered checks).",
         "events": [
-          "Deployment Error",
-          "Deployment Succeeded",
-          "Deployment Cancelled",
-          "Deployment Promoted"
+          {
+            "name": "Deployment Error",
+            "sends": [
+              "deployment.failed"
+            ]
+          },
+          {
+            "name": "Deployment Succeeded",
+            "sends": [
+              "deployment.succeeded"
+            ]
+          },
+          {
+            "name": "Deployment Cancelled",
+            "sends": [
+              "deployment.canceled"
+            ]
+          },
+          {
+            "name": "Deployment Promoted",
+            "sends": [
+              "deployment.promoted"
+            ]
+          }
         ]
       },
       {
@@ -33,6 +53,9 @@
         "text": "Paste the secret Vercel shows when the webhook is created.",
         "input": "secret"
       }
+    ],
+    "sendsUnticked": [
+      "deployment.ready"
     ]
   },
   "inputs": [
