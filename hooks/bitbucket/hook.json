@@ -1,8 +1,8 @@
 {
   "abiVersion": 1,
   "name": "bitbucket",
-  "version": "1.0.1",
-  "description": "Bitbucket Cloud build statuses, pull requests and pushes. Checks X-Hub-Signature.",
+  "version": "1.1.0",
+  "description": "Bitbucket Cloud build statuses, pull requests and reviews, issues, comments, pushes and tags. Checks X-Hub-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
@@ -22,7 +22,7 @@
         "input": "secret"
       },
       {
-        "text": "Select **Choose from a full list of triggers** and tick the repository's **Push**, **Build status created** and **Build status updated**, and the pull request's **Created**, **Changes Request created** and **Comment created**. Then select **Save**."
+        "text": "Select **Choose from a full list of triggers** and tick these event types, named as on Bitbucket's event payloads page: repository **Push**, **Build status created** and **Build status updated**; issue **Created**, **Updated** and **Comment created**; pull request **Created**, **Changes Request created**, **Approved**, **Merged**, **Declined** and **Comment created**. Then select **Save**."
       }
     ]
   },
@@ -43,14 +43,14 @@
     },
     {
       "name": "branches",
-      "label": "Branches pushed to or pull requests target, as globs such as release/* (empty is every branch; build statuses name no branch)",
+      "label": "Branches pushed to or pull requests target, as globs such as release/* (empty is every branch; build statuses, issues and tags name no branch)",
       "placeholder": "main, release/*",
       "type": "array",
       "items": "string"
     },
     {
       "name": "authors",
-      "label": "Pull request authors and pushers, as Bitbucket nicknames (empty is anyone)",
+      "label": "Pull request authors, and who pushed commits or a tag, as Bitbucket nicknames (empty is anyone; issues pass)",
       "placeholder": "user_name",
       "type": "array",
       "items": "string"
@@ -80,6 +80,38 @@
     {
       "name": "push",
       "description": "Commits were pushed to a branch"
+    },
+    {
+      "name": "pr.merged",
+      "description": "A pull request was merged"
+    },
+    {
+      "name": "pr.closed",
+      "description": "A pull request was declined"
+    },
+    {
+      "name": "pr.approved",
+      "description": "A pull request was approved"
+    },
+    {
+      "name": "issue.opened",
+      "description": "An issue was created"
+    },
+    {
+      "name": "issue.closed",
+      "description": "An issue's status changed from an open one to resolved, duplicate, invalid, wontfix or closed"
+    },
+    {
+      "name": "issue.reopened",
+      "description": "An issue's status changed from a closed one to an open one"
+    },
+    {
+      "name": "issue.commented",
+      "description": "An issue was commented on"
+    },
+    {
+      "name": "tag.created",
+      "description": "A tag was pushed"
     }
   ]
 }

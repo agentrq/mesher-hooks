@@ -10,14 +10,14 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`alertmanager`](hooks/alertmanager) | `Authorization: Bearer <token>`, from `webhook_configs: [{url: <hook URL>, http_config: {authorization: {credentials: <token>}}}]` (Alertmanager does not sign webhooks) | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
 | [`azure-devops`](hooks/azure-devops) | `Authorization: Basic`, the Web Hooks subscription's basic authentication username and password (Azure DevOps does not sign service hooks) | `build.failed`, `build.partially_succeeded`, `build.succeeded`, `stage.failed` (a pipeline run stage), `pr.created`, `pr.commented`, `workitem.created`; narrowed by project and repository globs |
 | [`betterstack`](hooks/betterstack) | `X-Hook-Token` custom header (Better Stack does not sign webhooks) | `incident.started`, `incident.acknowledged`, `incident.resolved`, from the body template in its README; optionally only for some monitors |
-| [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `push`; narrowed by repository, branch and author globs |
+| [`bitbucket`](hooks/bitbucket) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `ci.failed`, `ci.succeeded` (a build status on a commit), `pr.opened`, `pr.changes_requested`, `pr.commented`, `pr.approved`, `pr.merged`, `pr.closed` (declined), `issue.opened`, `issue.closed`, `issue.reopened`, `issue.commented`, `push`, `tag.created`; narrowed by repository, branch and author globs |
 | [`buildkite`](hooks/buildkite) | `X-Buildkite-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) or `X-Buildkite-Token`, as the webhook's **Token** setting chooses | `build.failed`, `build.passed`, `build.canceled`, `job.failed`; narrowed by pipeline and branch globs |
 | [`checkly`](hooks/checkly) | `x-checkly-signature` (HMAC-SHA256 of the body, the alert channel's webhook secret) | `check.failed`, `check.degraded`, `check.recovered`, `certificate.expiring`, from the body template in its README; narrowed by check names, groups and tags; reminders optional |
 | [`circleci`](hooks/circleci) | `circleci-signature` (its `v1`: HMAC-SHA256 of the body under the webhook's Secret token) | `workflow.failed`, `workflow.succeeded`, `workflow.errored`, `workflow.canceled`, `job.failed`; narrowed by project and branch globs |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
-| [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `issue.opened`, `release.published`, `push`, `dependabot.alert`; narrowed by repository, branch, label and author globs |
-| [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `issue.opened`, `release.created`, `push`; narrowed by project, branch, label and user |
+| [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `pr.approved`, `pr.changes_requested`, `pr.commented`, `pr.merged`, `pr.closed`, `issue.opened`, `issue.closed`, `issue.reopened`, `issue.commented`, `deploy.succeeded`, `deploy.failed`, `release.published`, `tag.created`, `push`, `dependabot.alert`, `security.alert` (code and secret scanning); narrowed by repository, branch, label and author globs |
+| [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `pr.approved`, `pr.changes_requested`, `pr.commented`, `pr.merged`, `pr.closed` (merge requests), `issue.opened`, `issue.closed`, `issue.reopened`, `issue.commented`, `deploy.succeeded`, `deploy.failed`, `release.created`, `tag.created`, `push`, `security.alert` (vulnerabilities); narrowed by project, branch, label and user |
 | [`honeycomb`](hooks/honeycomb) | `X-Honeycomb-Webhook-Token` (the webhook's Shared Secret; Honeycomb does not sign webhooks) | `trigger.fired`, `trigger.resolved`, `slo.burning`, `slo.recovered`, from the payload templates in its README; narrowed by trigger or SLO names and datasets |
 | [`incident-io`](hooks/incident-io) | `webhook-signature` (Svix: `webhook-id`, `webhook-timestamp` within 5 minutes) | `incident.created`, `incident.status_changed`, `incident.resolved`, `follow_up.created`; optionally only for some severities and incident types |
 | [`grafana`](hooks/grafana) | HMAC-SHA256 signature header (`X-Grafana-Alerting-Signature` by default), with a signed timestamp header when set | `alert.firing`, `alert.resolved`, one per alert of a notification; narrowed by alert labels |
@@ -35,8 +35,10 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`snyk`](hooks/snyk) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `issues.found`, `issues.removed`: the new and no longer found issues of a project's test (`project_snapshot`), at or above a severity; narrowed by organization and project globs |
 | [`vercel`](hooks/vercel) | `x-vercel-signature` (HMAC-SHA1) | `deployment.failed`, `deployment.succeeded`, `deployment.ready`, `deployment.canceled`, `deployment.promoted`; narrowed by project and target |
 
-`github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event; the
-others are new. All are built on
+`github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event
+(`github` adds events of its own since 1.5.0); the others are new. `github`, `gitlab` and
+`bitbucket` name the same happening the same way (`pr.merged`, `pr.approved`, `issue.closed`,
+`tag.created`, ...; a GitLab merge request is a pull request there), so one route takes all three. All are built on
 [`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
 [agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also holds the `generic` hook
 mesher.sh embeds.
@@ -51,13 +53,21 @@ lists every hook's `hook.json` for the hooks catalog.
 For `gitlab`, give the GitLab webhook (project or group **Settings > Webhooks**) the hook's URL,
 select **Generate signing token** and paste that `whsec_…` token as the hook's `token` (or, on a
 GitLab before 19.0, paste the webhook's **Secret token**), and tick the triggers it reads: push,
-work item (issue), merge request, job, pipeline and release events. Leave **Custom webhook
-template** empty: the hook reads GitLab's own payloads.
+tag, comment, work item, merge request, job, pipeline, deployment, release and vulnerability
+events. Leave **Custom webhook template** empty: the hook reads GitLab's own payloads.
 
 For `bitbucket`, add a webhook to the repository (**Settings**, **Webhooks** under Workflow, **Add
 webhook**) with the hook's URL, enter a **Secret** (or **Generate secret**) and paste it as the hook's `secret`,
 and choose the triggers it reads from the full list: repository push, build status created and
-updated, pull request created, changes request created and comment created.
+updated; issue created, updated and comment created; pull request created, changes request
+created, approved, merged, declined and comment created.
+
+For `github`, add a webhook to the repository or organization (**Settings > Webhooks > Add
+webhook**) with the hook's URL as **Payload URL**, **Content type** `application/json` and a
+**Secret** you paste as the hook's `webhookSecret`, and select the individual events it reads:
+`workflow_run`, `pull_request`, `pull_request_review`, `pull_request_review_comment`, `issues`,
+`issue_comment`, `release`, `push`, `dependabot_alert`, `deployment_status`, `create`,
+`code_scanning_alert` and `secret_scanning_alert`.
 
 For `azure-devops`, in the project's **Project settings > Service hooks**, create a **Web Hooks**
 subscription per event it reads (Build completed, Run stage state changed, Pull request created,

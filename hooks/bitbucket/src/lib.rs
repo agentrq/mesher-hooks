@@ -11,9 +11,12 @@
 //! <https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/>
 //! documents: `ci.failed` and `ci.succeeded` (a build status on a commit,
 //! Bitbucket Pipelines' or another tool's), `pr.opened`,
-//! `pr.changes_requested`, `pr.commented` and `push`. Optional inputs
-//! narrow them by repository, branch and author. The same `.wasm` runs on
-//! mesher.sh and `AgentRQ`.
+//! `pr.changes_requested`, `pr.commented` and `push`, and since 1.1.0
+//! `pr.merged`, `pr.closed`, `pr.approved`, `issue.opened`, `issue.closed`,
+//! `issue.reopened`, `issue.commented` and `tag.created`, named as the GitHub
+//! and GitLab hooks name the same events. Optional inputs narrow them by
+//! repository, branch and author. The same `.wasm` runs on mesher.sh and
+//! `AgentRQ`.
 
 mod glob;
 mod payload;
@@ -23,17 +26,22 @@ use mesher_hook_sdk::{
 };
 use serde_json::Value;
 
-use payload::{Account, Change, CommitStatus, PullRequest, Webhook};
+use payload::{Account, Change, CommitStatus, Issue, PullRequest, Webhook};
 
 /// The most events one answer may carry.
 const MAX_EVENTS: usize = 32;
+/// The most characters of a comment a payload quotes.
+const MAX_QUOTE: usize = 500;
+/// An issue's states that are closed; the rest (`submitted`, `new`,
+/// `open`, `on hold`) are open.
+const CLOSED: [&str; 5] = ["resolved", "duplicate", "invalid", "wontfix", "closed"];
 
 /// What the hook is.
 #[must_use]
 pub fn manifest() -> Manifest {
     Manifest::new("bitbucket", env!("CARGO_PKG_VERSION"))
         .description(
-            "Bitbucket Cloud build statuses, pull requests and pushes. Checks X-Hub-Signature.",
+            "Bitbucket Cloud build statuses, pull requests and reviews, issues, comments, pushes and tags. Checks X-Hub-Signature.",
         )
         .icon(svg_icon(include_str!("../icon.svg")))
         .input(
@@ -52,7 +60,7 @@ pub fn manifest() -> Manifest {
         .input(
             Input::array(
                 "branches",
-                "Branches pushed to or pull requests target, as globs such as release/* (empty is every branch; build statuses name no branch)",
+                "Branches pushed to or pull requests target, as globs such as release/* (empty is every branch; build statuses, issues and tags name no branch)",
                 InputType::String,
             )
             .placeholder("main, release/*"),
@@ -60,7 +68,7 @@ pub fn manifest() -> Manifest {
         .input(
             Input::array(
                 "authors",
-                "Pull request authors and pushers, as Bitbucket nicknames (empty is anyone)",
+                "Pull request authors, and who pushed commits or a tag, as Bitbucket nicknames (empty is anyone; issues pass)",
                 InputType::String,
             )
             .placeholder("user_name"),
@@ -71,6 +79,20 @@ pub fn manifest() -> Manifest {
         .event("pr.changes_requested", "Changes were requested on a pull request")
         .event("pr.commented", "A pull request was commented on")
         .event("push", "Commits were pushed to a branch")
+        .event("pr.merged", "A pull request was merged")
+        .event("pr.closed", "A pull request was declined")
+        .event("pr.approved", "A pull request was approved")
+        .event("issue.opened", "An issue was created")
+        .event(
+            "issue.closed",
+            "An issue's status changed from an open one to resolved, duplicate, invalid, wontfix or closed",
+        )
+        .event(
+            "issue.reopened",
+            "An issue's status changed from a closed one to an open one",
+        )
+        .event("issue.commented", "An issue was commented on")
+        .event("tag.created", "A tag was pushed")
 }
 
 /// What becomes of one delivery.
@@ -118,9 +140,15 @@ pub fn handle(input: &HandleInput) -> Output {
             .collect(),
         "pullrequest:created"
         | "pullrequest:changes_request_created"
-        | "pullrequest:comment_created" => pull_request(kind, repo, &webhook, &filters)
+        | "pullrequest:comment_created"
+        | "pullrequest:fulfilled"
+        | "pullrequest:rejected"
+        | "pullrequest:approved" => pull_request(kind, repo, &webhook, &filters)
             .into_iter()
             .collect(),
+        "issue:created" | "issue:updated" | "issue:comment_created" => {
+            issue(kind, repo, &webhook).into_iter().collect()
+        }
         "repo:push" => push(repo, &webhook, &filters),
         _ => Vec::new(),
     };
@@ -209,6 +237,33 @@ fn pull_request(
             let key = format!("{} {}", request.user.uuid, request.date);
             ("pr.changes_requested", lead, String::new(), key)
         }
+        "pullrequest:approved" => {
+            let approval = webhook.approval.as_ref()?;
+            let lead = format!(
+                "{} approved pull request #{id} by {}",
+                approval.user.name(),
+                pr.author.name()
+            );
+            let key = format!("{} {}", approval.user.uuid, approval.date);
+            ("pr.approved", lead, String::new(), key)
+        }
+        // A pull request is merged or declined once: declined is final.
+        "pullrequest:fulfilled" => {
+            let lead = format!(
+                "Pull request #{id} by {} merged by {}",
+                pr.author.name(),
+                webhook.actor.name()
+            );
+            ("pr.merged", lead, String::new(), String::new())
+        }
+        "pullrequest:rejected" => {
+            let lead = format!(
+                "Pull request #{id} by {} declined by {}",
+                pr.author.name(),
+                webhook.actor.name()
+            );
+            ("pr.closed", lead, quote(&pr.reason), String::new())
+        }
         _ => {
             let comment = webhook.comment.as_ref()?;
             let lead = format!(
@@ -223,14 +278,16 @@ fn pull_request(
                     more.extend([" line ", &line.to_string()]);
                 }
             }
-            for line in comment.content.raw.lines() {
-                more.extend(["\n> ", line]);
-            }
-            more.extend(["\n", comment.links.html.href.as_str()]);
+            more.extend([
+                quote(&comment.content.raw).as_str(),
+                "\n",
+                comment.links.html.href.as_str(),
+            ]);
             ("pr.commented", lead, more, comment.id.to_string())
         }
     };
-    Some(pr_event(name, repo, pr, &lead, &more).dedup_key(format!("{kind} {repo}#{id} {key}")))
+    let key = format!("{kind} {repo}#{id} {key}");
+    Some(pr_event(name, repo, pr, &lead, &more).dedup_key(key.trim_end()))
 }
 
 /// A pull request event: `lead`, the title, the branches, `more`, the link.
@@ -255,7 +312,10 @@ fn push(repo: &str, webhook: &Webhook, filters: &Filters<'_>) -> Vec<EventOut> {
         .push
         .changes
         .iter()
-        .filter_map(|change| pushed(repo, &webhook.actor, change, filters))
+        .filter_map(|change| {
+            pushed(repo, &webhook.actor, change, filters)
+                .or_else(|| tagged(repo, &webhook.actor, change, filters))
+        })
         .take(MAX_EVENTS)
         .collect()
 }
@@ -298,6 +358,105 @@ fn pushed(repo: &str, actor: &Account, change: &Change, filters: &Filters<'_>) -
                 new.target.hash
             )),
     )
+}
+
+/// A tag created by a push, when its pusher is watched; a tag names no
+/// branch.
+fn tagged(repo: &str, actor: &Account, change: &Change, filters: &Filters<'_>) -> Option<EventOut> {
+    let new = change.new.as_ref().filter(|new| new.kind == "tag")?;
+    if change.old.is_some() || !any_or_fold(&filters.authors, &actor.nickname) {
+        return None;
+    }
+    let tag = new.name.as_str();
+    let payload = format!(
+        "Tag `{tag}` pushed by {} in {repo} @ {}: {}\n{}",
+        actor.name(),
+        short(&new.target.hash),
+        first_line(&new.target.message),
+        change.links.html.href
+    );
+    Some(
+        EventOut::new("tag.created", Value::String(payload))
+            .subject(&format!("Bitbucket tag {tag} in {repo}"))
+            .faq("Which repository?", repo)
+            .faq("Which tag?", tag)
+            .faq("Which commit?", &new.target.hash)
+            .dedup_key(format!("repo:push {repo} tag {tag} {}", new.target.hash)),
+    )
+}
+
+/// An issue created, commented on, or whose status went from open to
+/// closed or back; another update fires nothing.
+fn issue(kind: &str, repo: &str, webhook: &Webhook) -> Option<EventOut> {
+    let issue = webhook.issue.as_ref()?;
+    let id = issue.id;
+    let who = webhook.actor.name();
+    let (name, lead, more, key) = match kind {
+        "issue:created" => (
+            "issue.opened",
+            format!("Issue #{id} created by {who}"),
+            String::new(),
+            String::new(),
+        ),
+        "issue:updated" => {
+            let status = webhook.changes.status.as_ref()?;
+            let name = match (closed(&status.old), closed(&status.new)) {
+                (false, true) => "issue.closed",
+                (true, false) => "issue.reopened",
+                _ => return None,
+            };
+            let lead = format!("Issue #{id} {} → {} by {who}", status.old, status.new);
+            let comment = webhook.comment.as_ref().map_or(0, |c| c.id);
+            (
+                name,
+                lead,
+                String::new(),
+                format!("{} {comment}", status.new),
+            )
+        }
+        _ => {
+            let comment = webhook.comment.as_ref()?;
+            let lead = format!("{who} commented on issue #{id}");
+            let more = format!(
+                "{}\n{}",
+                quote(&comment.content.raw),
+                comment.links.html.href
+            );
+            ("issue.commented", lead, more, comment.id.to_string())
+        }
+    };
+    let key = format!("{kind} {repo}#{id} {key}");
+    Some(issue_event(name, repo, issue, &lead, &more).dedup_key(key.trim_end()))
+}
+
+/// An issue event: `lead`, the title, `more`, the link.
+fn issue_event(name: &str, repo: &str, issue: &Issue, lead: &str, more: &str) -> EventOut {
+    let url = issue.links.html.href.as_str();
+    let payload = format!("{lead} in {repo}: {}{more}\n{url}", issue.title);
+    EventOut::new(name, Value::String(payload))
+        .subject(&format!("BB I#{}: {}", issue.id, issue.title))
+        .faq("Which repository?", repo)
+        .faq("Which issue?", url)
+}
+
+/// Whether an issue's `state` is a closed one.
+fn closed(state: &str) -> bool {
+    CLOSED.contains(&state)
+}
+
+/// `text` quoted on lines of its own, cut at [`MAX_QUOTE`] characters;
+/// empty for no text.
+fn quote(text: &str) -> String {
+    let text = text.trim();
+    let cut = text.char_indices().nth(MAX_QUOTE).map(|(end, _)| end);
+    let mut out = String::new();
+    for line in text[..cut.unwrap_or(text.len())].lines() {
+        out.extend(["\n> ", line]);
+    }
+    if cut.is_some() {
+        out.push('…');
+    }
+    out
 }
 
 /// Whether `name` matches one of `globs`; none watches everything.

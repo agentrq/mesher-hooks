@@ -14,6 +14,14 @@
 //! "slug": "workspace_slug"}` stands in); trailing commas in the samples
 //! and non-breaking spaces were dropped. The signature vector is the one on
 //! <https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/>.
+//!
+//! Since 1.1.0 also `pullrequest:fulfilled`, `pullrequest:rejected`,
+//! `pullrequest:approved`, `issue:created`, `issue:updated` and
+//! `issue:comment_created`, built the same way from the page's templates:
+//! their `Issue` is the page's Issue sample with its `a|b|c` placeholders
+//! kept, as the `PullRequest` sample's `state` is. The page shows a push of a
+//! branch only: a tag pushed is that example with `new.type` `tag`, as the
+//! page's `push.changes` fields describe it.
 
 use mesher_hook_sdk::{MAX_SUBJECT_LENGTH, Request, hmac_sha256_hex};
 use serde_json::{Map, json};
@@ -29,6 +37,12 @@ const PR_CREATED: &str = include_str!("../fixtures/pullrequest_created.json");
 const CHANGES_REQUESTED: &str =
     include_str!("../fixtures/pullrequest_changes_request_created.json");
 const COMMENTED: &str = include_str!("../fixtures/pullrequest_comment_created.json");
+const FULFILLED: &str = include_str!("../fixtures/pullrequest_fulfilled.json");
+const REJECTED: &str = include_str!("../fixtures/pullrequest_rejected.json");
+const APPROVED: &str = include_str!("../fixtures/pullrequest_approved.json");
+const ISSUE_CREATED: &str = include_str!("../fixtures/issue_created.json");
+const ISSUE_UPDATED: &str = include_str!("../fixtures/issue_updated.json");
+const ISSUE_COMMENTED: &str = include_str!("../fixtures/issue_comment_created.json");
 
 const REPO: &str = "workspace_slug/repoitory_slug";
 const NOT_SIGNED: &str = "X-Hub-Signature is not sha256= the body's HMAC under the secret";
@@ -343,6 +357,9 @@ fn pull_requests_are_narrowed_by_target_branch_and_author() {
         ("pullrequest:created", PR_CREATED),
         ("pullrequest:changes_request_created", CHANGES_REQUESTED),
         ("pullrequest:comment_created", COMMENTED),
+        ("pullrequest:fulfilled", FULFILLED),
+        ("pullrequest:rejected", REJECTED),
+        ("pullrequest:approved", APPROVED),
     ] {
         let take = [
             ("branches", json!(["release/*", "ma*"])),
@@ -433,6 +450,9 @@ fn pull_request_events_missing_their_parts_fire_nothing() {
         PR_CREATED,
         &[],
     )));
+    none(handle(&delivery("pullrequest:approved", PR_CREATED, &[])));
+    let body = edit(FULFILLED, |v| v["pullrequest"] = json!(null));
+    none(handle(&delivery("pullrequest:fulfilled", &body, &[])));
 }
 
 #[test]
@@ -531,11 +551,229 @@ fn a_push_to_many_branches_fires_at_most_32_events() {
 #[test]
 fn other_event_keys_fire_nothing() {
     for kind in [
-        "pullrequest:fulfilled",
+        "pullrequest:unapproved",
+        "pullrequest:changes_request_removed",
         "pullrequest:updated",
         "repo:fork",
         "",
     ] {
         none(handle(&delivery(kind, PR_CREATED, &[])));
+    }
+}
+
+// The events added in 1.1.0.
+
+const PR_LINK: &str = "https://api.bitbucket.org/pullrequest_id";
+
+#[test]
+fn a_pull_request_merged_or_declined() {
+    let event = one(handle(&delivery("pullrequest:fulfilled", FULFILLED, &[])));
+    assert_eq!(event.name, "pr.merged");
+    assert_eq!(
+        text(&event),
+        format!(
+            "Pull request #1 by User Name merged by User Name in {REPO}: Title of pull request\n`branch2` → `main`\n{PR_LINK}"
+        )
+    );
+    assert_eq!(event.subject, "BB P#1: Title of pull request");
+    assert_eq!(event.dedup_key, format!("pullrequest:fulfilled {REPO}#1"));
+
+    let event = one(handle(&delivery("pullrequest:rejected", REJECTED, &[])));
+    assert_eq!(event.name, "pr.closed");
+    assert_eq!(
+        text(&event),
+        format!(
+            "Pull request #1 by User Name declined by User Name in {REPO}: Title of pull request\n`branch2` → `main`\n> reason for declining the PR (if applicable)\n{PR_LINK}"
+        )
+    );
+    assert_eq!(event.dedup_key, format!("pullrequest:rejected {REPO}#1"));
+    let body = edit(REJECTED, |v| v["pullrequest"]["reason"] = json!(""));
+    let event = one(handle(&delivery("pullrequest:rejected", &body, &[])));
+    assert!(text(&event).contains("`main`\nhttps"), "{}", text(&event));
+}
+
+#[test]
+fn a_pull_request_approved() {
+    let event = one(handle(&delivery("pullrequest:approved", APPROVED, &[])));
+    assert_eq!(event.name, "pr.approved");
+    assert_eq!(
+        text(&event),
+        format!(
+            "User Name approved pull request #1 by User Name in {REPO}: Title of pull request\n`branch2` → `main`\n{PR_LINK}"
+        )
+    );
+    assert_eq!(
+        event.dedup_key,
+        format!("pullrequest:approved {REPO}#1 0000 2015-04-06T16:34:59.195330+00:00")
+    );
+    let body = edit(APPROVED, |v| v["approval"] = json!(null));
+    none(handle(&delivery("pullrequest:approved", &body, &[])));
+}
+
+#[test]
+fn a_long_comment_is_cut() {
+    let long = "x".repeat(MAX_QUOTE + 1);
+    let body = edit(COMMENTED, |v| v["comment"]["content"]["raw"] = json!(long));
+    let event = one(handle(&delivery("pullrequest:comment_created", &body, &[])));
+    let cut = format!("\n> {}…\n", "x".repeat(MAX_QUOTE));
+    assert!(text(&event).contains(&cut), "{}", text(&event));
+    assert_eq!(quote("  a\n b \n"), "\n> a\n>  b");
+    assert_eq!(quote(""), "");
+}
+
+#[test]
+fn an_issue_created() {
+    let event = one(handle(&delivery("issue:created", ISSUE_CREATED, &[])));
+    assert_eq!(event.name, "issue.opened");
+    assert_eq!(
+        text(&event),
+        format!(
+            "Issue #1 created by User Name in {REPO}: Issue title\nhttps://api.bitbucket.org/issue_id"
+        )
+    );
+    assert_eq!(event.subject, "BB I#1: Issue title");
+    assert_eq!(
+        faq(&event, "Which issue?"),
+        "https://api.bitbucket.org/issue_id"
+    );
+    assert_eq!(event.dedup_key, format!("issue:created {REPO}#1"));
+    // Issues name no branch and no pull request author: those pass.
+    let filters = [
+        ("branches", json!(["release/*"])),
+        ("authors", json!(["someone"])),
+    ];
+    one(handle(&delivery("issue:created", ISSUE_CREATED, &filters)));
+    none(handle(&delivery(
+        "issue:created",
+        ISSUE_CREATED,
+        &[("repositories", json!(["other/*"]))],
+    )));
+    let body = edit(ISSUE_CREATED, |v| v["issue"] = json!(null));
+    none(handle(&delivery("issue:created", &body, &[])));
+}
+
+#[test]
+fn an_issue_closed_or_reopened() {
+    // The page's own example: open → on hold, both open.
+    none(handle(&delivery("issue:updated", ISSUE_UPDATED, &[])));
+    let status = |old: &str, new: &str| {
+        edit(ISSUE_UPDATED, |v| {
+            v["changes"]["status"] = json!({"old": old, "new": new});
+        })
+    };
+    for closed in ["resolved", "duplicate", "invalid", "wontfix", "closed"] {
+        let event = one(handle(&delivery(
+            "issue:updated",
+            &status("open", closed),
+            &[],
+        )));
+        assert_eq!(event.name, "issue.closed");
+        assert_eq!(
+            text(&event),
+            format!(
+                "Issue #1 open → {closed} by User Name in {REPO}: Issue title\nhttps://api.bitbucket.org/issue_id"
+            )
+        );
+        assert_eq!(
+            event.dedup_key,
+            format!("issue:updated {REPO}#1 {closed} 17")
+        );
+    }
+    for open in ["submitted", "new", "open", "on hold"] {
+        let event = one(handle(&delivery(
+            "issue:updated",
+            &status("resolved", open),
+            &[],
+        )));
+        assert_eq!(event.name, "issue.reopened");
+    }
+    none(handle(&delivery(
+        "issue:updated",
+        &status("resolved", "closed"),
+        &[],
+    )));
+    // No comment with the update: its key still holds.
+    let body = edit(&status("new", "closed"), |v| v["comment"] = json!(null));
+    let event = one(handle(&delivery("issue:updated", &body, &[])));
+    assert_eq!(event.dedup_key, format!("issue:updated {REPO}#1 closed 0"));
+    // Another field changed.
+    let body = edit(ISSUE_UPDATED, |v| {
+        v["changes"] = json!({"priority": {"old": "minor", "new": "major"}});
+    });
+    none(handle(&delivery("issue:updated", &body, &[])));
+}
+
+#[test]
+fn a_comment_on_an_issue() {
+    let event = one(handle(&delivery(
+        "issue:comment_created",
+        ISSUE_COMMENTED,
+        &[],
+    )));
+    assert_eq!(event.name, "issue.commented");
+    assert_eq!(
+        text(&event),
+        format!(
+            "User Name commented on issue #1 in {REPO}: Issue title\n> Comment text\nhttps://api.bitbucket.org/comment_id\nhttps://api.bitbucket.org/issue_id"
+        )
+    );
+    assert_eq!(
+        event.dedup_key,
+        format!("issue:comment_created {REPO}#1 17")
+    );
+    let body = edit(ISSUE_COMMENTED, |v| v["comment"] = json!(null));
+    none(handle(&delivery("issue:comment_created", &body, &[])));
+}
+
+#[test]
+fn a_tag_pushed() {
+    let tag = edit(PUSH, |v| {
+        let change = &mut v["push"]["changes"][0];
+        change["new"]["type"] = json!("tag");
+        change["new"]["name"] = json!("v1.0");
+        change["old"] = json!(null);
+    });
+    let event = one(handle(&delivery("repo:push", &tag, &[])));
+    assert_eq!(event.name, "tag.created");
+    assert_eq!(
+        text(&event),
+        format!(
+            "Tag `v1.0` pushed by User Name in {REPO} @ 709d658: new commit message\nhttps://bitbucket.org/user_name/repo_name/branches/compare/c4b2b7914156a878aa7c9da452a09fb50c2091f2..b99ea6dad8f416e57c5ca78c1ccef590600d841b"
+        )
+    );
+    assert_eq!(event.subject, format!("Bitbucket tag v1.0 in {REPO}"));
+    assert_eq!(
+        event.dedup_key,
+        format!("repo:push {REPO} tag v1.0 709d658dc5b6d6afcd46049c2f332ee3f515a67d")
+    );
+    // A tag names no branch; its pusher is watched.
+    one(handle(&delivery(
+        "repo:push",
+        &tag,
+        &[("branches", json!(["main"]))],
+    )));
+    one(handle(&delivery(
+        "repo:push",
+        &tag,
+        &[("authors", json!(["USER_NAME"]))],
+    )));
+    none(handle(&delivery(
+        "repo:push",
+        &tag,
+        &[("authors", json!(["someone"]))],
+    )));
+}
+
+#[test]
+fn an_unmapped_event_writes_nothing() {
+    // Signed and of the documented shape, but no event the hook reads.
+    for (kind, body) in [
+        ("repo:updated", PUSH),
+        ("repo:commit_comment_created", COMMENTED),
+        ("pullrequest:comment_deleted", COMMENTED),
+        ("pullrequest:unapproved", APPROVED),
+        ("issue:deleted", ISSUE_CREATED),
+    ] {
+        none(handle(&delivery(kind, body, &[])));
     }
 }
