@@ -105,6 +105,10 @@ pub fn manifest() -> Manifest {
 }
 
 /// Why a body without an entity is refused.
+/// The longest dedup key a host takes, in bytes: it refuses the whole
+/// answer when a key is longer.
+const MAX_DEDUP_KEY: usize = 255;
+
 pub const NO_ENTITY: &str =
     "the body has no entity_id: give the webhook the hook's payload (its README)";
 
@@ -177,11 +181,14 @@ fn to_event(name: &str, body: &Value) -> EventOut {
     }
     let mut event = EventOut::new(name, Value::String(payload)).subject(&what);
     let received = field(body, "received");
-    if !received.is_empty() {
-        // The same entity can open another incident once this one is
-        // resolved: its alert is received at another time. Without that
-        // time, no key: a later incident would pass for this one.
-        event = event.dedup_key(format!("{name}/{entity}/{received}"));
+    let key = format!("{name}/{entity}/{received}");
+    // The same entity can open another incident once this one is
+    // resolved: its alert is received at another time. Without that time,
+    // no key: a later incident would pass for this one. An entity id can
+    // be up to 512 characters: a key over the host's 255 bytes would make
+    // it refuse the whole answer, so then no key either.
+    if !received.is_empty() && key.len() <= MAX_DEDUP_KEY {
+        event = event.dedup_key(key);
     }
     for (q, a) in [
         ("What is the incident about?", display),

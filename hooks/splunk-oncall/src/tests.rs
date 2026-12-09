@@ -239,6 +239,26 @@ fn unfilled_variables_and_missing_fields_are_left_out() {
     );
     // No receive time: no key, so a later incident is not taken for it.
     assert_eq!(event.dedup_key, "");
+    // A key over the host's 255 bytes is left out: an entity id can be up
+    // to 512 characters.
+    let long = |entity: &str| {
+        TEMPLATE
+            .replace("${{ALERT.entity_id}}", entity)
+            .replace("${{ALERT.VO_ALERT_RCV_TIME}}", "1700000000")
+    };
+    // `incident.triggered/<entity>/1700000000` is 30 bytes more.
+    let fits = "e".repeat(255 - 30);
+    assert_eq!(
+        one(delivered("incident.triggered", &long(&fits)))
+            .dedup_key
+            .len(),
+        255
+    );
+    let over = format!("{fits}e");
+    assert_eq!(
+        one(delivered("incident.triggered", &long(&over))).dedup_key,
+        ""
+    );
     // No entity: not the hook's payload.
     for body in ["{\"entity_id\": 7}", "{}", TEMPLATE] {
         let output = delivered("incident.triggered", body);
