@@ -1019,9 +1019,18 @@ fn hook_json_describes_this_hook() {
 // (<https://developer.atlassian.com/cloud/jira/platform/webhooks/>, "Webhook
 // payload": its trailing commas dropped, the user's `accoundId` spelled
 // `accountId` as Jira's users have it) with one change each in place of its
-// two (summary, issuetype): the field, `fromString` and `toString` of the
-// issue field it changed, as its `changelog.items` show them; and an assignee,
-// whom the registration's required assignees name.
+// two (summary, issuetype), and an assignee (the docs' user id, a made-up
+// display name), whom the registration's required assignees name. The
+// webhooks page shows no change of these fields; each is shaped as
+// Atlassian's Jira events reference shows them
+// (<https://developer.atlassian.com/platform/forge/events-reference/jira/>,
+// "Issue updated" and "Issue assigned"): `field` and `fieldId` the field's
+// own (`assignee`, `status`, `priority`); `fromString`/`toString` labels for
+// status and priority (the values To Do, In Progress, Minor and Highest and
+// their ids are made up); and an assignee's item verbatim from "Issue
+// assigned" (`toString` null, the new account id in `to`), with the docs'
+// user id for that page's. `issue_updated.status.json` also sets the issue's
+// status, and `issue_updated.priority.json` its priority, to the new value.
 const ASSIGNED: &str = include_str!("../fixtures/issue_updated.assignee.json");
 const STATUS: &str = include_str!("../fixtures/issue_updated.status.json");
 const PRIORITY: &str = include_str!("../fixtures/issue_updated.priority.json");
@@ -1066,7 +1075,7 @@ fn an_update_that_assigns() {
          Priority: Minor · Assignee: Mia Krystof · Labels: UI, dialogue, move\n\
          \n\
          Changed:\n\
-         - assignee: (none) → Mia Krystof\n\
+         - assignee: (none) → (none)\n\
          \n\
          Description:\n\
          Make the issue nav load 10x faster"
@@ -1083,9 +1092,24 @@ fn an_update_that_assigns() {
         ]
     );
     // Unassigned: only the update.
-    let unassigned = ASSIGNED.replace(r#""toString": "Mia Krystof""#, r#""toString": null"#);
+    let unassigned = ASSIGNED.replace(r#""to": "5b10ac8d82e05b22cc7d4ef5""#, r#""to": null"#);
     assert_ne!(unassigned, ASSIGNED);
     assert_eq!(handle(&docs(&unassigned)).events.len(), 1);
+    // An issue whose assignee has no name: the account id.
+    let nameless = ASSIGNED.replace(r#""displayName": "Mia Krystof""#, r#""displayName": "  ""#);
+    assert_ne!(nameless, ASSIGNED);
+    assert_eq!(
+        two(&handle(&docs(&nameless))).subject,
+        "Jira issue JRA-20002 assigned to 5b10ac8d82e05b22cc7d4ef5: I feel the need …"
+    );
+    // A name in `toString` is taken as it is.
+    let named = ASSIGNED.replace(r#""toString": null"#, r#""toString": "Mia K.""#);
+    assert_ne!(named, ASSIGNED);
+    assert!(
+        two(&handle(&docs(&named)))
+            .subject
+            .contains("assigned to Mia K.:")
+    );
 }
 
 #[test]
@@ -1154,6 +1178,29 @@ fn the_filters_hold_for_an_updates_changes() {
     }
     let output = handle(&with(docs(STATUS), "fields", &["Status"]));
     assert_eq!(two(&output).name, ISSUE_STATUS_CHANGED);
+    // An update of two fields, one of them taken: only that one's event.
+    let both = format!(
+        r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"status","fieldId":"status","toString":"Done"}},{{"field":"assignee","fieldId":"assignee","to":"a-2"}}]}}}}"#
+    );
+    let names =
+        |output: &Output| -> Vec<String> { output.events.iter().map(|e| e.name.clone()).collect() };
+    assert_eq!(
+        names(&handle(&with(webhook(&both), "fields", &["status"]))),
+        [ISSUE_UPDATED, ISSUE_STATUS_CHANGED]
+    );
+    assert_eq!(
+        names(&handle(&webhook(&both))),
+        [ISSUE_UPDATED, ISSUE_ASSIGNED, ISSUE_STATUS_CHANGED]
+    );
+}
+
+#[test]
+fn a_custom_field_named_like_a_system_one_is_not_it() {
+    // `field` is the name, which a custom field can share; `fieldId` is not.
+    let custom = format!(
+        r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"Status","fieldId":"customfield_10050","toString":"Green"}}]}}}}"#
+    );
+    assert_eq!(handle(&webhook(&custom)).events.len(), 1);
 }
 
 #[test]
@@ -1196,7 +1243,9 @@ fn unmapped_events_write_nothing() {
     }
     let commented = STATUS.replace("issue_generic", "issue_commented");
     none(&handle(&docs(&commented)));
-    let other = STATUS.replace(r#""field": "status""#, r#""field": "summary""#);
+    let other = STATUS
+        .replace(r#""field": "status""#, r#""field": "summary""#)
+        .replace(r#""fieldId": "status""#, r#""fieldId": "summary""#);
     let output = handle(&docs(&other));
     assert_eq!(one(&output).name, ISSUE_UPDATED);
 }

@@ -39,13 +39,16 @@
     "changelog": {
         "items": [
             {
-                "toString": "Mia Krystof",
-                "to": "5b10ac8d82e05b22cc7d4ef5",
-                "fromString": null,
-                "from": null,
+                "field": "assignee",
                 "fieldtype": "jira",
-                "field": "assignee"
-            }
+                "fieldId": "assignee",
+                "from": null,
+                "fromString": null,
+                "to": "5b10ac8d82e05b22cc7d4ef5",
+                "toString": null,
+                "tmpFromAccountId": null,
+                "tmpToAccountId": "5b10ac8d82e05b22cc7d4ef5"
+              }
         ],
         "id": 10124
     },

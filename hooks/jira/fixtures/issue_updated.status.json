@@ -48,7 +48,8 @@
                 "fromString": "To Do",
                 "from": "10000",
                 "fieldtype": "jira",
-                "field": "status"
+                "field": "status",
+                "fieldId": "status"
             }
         ],
         "id": 10124

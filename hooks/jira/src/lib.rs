@@ -13,12 +13,17 @@
 //! An update writes `jira.issue.updated`, as the Go hook it was ported from
 //! does, and besides it one event for each of what it did that a team routes
 //! on: the issue assigned, moved to another status or given another
-//! priority. Those this hook reads from the update's `changelog.items`, by
-//! `field` and `toString`, as Jira's webhook docs show them
+//! priority. Those this hook reads from the update's `changelog.items`
 //! (<https://developer.atlassian.com/cloud/jira/platform/webhooks/>, "Webhook
-//! payload"), with the names of the issue's own fields (`assignee`, `status`,
-//! `priority`); `toString` is the new value as text (the REST API's
-//! `ChangeDetails`).
+//! payload"; each item a `ChangeDetails` of the REST API), by `fieldId` (else
+//! `field`) and `toString`. The webhooks page shows no change of these
+//! fields; Atlassian's Jira events reference does
+//! (<https://developer.atlassian.com/platform/forge/events-reference/jira/>,
+//! "Issue updated" and "Issue assigned"): their `field` and `fieldId` are
+//! `assignee`, `status` and `priority`; status and priority carry their new
+//! label in `toString`, while an assignee's `toString` is `null` and its
+//! new account id is in `to`. A registration's `fields` narrows these events
+//! as it does the update.
 
 mod adf;
 mod go;
@@ -241,7 +246,7 @@ pub fn handle(input: &HandleInput) -> Output {
     }
     let mut events = vec![out];
     if name == ISSUE_UPDATED {
-        for (name, verb) in changed(&p) {
+        for (name, verb) in changed(&p, issue, &list(input, "fields")) {
             let mut out = event(name, &verb, &p, issue, site);
             let key = format!("{id}/{name}");
             if !id.is_empty() && key.len() <= MAX_KEY {
@@ -254,19 +259,43 @@ pub fn handle(input: &HandleInput) -> Output {
 }
 
 /// The events of what an update did besides `jira.issue.updated`, each with
-/// what it did (`moved to In Progress`). Unassigned, or a field left empty,
-/// is none.
-fn changed(p: &Payload) -> Vec<(&'static str, String)> {
+/// what it did (`moved to In Progress`), for the changed fields the
+/// registration takes (`fields`, empty is all). A change is found by its
+/// `fieldId`, else its `field`; its new value is its `toString`, else, for
+/// an assignee (whose `toString` Atlassian's Jira events reference shows as
+/// `null`), the issue's assignee or the raw `to`. Unassigned, or a field
+/// left empty, is none.
+fn changed(p: &Payload, issue: &Issue, fields: &[&str]) -> Vec<(&'static str, String)> {
     let items = p
         .changelog
         .as_ref()
         .map_or(&[][..], |changelog| changelog.items.as_slice());
     CHANGES
         .iter()
+        .filter(|(field, ..)| fields.is_empty() || contains_fold(fields, field))
         .filter_map(|(field, name, words)| {
-            let change = items.iter().find(|c| equal_fold(&c.field, field))?;
-            let to = change.to.trim();
-            (!to.is_empty()).then(|| (*name, format!("{words} {}", cut(to, MAX_VALUE, "…"))))
+            let change = items.iter().find(|c| {
+                if c.field_id.is_empty() {
+                    equal_fold(&c.field, field)
+                } else {
+                    c.field_id == *field
+                }
+            })?;
+            let (to, raw) = (change.to.trim(), change.to_raw.trim());
+            let to = match *field {
+                // Unassigned: no new value at all.
+                "assignee" if to.is_empty() && raw.is_empty() => return None,
+                "assignee" if to.is_empty() => issue
+                    .fields
+                    .assignee
+                    .as_ref()
+                    .map(|a| a.display_name.trim())
+                    .filter(|name| !name.is_empty())
+                    .unwrap_or(raw),
+                _ if to.is_empty() => return None,
+                _ => to,
+            };
+            Some((*name, format!("{words} {}", cut(to, MAX_VALUE, "…"))))
         })
         .collect()
 }

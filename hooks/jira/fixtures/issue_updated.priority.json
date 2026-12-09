@@ -43,7 +43,8 @@
                 "fromString": "Minor",
                 "from": "3",
                 "fieldtype": "jira",
-                "field": "priority"
+                "field": "priority",
+                "fieldId": "priority"
             }
         ],
         "id": 10124
