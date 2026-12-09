@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-sentry"
 description = "The Sentry webhook hook: checks Sentry-Hook-Signature and writes issue, error, alert and comment events an agent can act on."
-version = "1.1.0"
+version = "1.2.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

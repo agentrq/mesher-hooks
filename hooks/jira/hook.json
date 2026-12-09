@@ -1,11 +1,48 @@
 {
   "abiVersion": 1,
   "name": "jira",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an Automation rule's Send web request (checks a bearer token).",
   "group": "productivity",
   "category": "project-management",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Jira",
+    "docs": "https://developer.atlassian.com/cloud/jira/platform/webhooks/",
+    "steps": [
+      {
+        "text": "As a user with the **Administer Jira** global permission, choose **Settings** then **System**, under **Advanced** select **WebHooks**, and create a webhook."
+      },
+      {
+        "text": "Give it a name, and paste the hook URL as its **URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Enter a secret, or let **Generate secret** make one, and paste it into the hook: Jira never shows it again once the webhook is saved.",
+        "input": "webhookSecret"
+      },
+      {
+        "text": "Optionally, limit it to some issues with a JQL query, such as `project = ABC`."
+      },
+      {
+        "text": "Select these events.",
+        "events": [
+          "Issue: created",
+          "Issue: updated",
+          "Issue: deleted",
+          "Comment: created",
+          "Comment: updated"
+        ]
+      },
+      {
+        "text": "Enter the Jira account ids an issue must be assigned to; the hook also needs **actors**, the ids of whoever may change the issue or comment.",
+        "input": "assignees"
+      },
+      {
+        "text": "Or send issues from an Automation rule instead: its **Send web request** action, with the body **Work item data (Jira format)** and the header `Authorization: Bearer` followed by the secret."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "webhookSecret",
@@ -96,6 +133,18 @@
     {
       "name": "jira.comment.updated",
       "description": "A comment on an issue was edited"
+    },
+    {
+      "name": "jira.issue.assigned",
+      "description": "An issue was assigned to someone (also sent as jira.issue.updated)"
+    },
+    {
+      "name": "jira.issue.status_changed",
+      "description": "An issue moved to another status, such as In Progress (also sent as jira.issue.updated)"
+    },
+    {
+      "name": "jira.issue.priority_changed",
+      "description": "An issue was given another priority (also sent as jira.issue.updated)"
     }
   ]
 }

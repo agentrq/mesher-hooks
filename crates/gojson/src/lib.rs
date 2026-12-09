@@ -413,6 +413,16 @@ impl<'a> Decoder<'a> {
         }
     }
 
+    /// The next value read by `read`, where a value of the wrong type fails
+    /// nothing: kept as far as it decoded, as Go leaves a key no field has.
+    /// For what a hook reads beyond the Go hook it was ported from, so that a
+    /// body Go took is never refused for it.
+    pub fn lenient(&mut self, read: impl FnOnce(&mut Self)) {
+        let failed = self.failed;
+        read(self);
+        self.failed = failed;
+    }
+
     /// A `json.RawMessage`: the value as it is written.
     pub fn raw(&mut self, into: &mut String) {
         self.raw_text().clone_into(into);
