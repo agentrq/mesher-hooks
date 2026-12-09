@@ -5,6 +5,7 @@
     { "manifest": "hooks/azure-devops/hook.json" },
     { "manifest": "hooks/betterstack/hook.json" },
     { "manifest": "hooks/bitbucket/hook.json" },
+    { "manifest": "hooks/bugsnag/hook.json" },
     { "manifest": "hooks/buildkite/hook.json" },
     { "manifest": "hooks/checkly/hook.json" },
     { "manifest": "hooks/circleci/hook.json" },

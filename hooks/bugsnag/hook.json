@@ -1,0 +1,144 @@
+{
+  "abiVersion": 1,
+  "name": "bugsnag",
+  "version": "1.0.0",
+  "description": "Errors new, reopened, fixed, frequent or at a milestone, comments, spikes and releases. Checks the token in the URL.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "BugSnag",
+    "docs": "https://docs.bugsnag.com/product/integrations/data-forwarding/webhook/",
+    "steps": [
+      {
+        "text": "In the project, open **Project Settings › Data forwarding** and choose **Webhook**."
+      },
+      {
+        "text": "Enter this as the webhook's URL, with the hook's token right after `token=`.",
+        "copy": "{{url}}&token=",
+        "input": "token"
+      },
+      {
+        "text": "Choose the triggers to send.",
+        "events": [
+          {
+            "name": "A new error occurs",
+            "sends": [
+              "issue.created"
+            ]
+          },
+          {
+            "name": "An error is automatically reopened",
+            "sends": [
+              "issue.unresolved",
+              "issue.regressed"
+            ]
+          },
+          {
+            "name": "A collaborator changes the state of an error",
+            "sends": [
+              "issue.unresolved",
+              "issue.resolved",
+              "issue.archived"
+            ]
+          },
+          {
+            "name": "An error occurs frequently",
+            "sends": [
+              "issue.spiking"
+            ]
+          },
+          {
+            "name": "An error milestone is reached",
+            "sends": [
+              "issue.milestone"
+            ]
+          },
+          {
+            "name": "A collaborator comments on an error",
+            "sends": [
+              "comment.created"
+            ]
+          },
+          {
+            "name": "This project has a spike in errors",
+            "sends": [
+              "project.spiking"
+            ]
+          },
+          {
+            "name": "This project has a new release",
+            "sends": [
+              "release.created"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the Webhook URL in BugSnag is the hook URL ending with &token=<token>",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project names or ids (empty is every project)",
+      "placeholder": "My Test Project",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "releaseStages",
+      "label": "Release stages (empty is every stage; a project spike names none and passes)",
+      "placeholder": "production",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issue.created",
+      "description": "A new error: its first event (per release stage)"
+    },
+    {
+      "name": "issue.unresolved",
+      "description": "An error is open again: reopened by a collaborator, or automatically (with issue.regressed)"
+    },
+    {
+      "name": "issue.regressed",
+      "description": "A fixed or snoozed error got an event and was reopened"
+    },
+    {
+      "name": "issue.resolved",
+      "description": "A collaborator marked an error fixed"
+    },
+    {
+      "name": "issue.archived",
+      "description": "A collaborator snoozed or ignored an error"
+    },
+    {
+      "name": "issue.spiking",
+      "description": "An error got x events, or affected x users, in y hours"
+    },
+    {
+      "name": "issue.milestone",
+      "description": "An error occurred 10, 100, 1000 times, then each 1000 more"
+    },
+    {
+      "name": "comment.created",
+      "description": "A collaborator commented on an error"
+    },
+    {
+      "name": "project.spiking",
+      "description": "The project has a spike in errors"
+    },
+    {
+      "name": "release.created",
+      "description": "A new release was created"
+    }
+  ]
+}
