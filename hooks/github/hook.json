@@ -139,7 +139,7 @@
     },
     {
       "name": "pr.commented",
-      "description": "A pull request was commented on, in its conversation or on a line of its diff"
+      "description": "A pull request was commented on: in its conversation, in a review's summary or on a line of its diff"
     },
     {
       "name": "issue.closed",

@@ -16,8 +16,7 @@
     "rule": {
       "description": "Arbitrary file write during zip extraction",
       "id": "js/zipslip",
-      "severity": "error",
-      "security_severity_level": "high"
+      "severity": "error"
     },
     "state": "open",
     "tool": {

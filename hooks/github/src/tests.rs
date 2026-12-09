@@ -661,9 +661,23 @@ fn reviews() {
         one(handle(&delivery("pull_request_review", &upper, &[]))).name,
         "pr.changes_requested"
     );
-    // A review that only comments, or one dismissed or edited, fires nothing.
+    // A review that only comments, with a summary, is a comment on the pull
+    // request; one without (a single line comment, which comes as
+    // `pull_request_review_comment` too), or one dismissed or edited, fires
+    // nothing.
     let commented = with(REVIEW_APPROVED, "review.state", json!("commented"));
-    none(&handle(&delivery("pull_request_review", &commented, &[])));
+    let event = one(handle(&delivery("pull_request_review", &commented, &[])));
+    assert_eq!(event.name, "pr.commented");
+    assert_eq!(
+        text(&event),
+        format!(
+            "hubot reviewed pull request #1347 by octocat in octocat/Hello-World: Amazing new feature\n`new-topic` → `main`\n> Looks good to me.\n{PR_URL}#pullrequestreview-80\n{PR_URL}"
+        )
+    );
+    for body in [json!(" \n "), json!(null)] {
+        let bare = with(&commented, "review.body", body);
+        none(&handle(&delivery("pull_request_review", &bare, &[])));
+    }
     let dismissed = with(REVIEW_APPROVED, "action", json!("dismissed"));
     none(&handle(&delivery("pull_request_review", &dismissed, &[])));
     none(&handle(&delivery(
@@ -884,7 +898,7 @@ fn security_alerts() {
     assert_eq!(event.name, "security.alert");
     assert_eq!(
         text(&event),
-        "Code scanning alert #42 opened in octocat/Hello-World: Arbitrary file write during zip extraction\nRule: js/zipslip (CodeQL)\nSeverity: high\nRef: refs/heads/main\nhttps://github.com/octocat/Hello-World/security/code-scanning/42"
+        "Code scanning alert #42 opened in octocat/Hello-World: Arbitrary file write during zip extraction\nRule: js/zipslip (CodeQL)\nSeverity: error\nRef: refs/heads/main\nhttps://github.com/octocat/Hello-World/security/code-scanning/42"
     );
     assert_eq!(
         event.subject,

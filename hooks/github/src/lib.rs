@@ -107,7 +107,7 @@ pub fn manifest() -> Manifest {
         )
         .event(
             "pr.commented",
-            "A pull request was commented on, in its conversation or on a line of its diff",
+            "A pull request was commented on: in its conversation, in a review's summary or on a line of its diff",
         )
         .event("issue.closed", "An issue was closed")
         .event("issue.reopened", "An issue was reopened")
@@ -397,8 +397,9 @@ fn closed(repo: &str, p: &Payload, pr: &PullRequest, filters: &Filters<'_>) -> O
     Some(pr_event(name, repo, pr, &lead, ""))
 }
 
-/// A review that approved or requested changes; a review that only
-/// comments comes as its comments.
+/// A review that approved or requested changes, or one that only comments
+/// with a summary. A comment review without one is a single line comment:
+/// it comes as `pull_request_review_comment`, its own event.
 fn review(repo: &str, p: &Payload, filters: &Filters<'_>) -> Option<EventOut> {
     let (pr, review) = (p.pull_request.as_ref()?, p.review.as_ref()?);
     // `review.state` is lowercase in webhooks (the enum of
@@ -406,6 +407,7 @@ fn review(repo: &str, p: &Payload, filters: &Filters<'_>) -> Option<EventOut> {
     let (name, verb) = match review.state.to_ascii_lowercase().as_str() {
         "approved" => ("pr.approved", "approved"),
         "changes_requested" => ("pr.changes_requested", "requested changes on"),
+        "commented" if !review.body.trim().is_empty() => ("pr.commented", "reviewed"),
         _ => return None,
     };
     if !filters.pull_request(pr) {
@@ -559,16 +561,11 @@ fn code_scanning_alert(
     } else {
         &rule.description
     };
-    // `security_severity_level` (high, critical…) for security rules,
-    // else the rule's own `severity` (error, warning, note).
-    let severity = if rule.security_severity_level.is_empty() {
-        &rule.severity
-    } else {
-        &rule.security_severity_level
-    };
+    // The rule's `severity` (`none`, `note`, `warning`, `error`): the
+    // webhook's rule has no `security_severity_level`, unlike the REST API's.
     let mut payload = format!(
-        "Code scanning alert #{} {verb} in {repo}: {summary}\nRule: {} ({})\nSeverity: {severity}",
-        alert.number, rule.id, alert.tool.name
+        "Code scanning alert #{} {verb} in {repo}: {summary}\nRule: {} ({})\nSeverity: {}",
+        alert.number, rule.id, alert.tool.name, rule.severity
     );
     if !r#ref.is_empty() {
         payload.extend(["\nRef: ", r#ref]);
@@ -890,8 +887,6 @@ struct Rule {
     description: String,
     #[serde(deserialize_with = "nullable")]
     severity: String,
-    #[serde(deserialize_with = "nullable")]
-    security_severity_level: String,
 }
 
 #[derive(Debug, Default, Deserialize)]

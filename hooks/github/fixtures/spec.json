@@ -207,8 +207,7 @@
   "file": "code_scanning_alert.json",
   "keep": [
    "alert.most_recent_instance",
-   "alert.rule.severity",
-   "alert.rule.security_severity_level"
+   "alert.rule.severity"
   ],
   "set": {
    "action": "created",
@@ -219,7 +218,6 @@
    "alert.rule.id": "js/zipslip",
    "alert.rule.description": "Arbitrary file write during zip extraction",
    "alert.rule.severity": "error",
-   "alert.rule.security_severity_level": "high",
    "alert.tool.name": "CodeQL",
    "alert.tool.version": "2.4.0",
    "alert.most_recent_instance.ref": "refs/heads/main",
