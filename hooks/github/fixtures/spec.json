@@ -1,0 +1,249 @@
+[
+ {
+  "webhook": "pull-request-closed",
+  "file": "pull_request_merged.json",
+  "keep": [
+   "pull_request.merged",
+   "pull_request.merged_by"
+  ],
+  "set": {
+   "action": "closed",
+   "pull_request.merged": true,
+   "pull_request.title": "Amazing new feature",
+   "pull_request.head.ref": "new-topic",
+   "pull_request.base.ref": "main",
+   "pull_request.merged_by.login": "hubot",
+   "number": 1347,
+   "pull_request.number": 1347,
+   "pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "pull_request.user.login": "octocat",
+   "pull_request.state": "closed"
+  }
+ },
+ {
+  "webhook": "pull-request-closed",
+  "file": "pull_request_closed.json",
+  "keep": [
+   "pull_request.merged"
+  ],
+  "set": {
+   "action": "closed",
+   "pull_request.merged": false,
+   "pull_request.merged_at": null,
+   "pull_request.title": "Amazing new feature",
+   "pull_request.head.ref": "new-topic",
+   "pull_request.base.ref": "main",
+   "number": 1347,
+   "pull_request.number": 1347,
+   "pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "pull_request.user.login": "octocat",
+   "pull_request.state": "closed"
+  }
+ },
+ {
+  "webhook": "pull-request-review-submitted",
+  "file": "pull_request_review_approved.json",
+  "set": {
+   "action": "submitted",
+   "review.state": "approved",
+   "review.body": "Looks good to me.",
+   "review.user.login": "hubot",
+   "review.html_url": "https://github.com/octocat/Hello-World/pull/1347#pullrequestreview-80",
+   "pull_request.title": "Amazing new feature",
+   "pull_request.head.ref": "new-topic",
+   "pull_request.base.ref": "main",
+   "pull_request.number": 1347,
+   "pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "pull_request.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "pull-request-review-submitted",
+  "file": "pull_request_review_changes_requested.json",
+  "set": {
+   "action": "submitted",
+   "review.state": "changes_requested",
+   "review.body": "Please add tests.",
+   "review.user.login": "hubot",
+   "review.html_url": "https://github.com/octocat/Hello-World/pull/1347#pullrequestreview-81",
+   "pull_request.title": "Amazing new feature",
+   "pull_request.head.ref": "new-topic",
+   "pull_request.base.ref": "main",
+   "pull_request.number": 1347,
+   "pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "pull_request.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "pull-request-review-comment-created",
+  "file": "pull_request_review_comment.json",
+  "set": {
+   "action": "created",
+   "comment.body": "Great stuff!",
+   "comment.path": "file1.txt",
+   "comment.line": 7,
+   "comment.user.login": "hubot",
+   "comment.html_url": "https://github.com/octocat/Hello-World/pull/1347#discussion-diff-1",
+   "pull_request.title": "Amazing new feature",
+   "pull_request.head.ref": "new-topic",
+   "pull_request.base.ref": "main",
+   "pull_request.number": 1347,
+   "pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "pull_request.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "issue-comment-created",
+  "file": "issue_comment.json",
+  "set": {
+   "action": "created",
+   "issue.title": "Found a bug",
+   "issue.user.login": "octocat",
+   "comment.body": "Me too",
+   "comment.user.login": "hubot",
+   "issue.number": 1347,
+   "issue.html_url": "https://github.com/octocat/Hello-World/issues/1347",
+   "comment.html_url": "https://github.com/octocat/Hello-World/issues/1347#issuecomment-1"
+  }
+ },
+ {
+  "webhook": "issue-comment-created",
+  "file": "issue_comment_on_pull_request.json",
+  "keep": [
+   "issue.pull_request"
+  ],
+  "set": {
+   "action": "created",
+   "issue.title": "Amazing new feature",
+   "issue.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "issue.pull_request.html_url": "https://github.com/octocat/Hello-World/pull/1347",
+   "comment.body": "Ship it",
+   "comment.user.login": "hubot",
+   "comment.html_url": "https://github.com/octocat/Hello-World/pull/1347#issuecomment-1",
+   "issue.number": 1347,
+   "issue.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "issues-closed",
+  "file": "issues_closed.json",
+  "set": {
+   "action": "closed",
+   "issue.title": "Found a bug",
+   "issue.state": "closed",
+   "issue.state_reason": "completed",
+   "issue.number": 1347,
+   "issue.html_url": "https://github.com/octocat/Hello-World/issues/1347",
+   "issue.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "issues-reopened",
+  "file": "issues_reopened.json",
+  "set": {
+   "action": "reopened",
+   "issue.title": "Found a bug",
+   "issue.state": "open",
+   "issue.state_reason": "reopened",
+   "issue.number": 1347,
+   "issue.html_url": "https://github.com/octocat/Hello-World/issues/1347",
+   "issue.user.login": "octocat"
+  }
+ },
+ {
+  "webhook": "deployment-status-created",
+  "file": "deployment_status_success.json",
+  "keep": [
+   "deployment_status.environment_url",
+   "deployment_status.log_url"
+  ],
+  "set": {
+   "action": "created",
+   "deployment_status.state": "success",
+   "deployment_status.environment": "production",
+   "deployment.environment": "production",
+   "deployment.ref": "main",
+   "deployment.sha": "a84d88e7554fc1fa21bcbc4efae3c782a70d2b9d",
+   "deployment_status.description": "Deployment finished successfully.",
+   "deployment_status.environment_url": "https://staging.example.com",
+   "deployment_status.log_url": "https://example.com/deployment/42/output",
+   "deployment_status.target_url": "https://example.com/deployment/42/output"
+  }
+ },
+ {
+  "webhook": "deployment-status-created",
+  "file": "deployment_status_failure.json",
+  "keep": [
+   "deployment_status.environment_url",
+   "deployment_status.log_url"
+  ],
+  "set": {
+   "action": "created",
+   "deployment_status.state": "failure",
+   "deployment_status.environment": "production",
+   "deployment.environment": "production",
+   "deployment.ref": "main",
+   "deployment.sha": "a84d88e7554fc1fa21bcbc4efae3c782a70d2b9d",
+   "deployment_status.description": "Deployment failed: the health check timed out.",
+   "deployment_status.environment_url": "https://staging.example.com",
+   "deployment_status.log_url": "https://example.com/deployment/42/output",
+   "deployment_status.target_url": "https://example.com/deployment/42/output"
+  }
+ },
+ {
+  "webhook": "create",
+  "file": "create_tag.json",
+  "set": {
+   "ref": "v1.2.0",
+   "ref_type": "tag",
+   "master_branch": "main",
+   "pusher_type": "user",
+   "sender.login": "octocat",
+   "description": "This your first repo!"
+  }
+ },
+ {
+  "webhook": "code-scanning-alert-created",
+  "file": "code_scanning_alert.json",
+  "keep": [
+   "alert.most_recent_instance",
+   "alert.rule.severity"
+  ],
+  "set": {
+   "action": "created",
+   "ref": "refs/heads/main",
+   "alert.state": "open",
+   "alert.number": 42,
+   "alert.html_url": "https://github.com/octocat/Hello-World/security/code-scanning/42",
+   "alert.rule.id": "js/zipslip",
+   "alert.rule.description": "Arbitrary file write during zip extraction",
+   "alert.rule.severity": "error",
+   "alert.tool.name": "CodeQL",
+   "alert.tool.version": "2.4.0",
+   "alert.most_recent_instance.ref": "refs/heads/main",
+   "alert.most_recent_instance.environment": "{}",
+   "alert.most_recent_instance.analysis_key": ".github/workflows/codeql-analysis.yml:CodeQL-Build",
+   "commit_oid": "6dcb09b5b57875f334f61aebed695e2e4193db5e"
+  }
+ },
+ {
+  "webhook": "secret-scanning-alert-created",
+  "file": "secret_scanning_alert.json",
+  "keep": [
+   "alert.number",
+   "alert.html_url",
+   "alert.secret_type",
+   "alert.secret_type_display_name",
+   "alert.validity",
+   "alert.created_at"
+  ],
+  "set": {
+   "action": "created",
+   "alert.secret_type": "github_personal_access_token",
+   "alert.secret_type_display_name": "GitHub Personal Access Token",
+   "alert.html_url": "https://github.com/octocat/Hello-World/security/secret-scanning/42",
+   "alert.number": 42,
+   "alert.validity": "active"
+  }
+ }
+]

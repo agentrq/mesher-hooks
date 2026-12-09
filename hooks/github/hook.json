@@ -1,11 +1,52 @@
 {
   "abiVersion": 1,
   "name": "github",
-  "version": "1.4.0",
-  "description": "CI runs, pull requests, issues, releases, pushes and Dependabot alerts. Checks X-Hub-Signature-256.",
+  "version": "1.5.0",
+  "description": "CI runs, pull requests and reviews, issues, comments, deployments, releases, tags, pushes and security alerts. Checks X-Hub-Signature-256.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "GitHub",
+    "docs": "https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks",
+    "steps": [
+      {
+        "text": "In the repository (or the organization), open **Settings**, then **Webhooks** in the left sidebar, and select **Add webhook**."
+      },
+      {
+        "text": "Paste the hook URL under **Payload URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set **Content type** to **application/json**: the hook reads JSON bodies, not form-encoded ones."
+      },
+      {
+        "text": "Under **Secret**, type a long random string and paste the same into the hook.",
+        "input": "webhookSecret"
+      },
+      {
+        "text": "Under **Which events would you like to trigger this webhook?**, choose **Let me select individual events** and tick the events it reads.",
+        "events": [
+          "workflow_run",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "issues",
+          "issue_comment",
+          "release",
+          "push",
+          "dependabot_alert",
+          "deployment_status",
+          "create",
+          "code_scanning_alert",
+          "secret_scanning_alert"
+        ]
+      },
+      {
+        "text": "Keep **Active** selected and select **Add webhook**."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "webhookSecret",
@@ -16,7 +57,7 @@
     },
     {
       "name": "branches",
-      "label": "Branches, as globs such as release/* (empty is every branch)",
+      "label": "Branches, as globs such as release/*: pushed to, run on, or targeted by a pull request (empty is every branch; comments on a pull request's conversation, tags, deployments and alerts name none and always pass)",
       "placeholder": "main, release/*",
       "type": "array",
       "items": "string"
@@ -37,7 +78,7 @@
     },
     {
       "name": "authors",
-      "label": "Authors for pr.labeled, as GitHub logins (empty is anyone)",
+      "label": "Pull request authors for pr.labeled and pr.merged, pr.closed, pr.approved, pr.changes_requested, pr.commented, as GitHub logins (empty is anyone)",
       "placeholder": "octocat",
       "type": "array",
       "items": "string"
@@ -79,6 +120,54 @@
     {
       "name": "dependabot.alert",
       "description": "A Dependabot alert was opened, reopened or reintroduced"
+    },
+    {
+      "name": "pr.merged",
+      "description": "A pull request was merged"
+    },
+    {
+      "name": "pr.closed",
+      "description": "A pull request was closed without being merged"
+    },
+    {
+      "name": "pr.approved",
+      "description": "A review approved a pull request"
+    },
+    {
+      "name": "pr.changes_requested",
+      "description": "A review requested changes on a pull request"
+    },
+    {
+      "name": "pr.commented",
+      "description": "A pull request was commented on: in its conversation, in a review's summary or on a line of its diff"
+    },
+    {
+      "name": "issue.closed",
+      "description": "An issue was closed"
+    },
+    {
+      "name": "issue.reopened",
+      "description": "An issue was reopened"
+    },
+    {
+      "name": "comment.created",
+      "description": "A comment was added to an issue"
+    },
+    {
+      "name": "deploy.succeeded",
+      "description": "A deployment status is success"
+    },
+    {
+      "name": "deploy.failed",
+      "description": "A deployment status is failure or error"
+    },
+    {
+      "name": "tag.created",
+      "description": "A tag was created"
+    },
+    {
+      "name": "security.alert",
+      "description": "A code scanning or secret scanning alert was opened or reopened, or a secret was found public"
     }
   ]
 }

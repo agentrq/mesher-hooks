@@ -5,6 +5,16 @@
 //! The hook on GitLab's own example payloads
 //! (<https://docs.gitlab.com/user/project/integrations/webhook_events/>, in
 //! `fixtures/` as the page has them) and on its signing scheme.
+//!
+//! Since 1.1.0 also: `note_merge_request.json` ("Comment on a merge
+//! request"), `note_issue.json` ("Comment on an issue"), `deployment.json`
+//! ("Deployment events"), `tag_push.json` ("Tag events") and
+//! `vulnerability.json` ("Vulnerability events"), each the page's payload
+//! example. The page has one merge request example (`open`) and one work
+//! item example (`open`): the merged, closed, approved, closed issue and
+//! reopened issue cases are those examples with the `object_attributes.action`
+//! the page lists for them. Its "Submit review events" example
+//! (`mr_submit_review.json`) is the changes requested case.
 
 use mesher_hook_sdk::{MAX_SUBJECT_LENGTH, Request};
 use serde_json::{Map, json};
@@ -130,7 +140,7 @@ fn the_manifest() {
     let manifest = manifest();
     assert_eq!(
         (manifest.name.as_str(), manifest.version.as_str()),
-        ("gitlab", "1.0.1")
+        ("gitlab", "1.1.0")
     );
     assert!(manifest.icon.starts_with("data:image/svg+xml;base64,"));
     let token = &manifest.inputs[0];
@@ -138,7 +148,7 @@ fn the_manifest() {
     let names: Vec<&str> = manifest.inputs.iter().map(|i| i.name.as_str()).collect();
     assert_eq!(names, ["token", "projects", "branches", "labels", "users"]);
     assert!(manifest.inputs[1..].iter().all(|i| !i.required));
-    assert_eq!(manifest.events.len(), 9);
+    assert_eq!(manifest.events.len(), 21);
 }
 
 #[test]
@@ -476,7 +486,7 @@ fn a_merge_request_opened() {
             &inputs,
         )));
     }
-    for action in ["close", "reopen", "merge", "approved", ""] {
+    for action in ["reopen", "approved", "unapproval", "unapproved", ""] {
         let body = with(MERGE_REQUEST, "/object_attributes/action", json!(action));
         none(handle(&delivery("Merge Request Hook", &body, &json!({}))));
     }
@@ -497,11 +507,12 @@ fn a_review_re_requested() {
     );
     assert_eq!(faq(&event, "Who is asked to review?"), "user1");
     // A review submitted is no request.
-    none(handle(&delivery(
+    let event = one(handle(&delivery(
         "Merge Request Hook",
         MR_SUBMIT_REVIEW,
         &json!({}),
     )));
+    assert_ne!(event.name, "mr.review_requested");
 }
 
 /// An update of the merge request example with `changes`.
@@ -618,6 +629,8 @@ fn an_issue_opened() {
     none(handle(&delivery("Issue Hook", &work_item, &json!({}))));
     let updated = with(ISSUE, "/object_attributes/action", json!("update"));
     none(handle(&delivery("Issue Hook", &updated, &json!({}))));
+    let updated = with(ISSUE, "/object_attributes/action", json!(null));
+    none(handle(&delivery("Issue Hook", &updated, &json!({}))));
     none(handle(&delivery(
         "Issue Hook",
         ISSUE,
@@ -713,6 +726,10 @@ fn a_payload_with_nulls_reads_as_empty() {
         "Issue Hook",
         "Release Hook",
         "Push Hook",
+        "Note Hook",
+        "Deployment Hook",
+        "Tag Push Hook",
+        "Vulnerability Hook",
     ] {
         none(handle(&delivery(kind, body, &json!({}))));
     }
@@ -721,4 +738,394 @@ fn a_payload_with_nulls_reads_as_empty() {
 #[test]
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+
+// The events added in 1.1.0.
+
+const NOTE_MR: &str = include_str!("../fixtures/note_merge_request.json");
+const NOTE_ISSUE: &str = include_str!("../fixtures/note_issue.json");
+const DEPLOYMENT: &str = include_str!("../fixtures/deployment.json");
+const TAG_PUSH: &str = include_str!("../fixtures/tag_push.json");
+const VULNERABILITY: &str = include_str!("../fixtures/vulnerability.json");
+
+const MR_URL: &str = "http://gitlab.example.com/flightjs/flight-management/-/merge_requests/16";
+
+#[test]
+fn a_merge_request_merged_closed_or_approved() {
+    for (action, name, verb) in [
+        ("merge", "pr.merged", "merged"),
+        ("close", "pr.closed", "closed"),
+        ("approval", "pr.approved", "approved"),
+    ] {
+        let body = with(MERGE_REQUEST, "/object_attributes/action", json!(action));
+        let event = one(handle(&delivery("Merge Request Hook", &body, &json!({}))));
+        assert_eq!(event.name, name);
+        assert_eq!(
+            text(&event),
+            format!(
+                "Merge request !16 {verb} by agarcia in flightjs/flight-management: Add input validation to booking form\n\
+                 `feature/booking-validation` → `main`\n\
+                 {MR_URL}"
+            )
+        );
+        assert_eq!(
+            event.subject,
+            "GL !16: Add input validation to booking form"
+        );
+        assert_eq!(event.dedup_key, format!("{ID}/{name}"));
+        // Who acted, the target branch and the project are watched.
+        let watched =
+            json!({"users": ["agarcia"], "branches": ["main"], "projects": ["flightjs/*"]});
+        one(handle(&delivery("Merge Request Hook", &body, &watched)));
+        for inputs in [
+            json!({"users": ["sjones"]}),
+            json!({"branches": ["develop"]}),
+            json!({"projects": ["mike/*"]}),
+        ] {
+            none(handle(&delivery("Merge Request Hook", &body, &inputs)));
+        }
+    }
+}
+
+#[test]
+fn changes_requested() {
+    let event = one(handle(&delivery(
+        "Merge Request Hook",
+        MR_SUBMIT_REVIEW,
+        &json!({}),
+    )));
+    assert_eq!(event.name, "pr.changes_requested");
+    assert!(
+        text(&event).starts_with("Merge request !0 changes requested by user1 in : "),
+        "{}",
+        text(&event)
+    );
+    assert_eq!(faq(&event, "Who reviewed?"), "user1");
+    // Still requesting changes, approving, or a reviewer new in that state.
+    let still = with(
+        MR_SUBMIT_REVIEW,
+        "/changes/reviewers/0/0/state",
+        json!("requested_changes"),
+    );
+    none(handle(&delivery("Merge Request Hook", &still, &json!({}))));
+    let approved = with(
+        MR_SUBMIT_REVIEW,
+        "/changes/reviewers/1/0/state",
+        json!("approved"),
+    );
+    none(handle(&delivery(
+        "Merge Request Hook",
+        &approved,
+        &json!({}),
+    )));
+    let body = update(&json!({"reviewers": {
+        "previous": [],
+        "current": [{"username": "bob", "state": "requested_changes"}]
+    }}));
+    let names: Vec<String> = accepted(handle(&delivery("Merge Request Hook", &body, &json!({}))))
+        .into_iter()
+        .map(|e| e.name)
+        .collect();
+    assert_eq!(names, ["pr.changes_requested", "mr.review_requested"]);
+}
+
+#[test]
+fn an_issue_closed_or_reopened() {
+    for (action, name, verb) in [
+        ("close", "issue.closed", "closed"),
+        ("reopen", "issue.reopened", "reopened"),
+    ] {
+        let body = with(ISSUE, "/object_attributes/action", json!(action));
+        let event = one(handle(&delivery("Issue Hook", &body, &json!({}))));
+        assert_eq!(event.name, name);
+        assert_eq!(
+            text(&event),
+            format!(
+                "Issue #23 {verb} by root in gitlabhq/gitlab-test: New API: create/update/delete file\n\
+                 http://example.com/diaspora/issues/23"
+            )
+        );
+        none(handle(&delivery(
+            "Issue Hook",
+            &body,
+            &json!({"users": ["user1"]}),
+        )));
+        let work_item = with(&body, "/object_kind", json!("work_item"));
+        none(handle(&delivery("Issue Hook", &work_item, &json!({}))));
+    }
+}
+
+#[test]
+fn comments() {
+    let event = one(handle(&delivery("Note Hook", NOTE_MR, &json!({}))));
+    assert_eq!(event.name, "pr.commented");
+    assert_eq!(
+        text(&event),
+        "root commented on merge request !1 in gitlab-org/gitlab-test: Tempora et eos debitis quae laborum et.\n\
+         `master` → `markdown`\n\
+         > This MR needs work.\n\
+         http://example.com/gitlab-org/gitlab-test/merge_requests/1#note_1244"
+    );
+    assert_eq!(
+        event.subject,
+        "GL !1: Tempora et eos debitis quae laborum et."
+    );
+    assert_eq!(
+        faq(&event, "Where is the comment?"),
+        "http://example.com/gitlab-org/gitlab-test/merge_requests/1#note_1244"
+    );
+    one(handle(&delivery(
+        "Note Hook",
+        NOTE_MR,
+        &json!({"branches": ["mark*"], "users": ["root"]}),
+    )));
+    none(handle(&delivery(
+        "Note Hook",
+        NOTE_MR,
+        &json!({"branches": ["master"]}),
+    )));
+    none(handle(&delivery(
+        "Note Hook",
+        NOTE_MR,
+        &json!({"users": ["jsmith"]}),
+    )));
+
+    let event = one(handle(&delivery("Note Hook", NOTE_ISSUE, &json!({}))));
+    assert_eq!(event.name, "comment.created");
+    assert_eq!(
+        text(&event),
+        "root commented on issue #17 in gitlab-org/gitlab-test: test\n\
+         > Hello world\n\
+         http://example.com/gitlab-org/gitlab-test/issues/17#note_1241"
+    );
+    assert_eq!(event.subject, "GL #17: test");
+    // An issue comment names no branch.
+    one(handle(&delivery(
+        "Note Hook",
+        NOTE_ISSUE,
+        &json!({"branches": ["main"]}),
+    )));
+
+    // A long comment is cut.
+    let long = with(
+        NOTE_ISSUE,
+        "/object_attributes/note",
+        json!("ab".repeat(MAX_QUOTE)),
+    );
+    let event = one(handle(&delivery("Note Hook", &long, &json!({}))));
+    let cut = format!("\n> {}…\n", "ab".repeat(MAX_QUOTE / 2));
+    assert!(text(&event).contains(&cut), "{}", text(&event));
+    assert_eq!(quote(" a\nb "), "\n> a\n> b");
+    assert_eq!(quote(""), "");
+
+    // GitLab before 16.11 sent no `action`, and only for a new comment.
+    let mut old: serde_json::Value = serde_json::from_str(NOTE_ISSUE).unwrap();
+    old["object_attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove("action");
+    let event = one(handle(&delivery("Note Hook", &old.to_string(), &json!({}))));
+    assert_eq!(event.name, "comment.created");
+
+    // An edit, a commit or snippet comment, or one missing its target.
+    let edited = with(NOTE_ISSUE, "/object_attributes/action", json!("update"));
+    none(handle(&delivery("Note Hook", &edited, &json!({}))));
+    for kind in ["Commit", "Snippet"] {
+        let body = with(NOTE_ISSUE, "/object_attributes/noteable_type", json!(kind));
+        none(handle(&delivery("Note Hook", &body, &json!({}))));
+    }
+    let lost = with(NOTE_ISSUE, "/issue", json!(null));
+    none(handle(&delivery("Note Hook", &lost, &json!({}))));
+    let lost = with(NOTE_MR, "/merge_request", json!(null));
+    none(handle(&delivery("Note Hook", &lost, &json!({}))));
+    // Confidential comments are not read.
+    none(handle(&delivery(
+        "Confidential Note Hook",
+        NOTE_ISSUE,
+        &json!({}),
+    )));
+}
+
+#[test]
+fn deployments() {
+    let event = one(handle(&delivery("Deployment Hook", DEPLOYMENT, &json!({}))));
+    assert_eq!(event.name, "deploy.succeeded");
+    assert_eq!(
+        text(&event),
+        "Deployment #15 to `staging` by root succeeded in root/test-deployment-webhooks: 279484c0 Add new file\n\
+         Commit: http://10.126.0.2:3000/root/test-deployment-webhooks/-/commit/279484c09fbe69ededfced8c1bb6e6d24616b468\n\
+         Environment: https://staging.example.com"
+    );
+    assert_eq!(
+        event.subject,
+        "Deploy succeeded to staging in root/test-deployment-webhooks"
+    );
+    assert_eq!(
+        faq(&event, "Where are the logs?"),
+        "http://10.126.0.2:3000/root/test-deployment-webhooks/-/jobs/796"
+    );
+    // A deployment names no branch.
+    one(handle(&delivery(
+        "Deployment Hook",
+        DEPLOYMENT,
+        &json!({"branches": ["main"]}),
+    )));
+    none(handle(&delivery(
+        "Deployment Hook",
+        DEPLOYMENT,
+        &json!({"users": ["jsmith"]}),
+    )));
+
+    let failed = with(DEPLOYMENT, "/status", json!("failed"));
+    let failed = with(&failed, "/deployable_url", json!(null));
+    let failed = with(&failed, "/environment_external_url", json!(null));
+    let event = one(handle(&delivery("Deployment Hook", &failed, &json!({}))));
+    assert_eq!(event.name, "deploy.failed");
+    assert!(
+        text(&event).contains("by root failed in"),
+        "{}",
+        text(&event)
+    );
+    assert!(!text(&event).contains("Environment:"));
+    assert_eq!(event.faq.len(), 3);
+    for status in ["running", "canceled", "blocked", "approved", "rejected"] {
+        let body = with(DEPLOYMENT, "/status", json!(status));
+        none(handle(&delivery("Deployment Hook", &body, &json!({}))));
+    }
+}
+
+#[test]
+fn tags() {
+    let event = one(handle(&delivery("Tag Push Hook", TAG_PUSH, &json!({}))));
+    assert_eq!(event.name, "tag.created");
+    assert_eq!(
+        text(&event),
+        "Tag `v1.0.0` pushed by John Smith in jsmith/example @ 82b3d5ae: Tag message\n\
+         http://example.com/jsmith/example"
+    );
+    assert_eq!(event.subject, "GitLab tag v1.0.0 in jsmith/example");
+    // A tag is no branch: the branch filter does not hold it back.
+    one(handle(&delivery(
+        "Tag Push Hook",
+        TAG_PUSH,
+        &json!({"branches": ["main"], "users": ["jsmith"]}),
+    )));
+    none(handle(&delivery(
+        "Tag Push Hook",
+        TAG_PUSH,
+        &json!({"users": ["root"]}),
+    )));
+    let lightweight = with(TAG_PUSH, "/message", json!(null));
+    let event = one(handle(&delivery("Tag Push Hook", &lightweight, &json!({}))));
+    assert!(text(&event).contains("@ 82b3d5ae\n"), "{}", text(&event));
+    // A tag deleted, moved, or a ref that is no tag.
+    let deleted = with(
+        TAG_PUSH,
+        "/after",
+        json!("0000000000000000000000000000000000000000"),
+    );
+    none(handle(&delivery("Tag Push Hook", &deleted, &json!({}))));
+    let moved = with(
+        TAG_PUSH,
+        "/before",
+        json!("da1560886d4f094c3e6c9ef40349f7d38b5d27d7"),
+    );
+    none(handle(&delivery("Tag Push Hook", &moved, &json!({}))));
+    let branch = with(TAG_PUSH, "/ref", json!("refs/heads/main"));
+    none(handle(&delivery("Tag Push Hook", &branch, &json!({}))));
+}
+
+#[test]
+fn vulnerabilities() {
+    let event = one(handle(&delivery(
+        "Vulnerability Hook",
+        VULNERABILITY,
+        &json!({}),
+    )));
+    assert_eq!(event.name, "security.alert");
+    assert_eq!(
+        text(&event),
+        "Vulnerability confirmed: REXML DoS vulnerability\n\
+         Severity: high\n\
+         Found by: dependency scanning\n\
+         In: Gemfile.lock\n\
+         Identifiers: Gemnasium-29dce398-220a-4315-8c84-16cd8b6d9b05, CVE-2024-41123\n\
+         https://example.com/flightjs/Flight/-/security/vulnerabilities/1"
+    );
+    assert_eq!(
+        event.subject,
+        "GitLab vulnerability: REXML DoS vulnerability"
+    );
+    // Once per state, not once per delivery: linking an issue sends it again.
+    assert_eq!(
+        event.dedup_key,
+        "vulnerability https://example.com/flightjs/Flight/-/security/vulnerabilities/1 confirmed"
+    );
+    // No user: `users` does not hold it back. Its project is the path in
+    // its URL: a group webhook sends every project's.
+    one(handle(&delivery(
+        "Vulnerability Hook",
+        VULNERABILITY,
+        &json!({"users": ["root"], "projects": ["FlightJS/*"]}),
+    )));
+    none(handle(&delivery(
+        "Vulnerability Hook",
+        VULNERABILITY,
+        &json!({"projects": ["mike/*"]}),
+    )));
+    for url in [
+        "https://example.com/flightjs/Flight",
+        "flightjs/Flight/-/x",
+        "",
+    ] {
+        let body = with(VULNERABILITY, "/object_attributes/url", json!(url));
+        none(handle(&delivery(
+            "Vulnerability Hook",
+            &body,
+            &json!({"projects": ["flightjs/*"]}),
+        )));
+    }
+    assert_eq!(
+        url_project("https://gitlab.example.com/a/b/c/-/security/vulnerabilities/1"),
+        "a/b/c"
+    );
+    let detected = with(VULNERABILITY, "/object_attributes/state", json!("detected"));
+    let detected = with(&detected, "/object_attributes/location", json!(null));
+    let detected = with(&detected, "/object_attributes/identifiers", json!([]));
+    let event = one(handle(&delivery(
+        "Vulnerability Hook",
+        &detected,
+        &json!({}),
+    )));
+    assert_eq!(
+        text(&event),
+        "Vulnerability detected: REXML DoS vulnerability\nSeverity: high\nFound by: dependency scanning\nhttps://example.com/flightjs/Flight/-/security/vulnerabilities/1"
+    );
+    let long = with(
+        VULNERABILITY,
+        "/object_attributes/url",
+        json!("u".repeat(MAX_DEDUP_KEY)),
+    );
+    assert_eq!(
+        one(handle(&delivery("Vulnerability Hook", &long, &json!({})))).dedup_key,
+        format!("{ID}/security.alert")
+    );
+    for state in ["dismissed", "resolved"] {
+        let body = with(VULNERABILITY, "/object_attributes/state", json!(state));
+        none(handle(&delivery("Vulnerability Hook", &body, &json!({}))));
+    }
+}
+
+#[test]
+fn an_unmapped_event_writes_nothing() {
+    // Signed and well-formed, but no event the hook reads.
+    for kind in [
+        "Wiki Page Hook",
+        "Emoji Hook",
+        "Feature Flag Hook",
+        "Member Hook",
+        "",
+    ] {
+        none(handle(&delivery(kind, NOTE_MR, &json!({}))));
+    }
 }

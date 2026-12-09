@@ -26,10 +26,18 @@ pub(crate) struct Webhook {
     pub(crate) commit_status: Option<CommitStatus>,
     /// Every `pullrequest:` event's.
     pub(crate) pullrequest: Option<PullRequest>,
-    /// `pullrequest:comment_created`'s.
+    /// `pullrequest:comment_created`'s, `issue:comment_created`'s and
+    /// `issue:updated`'s.
     pub(crate) comment: Option<Comment>,
     /// `pullrequest:changes_request_created`'s.
     pub(crate) changes_request: Option<ChangesRequest>,
+    /// `pullrequest:approved`'s: the same date and user.
+    pub(crate) approval: Option<ChangesRequest>,
+    /// Every `issue:` event's.
+    pub(crate) issue: Option<Issue>,
+    /// `issue:updated`'s: what changed.
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) changes: IssueChanges,
 }
 
 /// A user, team or app user.
@@ -182,6 +190,9 @@ pub(crate) struct PullRequest {
     pub(crate) reviewers: Vec<Account>,
     #[serde(deserialize_with = "nullable")]
     pub(crate) links: Links,
+    /// Why it was declined, if anyone said.
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) reason: String,
 }
 
 /// A pull request's source or destination.
@@ -247,4 +258,32 @@ where
     T: Default + Deserialize<'de>,
 {
     Option::<T>::deserialize(input).map(Option::unwrap_or_default)
+}
+
+/// An issue of the repository's issue tracker.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Issue {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) id: u64,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) title: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) links: Links,
+}
+
+/// The changes of an `issue:updated`: each field `{old, new}`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct IssueChanges {
+    pub(crate) status: Option<OldNew>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct OldNew {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) old: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) new: String,
 }

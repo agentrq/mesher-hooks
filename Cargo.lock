@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-bitbucket"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -351,7 +351,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-github"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-gitlab"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "base64",
  "hmac",
