@@ -13,6 +13,10 @@
 //! query parameter [`TOKEN_PARAM`], and the hook takes a request only when
 //! that parameter holds the token.
 //!
+//! Statuspage signs nothing, so the token is only as private as the
+//! subscriber's URL: anyone who has it can post notifications that did not
+//! happen. Keep it secret, as a password.
+//!
 //! It writes one event an agent can act on for an open incident updated, an
 //! incident resolved, a maintenance started or completed, and a component
 //! degraded or recovered; each says what happened in a few lines, has a
@@ -60,7 +64,8 @@ pub fn manifest() -> Manifest {
             Input::string(
                 "token",
                 "Token: the webhook subscriber's URL ends with &token= and this token (letters \
-                 and digits, or URL-encoded)",
+                 and digits, or URL-encoded). Statuspage signs nothing, so the token is only as \
+                 private as that URL: anyone with it can post, so keep it secret",
             )
             .secret()
             .required(),
@@ -171,6 +176,7 @@ struct Incident {
 struct IncidentUpdate {
     id: String,
     body: String,
+    status: String,
     created_at: String,
 }
 
@@ -180,20 +186,26 @@ fn words(status: &str) -> String {
 }
 
 impl Incident {
-    /// The newest update: the one created last, or the first listed when
-    /// their times can't be read (the docs' example lists the newest
-    /// first).
-    fn newest(&self) -> Option<&IncidentUpdate> {
-        self.updates
-            .iter()
-            .enumerate()
-            .max_by_key(|(index, update)| {
-                (
-                    time::rfc3339_seconds(&update.created_at),
-                    std::cmp::Reverse(*index),
-                )
-            })
-            .map(|(_, update)| update)
+    /// The updates, newest first: by the time they were created, else as
+    /// listed (the docs' example lists the newest first).
+    fn newest_first(&self) -> Vec<&IncidentUpdate> {
+        let mut updates: Vec<(usize, &IncidentUpdate)> = self.updates.iter().enumerate().collect();
+        updates.sort_by_key(|(index, update)| {
+            (
+                std::cmp::Reverse(time::rfc3339_seconds(&update.created_at)),
+                *index,
+            )
+        });
+        updates.into_iter().map(|(_, update)| update).collect()
+    }
+
+    /// Whether the newest update is a further one on a status the
+    /// incident already had: it and the one before it both have the
+    /// incident's status (each update has its own `status`). Such a
+    /// notification does not start, resolve or complete anything again.
+    fn already(&self, updates: &[&IncidentUpdate]) -> bool {
+        matches!(updates, [newest, before, ..]
+            if newest.status == self.status && before.status == self.status)
     }
 }
 
@@ -265,6 +277,11 @@ impl Body {
                 "incident",
                 format!("updated: {}", incident.status),
             ),
+            "resolved" | "in_progress" | "completed"
+                if incident.already(&incident.newest_first()) =>
+            {
+                return None;
+            }
             "resolved" => ("incident.resolved", "incident", "resolved".to_owned()),
             "in_progress" => ("maintenance.started", "maintenance", "started".to_owned()),
             "completed" => (
@@ -279,7 +296,7 @@ impl Body {
         if !title.is_empty() {
             head.extend([": ", title]);
         }
-        let newest = incident.newest();
+        let newest = incident.newest_first().first().copied();
         let update = newest.map_or("", |update| update.body.trim());
         let mut lines = vec![head.clone()];
         for (label, value) in [

@@ -345,6 +345,32 @@ fn incident_and_maintenance_statuses_choose_the_event() {
 }
 
 #[test]
+fn a_further_update_on_the_same_status_does_not_start_or_resolve_again() {
+    // Each update has its own `status` (the docs' example): a newest update
+    // and the one before it both `in_progress` is a further update on a
+    // maintenance already started.
+    for (status, name) in [
+        ("resolved", "incident.resolved"),
+        ("in_progress", "maintenance.started"),
+        ("completed", "maintenance.completed"),
+    ] {
+        let first = changed(&incident(status), |v| {
+            v["incident"]["incident_updates"][0]["status"] = json!(status);
+        });
+        assert_eq!(one(send(&first)).name, name);
+        let further = changed(&first, |v| {
+            v["incident"]["incident_updates"][1]["status"] = json!(status);
+        });
+        none(&send(&further));
+    }
+    // An open incident's further updates are each news.
+    let further = changed(INCIDENT_UPDATE, |v| {
+        v["incident"]["incident_updates"][1]["status"] = json!("monitoring");
+    });
+    assert_eq!(one(send(&further)).name, "incident.updated");
+}
+
+#[test]
 fn a_bare_incident_still_makes_an_event() {
     let event = one(send(r#"{"incident": {"id": "i1", "status": "resolved"}}"#));
     assert_eq!(event.subject, "Statuspage incident resolved");
