@@ -267,6 +267,28 @@ fn decodes_any_value() {
     assert!(!decode(r#""a" "b""#, |d| d.string(&mut s)));
 }
 
+#[test]
+fn a_lenient_read_fails_nothing() {
+    let mut s = String::from("kept");
+    assert!(decode("{}", |d| d.lenient(|d| d.string(&mut s))));
+    assert_eq!(s, "kept");
+    assert!(decode(r#" "b" "#, |d| d.lenient(|d| d.string(&mut s))));
+    assert_eq!(s, "b");
+    // A failure before it still counts.
+    let mut items = Strings::default();
+    let mut first = true;
+    assert!(!decode(r#"[{}, "c"]"#, |d| {
+        d.slice(&mut items, |d, s| {
+            if std::mem::take(&mut first) {
+                d.string(s);
+            } else {
+                d.lenient(|d| d.string(s));
+            }
+        });
+    }));
+    assert_eq!(items.as_slice(), ["", "c"]);
+}
+
 /// What [`Outer`] reads, nested in itself.
 static OUTER: Shape = Shape::Struct(&[
     ("N", Shape::Int),

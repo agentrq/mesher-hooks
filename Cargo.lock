@@ -421,7 +421,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-jira"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "gojson",
  "hook-file",
@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-linear"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
@@ -518,7 +518,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-sentry"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "gojson",
  "hook-file",

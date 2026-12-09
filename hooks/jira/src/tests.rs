@@ -227,7 +227,9 @@ fn issue_updated_says_what_changed() {
     let output = handle(&webhook(&format!(
         r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"status","fromString":"To Do","toString":"In Progress"}},{{"field":"labels","fromString":"","toString":"agentrq"}}]}}}}"#
     )));
-    let e = one(&output);
+    // And the status's own event.
+    assert_eq!(output.events.len(), 2, "{output:?}");
+    let e = &output.events[0];
     assert_eq!(e.name, ISSUE_UPDATED);
     assert!(text(e).starts_with("Jira issue ABC-7 updated by Uma: Login fails\n"));
     assert!(text(e).contains(
@@ -283,7 +285,7 @@ fn comment_created() {
 
 #[test]
 fn an_issue_without_a_key_has_no_subject() {
-    assert_eq!(subject(&Issue::default()), "");
+    assert_eq!(subject(&Issue::default(), ""), "");
 }
 
 #[test]
@@ -756,11 +758,13 @@ fn changed_fields() {
             items.join(",")
         ))
     };
-    one(&handle(&with(
+    let output = handle(&with(
         updated(&["Rank", "status"]),
         "fields",
         &["assignee", "Status"],
-    )));
+    ));
+    let names: Vec<&str> = output.events.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names, [ISSUE_UPDATED, ISSUE_STATUS_CHANGED]);
     none(&handle(&with(
         updated(&["Rank", "Sprint"]),
         "fields",
@@ -967,7 +971,7 @@ fn a_body_of_the_wrong_shape_is_not_json() {
 }
 
 #[test]
-fn the_manifest_is_the_go_hooks() {
+fn the_manifest_is_the_go_hooks_and_more() {
     let manifest = manifest();
     assert_eq!(manifest.icon, svg_icon(include_str!("../icon.svg")));
     let mut json = serde_json::to_value(&manifest).unwrap();
@@ -978,7 +982,7 @@ fn the_manifest_is_the_go_hooks() {
         json!({
             "abiVersion": 1,
             "name": "jira",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "description": "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an Automation rule's Send web request (checks a bearer token).",
             "inputs": [
                 {"name": "webhookSecret", "label": "Secret (the webhook's secret, or the rule's Authorization: Bearer token)", "type": "string", "secret": true, "required": true},
@@ -998,6 +1002,9 @@ fn the_manifest_is_the_go_hooks() {
                 {"name": "jira.issue.deleted", "description": "An issue was deleted"},
                 {"name": "jira.comment.created", "description": "A comment was added to an issue"},
                 {"name": "jira.comment.updated", "description": "A comment on an issue was edited"},
+                {"name": "jira.issue.assigned", "description": "An issue was assigned to someone (also sent as jira.issue.updated)"},
+                {"name": "jira.issue.status_changed", "description": "An issue moved to another status, such as In Progress (also sent as jira.issue.updated)"},
+                {"name": "jira.issue.priority_changed", "description": "An issue was given another priority (also sent as jira.issue.updated)"},
             ],
         })
     );
@@ -1006,4 +1013,262 @@ fn the_manifest_is_the_go_hooks() {
 #[test]
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+
+// The fixtures are the docs' issue update example
+// (<https://developer.atlassian.com/cloud/jira/platform/webhooks/>, "Webhook
+// payload": its trailing commas dropped, the user's `accoundId` spelled
+// `accountId` as Jira's users have it) with one change each in place of its
+// two (summary, issuetype), and an assignee (the docs' user id, a made-up
+// display name), whom the registration's required assignees name. The
+// webhooks page shows no change of these fields; each is shaped as
+// Atlassian's Jira events reference shows them
+// (<https://developer.atlassian.com/platform/forge/events-reference/jira/>,
+// "Issue updated" and "Issue assigned"): `field` and `fieldId` the field's
+// own (`assignee`, `status`, `priority`); `fromString`/`toString` labels for
+// status and priority (the values To Do, In Progress, Minor and Highest and
+// their ids are made up); and an assignee's item verbatim from "Issue
+// assigned" (`toString` null, the new account id in `to`), with the docs'
+// user id for that page's. `issue_updated.status.json` also sets the issue's
+// status, and `issue_updated.priority.json` its priority, to the new value.
+const ASSIGNED: &str = include_str!("../fixtures/issue_updated.assignee.json");
+const STATUS: &str = include_str!("../fixtures/issue_updated.status.json");
+const PRIORITY: &str = include_str!("../fixtures/issue_updated.priority.json");
+
+/// A registration of the docs' assignee and user.
+fn docs(body: &str) -> HandleInput {
+    let input = with(webhook(body), "assignees", &["5b10ac8d82e05b22cc7d4ef5"]);
+    with(
+        input,
+        "actors",
+        &["99:27935d01-92a7-4687-8272-a9b8d3b2ae2e"],
+    )
+}
+
+/// The two events of an update with one change of its own: the update, then
+/// the change's.
+#[track_caller]
+fn two(output: &Output) -> &EventOut {
+    let names: Vec<&str> = output.events.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names.len(), 2, "{output:?}");
+    assert_eq!(names[0], ISSUE_UPDATED);
+    assert_eq!(output.events[0].dedup_key, "w-1");
+    let event = &output.events[1];
+    assert!(manifest().events.iter().any(|e| e.name == event.name));
+    assert_eq!(event.dedup_key, format!("w-1/{}", event.name));
+    event
+}
+
+#[test]
+fn an_update_that_assigns() {
+    let output = handle(&docs(ASSIGNED));
+    let e = two(&output);
+    assert_eq!(e.name, ISSUE_ASSIGNED);
+    assert_eq!(
+        e.subject,
+        "Jira issue JRA-20002 assigned to Mia Krystof: I feel the need for speed"
+    );
+    assert_eq!(
+        text(e),
+        "Jira issue JRA-20002 assigned to Mia Krystof by Bryan Rollins [Atlassian]: I feel the need for speed\n\
+         https://your-domain.atlassian.net/browse/JRA-20002\n\
+         Priority: Minor · Assignee: Mia Krystof · Labels: UI, dialogue, move\n\
+         \n\
+         Changed:\n\
+         - assignee: (none) → 5b10ac8d82e05b22cc7d4ef5\n\
+         \n\
+         Description:\n\
+         Make the issue nav load 10x faster"
+    );
+    assert_eq!(
+        e.faq,
+        [
+            faq("Which Jira issue?", "JRA-20002"),
+            faq(
+                "Where is it?",
+                "https://your-domain.atlassian.net/browse/JRA-20002"
+            ),
+            faq("Which Jira project?", "JRA"),
+        ]
+    );
+    // Reassigned: the raw ids, since an assignee has no labels.
+    let reassigned = ASSIGNED.replace(r#""from": null"#, r#""from": "557058:old""#);
+    assert_ne!(reassigned, ASSIGNED);
+    assert!(
+        text(two(&handle(&docs(&reassigned))))
+            .contains("\n- assignee: 557058:old → 5b10ac8d82e05b22cc7d4ef5\n")
+    );
+    // A raw value or id of another type than Jira's string fails nothing:
+    // the Go hook never read them.
+    for (to, shown) in [("10001", "10001"), (r#"{"id": 1}"#, "(none)")] {
+        let odd = ASSIGNED
+            .replace(
+                r#""to": "5b10ac8d82e05b22cc7d4ef5""#,
+                &format!(r#""to": {to}"#),
+            )
+            .replace(r#""fieldId": "assignee""#, r#""fieldId": ["assignee"]"#);
+        let output = handle(&docs(&odd));
+        assert!(output.accept, "{output:?}");
+        assert!(
+            text(&output.events[0]).contains(&format!("\n- assignee: (none) → {shown}\n")),
+            "{output:?}"
+        );
+    }
+    // Unassigned: only the update.
+    let unassigned = ASSIGNED.replace(r#""to": "5b10ac8d82e05b22cc7d4ef5""#, r#""to": null"#);
+    assert_ne!(unassigned, ASSIGNED);
+    assert_eq!(handle(&docs(&unassigned)).events.len(), 1);
+    // An issue whose assignee has no name: the account id.
+    let nameless = ASSIGNED.replace(r#""displayName": "Mia Krystof""#, r#""displayName": "  ""#);
+    assert_ne!(nameless, ASSIGNED);
+    assert_eq!(
+        two(&handle(&docs(&nameless))).subject,
+        "Jira issue JRA-20002 assigned to 5b10ac8d82e05b22cc7d4ef5: I feel the need …"
+    );
+    // A name in `toString` is taken as it is.
+    let named = ASSIGNED.replace(r#""toString": null"#, r#""toString": "Mia K.""#);
+    assert_ne!(named, ASSIGNED);
+    assert!(
+        two(&handle(&docs(&named)))
+            .subject
+            .contains("assigned to Mia K.:")
+    );
+}
+
+#[test]
+fn an_update_that_moves() {
+    let output = handle(&docs(STATUS));
+    let e = two(&output);
+    assert_eq!(e.name, ISSUE_STATUS_CHANGED);
+    assert_eq!(
+        e.subject,
+        "Jira issue JRA-20002 moved to In Progress: I feel the need for speed"
+    );
+    assert!(
+        text(e).starts_with(
+            "Jira issue JRA-20002 moved to In Progress by Bryan Rollins [Atlassian]: I feel the need for speed\n"
+        ),
+        "{}",
+        text(e)
+    );
+    assert!(text(e).contains("\n- status: To Do → In Progress\n"));
+    assert_eq!(
+        e.faq.last().unwrap(),
+        &faq("What is its status?", "In Progress")
+    );
+}
+
+#[test]
+fn an_update_that_reprioritizes() {
+    let output = handle(&docs(PRIORITY));
+    let e = two(&output);
+    assert_eq!(e.name, ISSUE_PRIORITY_CHANGED);
+    assert_eq!(
+        e.subject,
+        "Jira issue JRA-20002 set to priority Highest: I feel the need for speed"
+    );
+    assert!(text(e).contains("\nPriority: Highest · Assignee: Mia Krystof"));
+}
+
+#[test]
+fn an_update_writes_each_of_its_changes() {
+    let output = handle(&webhook(&format!(
+        r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"Priority","toString":"Low"}},{{"field":"Assignee","toString":"Ada"}},{{"field":"status","toString":"Done"}},{{"field":"status","toString":"Closed"}}]}}}}"#
+    )));
+    let subjects: Vec<&str> = output.events.iter().map(|e| e.subject.as_str()).collect();
+    assert_eq!(
+        subjects,
+        [
+            "Jira issue ABC-7: Login fails",
+            "Jira issue ABC-7 assigned to Ada: Login fails",
+            "Jira issue ABC-7 moved to Done: Login fails",
+            "Jira issue ABC-7 set to priority Low: Login fails",
+        ]
+    );
+}
+
+#[test]
+fn the_filters_hold_for_an_updates_changes() {
+    for (name, values) in [
+        ("projects", &["OPS"][..]),
+        ("labels", &["docs"]),
+        ("fields", &["summary"]),
+        ("ignore", &["99:27935d01-92a7-4687-8272-a9b8d3b2ae2e"]),
+        ("assignees", &["someone-else"]),
+        ("actors", &["someone-else"]),
+    ] {
+        none(&handle(&with(docs(STATUS), name, values)));
+    }
+    let output = handle(&with(docs(STATUS), "fields", &["Status"]));
+    assert_eq!(two(&output).name, ISSUE_STATUS_CHANGED);
+    // An update of two fields, one of them taken: only that one's event.
+    let both = format!(
+        r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"status","fieldId":"status","toString":"Done"}},{{"field":"assignee","fieldId":"assignee","to":"a-2"}}]}}}}"#
+    );
+    let names =
+        |output: &Output| -> Vec<String> { output.events.iter().map(|e| e.name.clone()).collect() };
+    assert_eq!(
+        names(&handle(&with(webhook(&both), "fields", &["status"]))),
+        [ISSUE_UPDATED, ISSUE_STATUS_CHANGED]
+    );
+    assert_eq!(
+        names(&handle(&webhook(&both))),
+        [ISSUE_UPDATED, ISSUE_ASSIGNED, ISSUE_STATUS_CHANGED]
+    );
+}
+
+#[test]
+fn a_custom_field_named_like_a_system_one_is_not_it() {
+    // `field` is the name, which a custom field can share; `fieldId` is not.
+    let custom = format!(
+        r#"{{"webhookEvent":"jira:issue_updated",{ACTOR},"issue":{ISSUE},"changelog":{{"items":[{{"field":"Status","fieldId":"customfield_10050","toString":"Green"}}]}}}}"#
+    );
+    assert_eq!(handle(&webhook(&custom)).events.len(), 1);
+}
+
+#[test]
+fn an_updates_changes_need_a_key_that_fits() {
+    let mut input = docs(STATUS);
+    set_header(
+        &mut input,
+        "x-atlassian-webhook-identifier",
+        &"x".repeat(MAX_KEY),
+    );
+    let output = handle(&input);
+    assert_eq!(output.events[0].dedup_key, "x".repeat(MAX_KEY));
+    assert_eq!(output.events[1].dedup_key, "");
+    // None at all.
+    let mut input = docs(STATUS);
+    input
+        .request
+        .headers
+        .remove("x-atlassian-webhook-identifier");
+    let output = handle(&input);
+    assert_eq!(output.events.len(), 2);
+    assert!(output.events.iter().all(|e| e.dedup_key.is_empty()));
+}
+
+#[test]
+fn unmapped_events_write_nothing() {
+    // Jira's other webhook events, a comment's update of its issue, and an
+    // update of other fields than the ones with their own events.
+    for event in [
+        "issuelink_created",
+        "worklog_created",
+        "attachment_created",
+        "comment_deleted",
+        "sprint_started",
+        "jira:version_released",
+        "project_created",
+    ] {
+        let body = STATUS.replace("jira:issue_updated", event);
+        none(&handle(&docs(&body)));
+    }
+    let commented = STATUS.replace("issue_generic", "issue_commented");
+    none(&handle(&docs(&commented)));
+    let other = STATUS
+        .replace(r#""field": "status""#, r#""field": "summary""#)
+        .replace(r#""fieldId": "status""#, r#""fieldId": "summary""#);
+    let output = handle(&docs(&other));
+    assert_eq!(one(&output).name, ISSUE_UPDATED);
 }

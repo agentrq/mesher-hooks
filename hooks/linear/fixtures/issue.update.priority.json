@@ -1,0 +1,91 @@
+{
+  "action": "update",
+  "actor": {
+    "id": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+    "type": "user",
+    "name": "Linear Orbit",
+    "email": "orbit@linear.app",
+    "url": "https://linear.app/company/profiles/orbit"
+  },
+  "data": {
+    "id": "539068e2-ae88-4d09-bd75-22eb4a59612f",
+    "createdAt": "2023-02-10T19:22:20.000Z",
+    "updatedAt": "2023-02-10T19:22:20.400Z",
+    "archivedAt": null,
+    "number": 1778,
+    "identifier": "LIN-1778",
+    "title": "Foo bar",
+    "description": "The export times out for workspaces with more than 10k issues.",
+    "priority": 1,
+    "priorityLabel": "Urgent",
+    "estimate": null,
+    "sortOrder": -1234.5,
+    "prioritySortOrder": -1234.5,
+    "url": "https://linear.app/company/issue/LIN-1778/foo-bar",
+    "teamId": "72b2a2dc-6f4f-4423-9d34-24b5bd10634a",
+    "team": {
+      "id": "72b2a2dc-6f4f-4423-9d34-24b5bd10634a",
+      "key": "LIN",
+      "name": "Linear"
+    },
+    "stateId": "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0",
+    "state": {
+      "id": "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0",
+      "name": "In Progress",
+      "type": "started",
+      "color": "#f2c94c"
+    },
+    "creatorId": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+    "creator": {
+      "id": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+      "name": "Linear Orbit",
+      "email": "orbit@linear.app",
+      "avatarUrl": null,
+      "url": "https://linear.app/company/profiles/orbit"
+    },
+    "assigneeId": "aacdca22-6266-4c0a-ab3c-8fa70a26765c",
+    "assignee": {
+      "id": "aacdca22-6266-4c0a-ab3c-8fa70a26765c",
+      "name": "Ada Lovelace",
+      "email": "ada@example.com",
+      "avatarUrl": null,
+      "url": "https://linear.app/company/profiles/ada"
+    },
+    "labelIds": [
+      "f2b1c4a5-3e8d-4c7b-9a6f-1d2e3c4b5a69",
+      "3c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f"
+    ],
+    "labels": [
+      {
+        "id": "f2b1c4a5-3e8d-4c7b-9a6f-1d2e3c4b5a69",
+        "name": "Bug",
+        "color": "#eb5757",
+        "parentId": null
+      },
+      {
+        "id": "3c9d8e7f-6a5b-4c3d-8e2f-1a0b9c8d7e6f",
+        "name": "agent",
+        "color": "#5e6ad2",
+        "parentId": null
+      }
+    ],
+    "subscriberIds": [
+      "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba"
+    ],
+    "previousIdentifiers": [],
+    "releases": [],
+    "reactionData": {},
+    "startedAt": "2023-02-10T19:22:20.400Z"
+  },
+  "type": "Issue",
+  "url": "https://linear.app/company/issue/LIN-1778/foo-bar",
+  "createdAt": "2023-02-10T19:22:20.400Z",
+  "organizationId": "dc844923-f9a4-40a3-825c-dea7747e57d6",
+  "webhookTimestamp": 1676056940508,
+  "webhookId": "000042e3-d123-4980-b49f-8e140eef9329",
+  "updatedFrom": {
+    "updatedAt": "2023-02-10T19:22:20.000Z",
+    "priority": 2,
+    "prioritySortOrder": -1000.0
+  }
+}

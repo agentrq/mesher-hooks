@@ -1,11 +1,46 @@
 {
   "abiVersion": 1,
   "name": "sentry",
-  "version": "1.1.0",
-  "description": "Issues, errors, issue and metric alerts, and comments. Checks Sentry-Hook-Signature.",
+  "version": "1.2.0",
+  "description": "Issues, errors, issue, metric and activity alerts, comments and Seer runs. Checks Sentry-Hook-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Sentry",
+    "docs": "https://docs.sentry.io/organization/integrations/integration-platform/internal-integration/",
+    "steps": [
+      {
+        "text": "In Sentry, go to **Organization Settings** → **Integrations** → **Custom Integrations** and create an internal integration."
+      },
+      {
+        "text": "Paste the hook URL as its **Webhook URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Turn on **Alert Action**, so alert rules can send to it."
+      },
+      {
+        "text": "Under **Permissions**, give at least Read access to issues and events: subscribing to a webhook needs Read access to its resource."
+      },
+      {
+        "text": "Under **Webhooks**, tick these.",
+        "events": [
+          "Issues: Created, Resolved, Assigned, Archived, Unresolved",
+          "Errors: Created",
+          "Comments: Created, Edited",
+          "Seer: Root cause completed, Solution completed, PR created, Stopped, Errored"
+        ]
+      },
+      {
+        "text": "For alerts, add the action **Send a notification via** the integration to an issue, metric or activity alert rule."
+      },
+      {
+        "text": "Paste the integration's **Client Secret**, under **Credentials**: it is shown only briefly after the integration is created.",
+        "input": "clientSecret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "clientSecret",
@@ -17,7 +52,7 @@
     },
     {
       "name": "projects",
-      "label": "Project slugs (empty is every project)",
+      "label": "Project slugs (empty is every project; Seer runs name none, so a registration with projects takes none)",
       "placeholder": "backend, web",
       "type": "array",
       "items": "string"
@@ -31,6 +66,14 @@
     {
       "name": "issue.unresolved",
       "description": "A resolved or archived issue came back"
+    },
+    {
+      "name": "issue.regressed",
+      "description": "A resolved issue came back (also sent as issue.unresolved)"
+    },
+    {
+      "name": "issue.escalating",
+      "description": "An archived issue is escalating (also sent as issue.unresolved)"
     },
     {
       "name": "issue.assigned",
@@ -67,6 +110,34 @@
     {
       "name": "comment.created",
       "description": "A comment was added to an issue"
+    },
+    {
+      "name": "comment.updated",
+      "description": "A comment on an issue was edited"
+    },
+    {
+      "name": "activity_alert.triggered",
+      "description": "An alert on issue activity fired, such as Seer finding a root cause"
+    },
+    {
+      "name": "seer.root_cause_completed",
+      "description": "Seer found the root cause of an issue"
+    },
+    {
+      "name": "seer.solution_completed",
+      "description": "Seer proposed a fix for an issue"
+    },
+    {
+      "name": "seer.pr_created",
+      "description": "Seer opened pull requests with a fix"
+    },
+    {
+      "name": "seer.stopped",
+      "description": "A Seer run stopped early, saying what to do about it"
+    },
+    {
+      "name": "seer.errored",
+      "description": "A Seer run failed"
     }
   ]
 }

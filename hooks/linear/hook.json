@@ -1,8 +1,8 @@
 {
   "abiVersion": 1,
   "name": "linear",
-  "version": "1.0.1",
-  "description": "Issues created, assigned, moved to another status and labeled, and comments on issues. Checks Linear-Signature.",
+  "version": "1.1.0",
+  "description": "Issues created, assigned, moved, reprioritized, added to a cycle, labeled and deleted, SLAs at risk or breached, comments on issues and project updates. Checks Linear-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
@@ -18,10 +18,12 @@
         "copy": "{{url}}"
       },
       {
-        "text": "Select these data change events.",
+        "text": "Select these events.",
         "events": [
           "Issues",
-          "Issue comments"
+          "Issue comments",
+          "Project updates",
+          "Issue SLA"
         ]
       },
       {
@@ -41,28 +43,28 @@
     },
     {
       "name": "teams",
-      "label": "Team keys, such as ENG (empty is every team)",
+      "label": "Team keys, such as ENG (empty is every team; project updates are not narrowed)",
       "placeholder": "ENG, OPS",
       "type": "array",
       "items": "string"
     },
     {
       "name": "assignees",
-      "label": "Assignees: Linear user ids or emails; an issue event's issue must be assigned to one (empty is any issue; comments are not narrowed)",
+      "label": "Assignees: Linear user ids or emails; an issue event's issue must be assigned to one (empty is any issue; comments and project updates are not narrowed)",
       "placeholder": "agent@example.com",
       "type": "array",
       "items": "string"
     },
     {
       "name": "labels",
-      "label": "Labels; an issue event's issue must have one, a labeled event must add one (empty is any issue; comments are not narrowed)",
+      "label": "Labels; an issue event's issue must have one, a labeled event must add one (empty is any issue; comments and project updates are not narrowed)",
       "placeholder": "agent, bug",
       "type": "array",
       "items": "string"
     },
     {
       "name": "commentKeywords",
-      "label": "Comment keywords; a comment must contain one (empty is any comment)",
+      "label": "Comment keywords; a comment added or edited must contain one (empty is any comment)",
       "placeholder": "/agent",
       "type": "array",
       "items": "string"
@@ -93,8 +95,36 @@
       "description": "An issue was given a label"
     },
     {
+      "name": "issue.priority_changed",
+      "description": "An issue was given another priority, such as Urgent"
+    },
+    {
+      "name": "issue.cycle_changed",
+      "description": "An issue was added to a cycle, or moved to another"
+    },
+    {
+      "name": "issue.deleted",
+      "description": "An issue was deleted"
+    },
+    {
+      "name": "issue.sla_high_risk",
+      "description": "An issue's SLA is at high risk of being breached"
+    },
+    {
+      "name": "issue.sla_breached",
+      "description": "An issue's SLA was breached"
+    },
+    {
       "name": "comment.created",
       "description": "A comment was added to an issue"
+    },
+    {
+      "name": "comment.updated",
+      "description": "A comment on an issue was edited"
+    },
+    {
+      "name": "project_update.created",
+      "description": "A project update was posted, with the project's health"
     }
   ]
 }

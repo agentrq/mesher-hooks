@@ -201,19 +201,31 @@ impl Fields for Changelog {
 /// One field's change.
 #[derive(Debug, Default)]
 pub(crate) struct Change {
-    /// The field.
+    /// The field's name.
     pub(crate) field: String,
+    /// The field's id (`status`, `customfield_10010`): unlike its name, a
+    /// custom field cannot take a system field's.
+    pub(crate) field_id: String,
     /// Its value before, as text.
     pub(crate) from: String,
     /// Its value after, as text.
     pub(crate) to: String,
+    /// Its value before, raw: what a field without a label (an assignee's
+    /// account id) shows.
+    pub(crate) from_raw: String,
+    /// Its value after, raw: an assignee's account id, whose `toString`
+    /// Atlassian's Jira events reference shows as `null`.
+    pub(crate) to_raw: String,
 }
 
 impl Fields for Change {
     fn field(&mut self, name: &str, d: &mut Decoder<'_>) -> bool {
         match name {
             "FIELD" => d.string(&mut self.field),
+            "FIELDID" => d.id(&mut self.field_id),
+            "FROM" => d.id(&mut self.from_raw),
             "FROMSTRING" => d.string(&mut self.from),
+            "TO" => d.id(&mut self.to_raw),
             "TOSTRING" => d.string(&mut self.to),
             _ => return false,
         }
