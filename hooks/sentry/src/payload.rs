@@ -5,7 +5,9 @@
 //! The parts of Sentry's webhook payloads the hook reads, decoded as the Go
 //! hook's structs are ([`gojson`]). Field names are matched folded:
 //! upper case. The Go hook reads no substatus, activity alert or Seer run:
-//! those fields are this hook's own, read the same way.
+//! those fields are this hook's own, read the same way but leniently
+//! ([`Decoder::lenient`]), so that a body the Go hook took is never refused
+//! for one of them.
 
 use gojson::{Decoder, Fields, Slice, Strings};
 
@@ -89,15 +91,16 @@ impl Fields for Data {
             "COMMENT" => d.string_pointer(&mut self.comment),
             "ISSUE_ID" => d.id(&mut self.issue_id),
             "PROJECT_SLUG" => d.string(&mut self.project_slug),
-            "ACTIVITY" => d.pointer(&mut self.activity),
-            "ALERT" => d.pointer(&mut self.alert),
+            // The Go hook skips these: a value of another shape fails nothing.
+            "ACTIVITY" => d.lenient(|d| d.pointer(&mut self.activity)),
+            "ALERT" => d.lenient(|d| d.pointer(&mut self.alert)),
             "RUN_ID" => d.id(&mut self.run_id),
             "GROUP_ID" => d.id(&mut self.group_id),
-            "ROOT_CAUSE" => d.pointer(&mut self.root_cause),
-            "SOLUTION" => d.pointer(&mut self.solution),
-            "PULL_REQUESTS" => d.slice(&mut self.pull_requests, Decoder::object),
-            "STOP" => d.pointer(&mut self.stop),
-            "FAILURE_REASON" => d.string(&mut self.failure_reason),
+            "ROOT_CAUSE" => d.lenient(|d| d.pointer(&mut self.root_cause)),
+            "SOLUTION" => d.lenient(|d| d.pointer(&mut self.solution)),
+            "PULL_REQUESTS" => d.lenient(|d| d.slice(&mut self.pull_requests, Decoder::object)),
+            "STOP" => d.lenient(|d| d.pointer(&mut self.stop)),
+            "FAILURE_REASON" => d.lenient(|d| d.string(&mut self.failure_reason)),
             _ => return false,
         }
         true
@@ -133,7 +136,7 @@ impl Fields for Issue {
             "COUNT" => d.id(&mut self.count),
             "USERCOUNT" => d.id(&mut self.user_count),
             "WEB_URL" => d.string(&mut self.web_url),
-            "SUBSTATUS" => d.string(&mut self.substatus),
+            "SUBSTATUS" => d.lenient(|d| d.string(&mut self.substatus)),
             "ASSIGNEDTO" => d.raw(&mut self.assigned_to),
             "PROJECT" => d.object(&mut self.project),
             _ => return false,

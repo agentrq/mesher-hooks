@@ -528,6 +528,11 @@ fn event(name: &'static str, verb: &str, p: &Payload, issue: &Issue, site: &str)
 
 /// Appends what an update changed, when it says.
 fn changes(b: &mut String, items: &[payload::Change]) {
+    /// The value as text, else raw: a field without a label (an assignee)
+    /// has only its raw value.
+    fn label<'s>(text: &'s str, raw: &'s str) -> &'s str {
+        if text.is_empty() { raw } else { text }
+    }
     if items.is_empty() {
         return;
     }
@@ -536,9 +541,9 @@ fn changes(b: &mut String, items: &[payload::Change]) {
         b.push_str("\n- ");
         b.push_str(&cut(&c.field, MAX_VALUE, "…"));
         b.push_str(": ");
-        b.push_str(or_none(&cut(&c.from, MAX_VALUE, "…")));
+        b.push_str(or_none(&cut(label(&c.from, &c.from_raw), MAX_VALUE, "…")));
         b.push_str(" → ");
-        b.push_str(or_none(&cut(&c.to, MAX_VALUE, "…")));
+        b.push_str(or_none(&cut(label(&c.to, &c.to_raw), MAX_VALUE, "…")));
     }
     if items.len() > MAX_CHANGES {
         let _ = write!(b, "\n- and {} more", items.len() - MAX_CHANGES);

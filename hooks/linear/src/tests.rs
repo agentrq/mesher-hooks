@@ -776,6 +776,13 @@ fn an_sla_at_high_risk_or_breached() {
         let body = SLA_HIGH_RISK.replace(r#""slaType": "all""#, &format!(r#""slaType": "{from}""#));
         assert!(text(&one(handle(&plain(body)))).contains(&format!("\nSLA counts: {to}\n")));
     }
+    // No deadline: no key, rather than one every SLA of the issue shares.
+    let body = SLA_HIGH_RISK.replace(
+        r#""slaBreachesAt": "2023-02-10T19:22:20.000Z""#,
+        r#""slaBreachesAt": null"#,
+    );
+    assert_ne!(body, SLA_HIGH_RISK);
+    assert_eq!(one(handle(&plain(body))).dedup_key, "");
     let event = one(handle(&plain(SLA_BREACHED)));
     assert_eq!(event.name, "issue.sla_breached");
     assert_eq!(event.subject, "Linear LIN-1778 SLA breached: Foo bar");
@@ -804,6 +811,13 @@ fn a_comment_edited() {
         event.dedup_key,
         "comment/2174add1-f7c8-44e3-bbf3-2d60b5ea8bc9/2020-01-23T12:55:02.511Z/edited"
     );
+    // No time: no key, rather than one every edit of it shares.
+    let timeless = COMMENT_EDITED.replace(
+        r#""updatedAt": "2020-01-23T12:55:02.511Z""#,
+        r#""updatedAt": null"#,
+    );
+    assert_ne!(timeless, COMMENT_EDITED);
+    assert_eq!(one(handle(&plain(timeless))).dedup_key, "");
     // Keywords hold for an edit too.
     let with = |keywords: Value| {
         handle(&delivery(

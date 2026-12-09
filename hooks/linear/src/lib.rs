@@ -427,7 +427,11 @@ fn issue_event(
     let key = match name {
         ISSUE_CREATED => format!("issue/{}/created", issue.id),
         ISSUE_DELETED => format!("issue/{}/deleted", issue.id),
-        // One SLA can be at risk and breached once per deadline.
+        // One SLA can be at risk and breached once per deadline; without
+        // one, no key rather than one every such event of the issue shares.
+        ISSUE_SLA_HIGH_RISK | ISSUE_SLA_BREACHED if issue.sla_breaches_at.is_empty() => {
+            String::new()
+        }
         ISSUE_SLA_HIGH_RISK | ISSUE_SLA_BREACHED => {
             format!("issue/{}/{name}/{}", issue.id, issue.sla_breaches_at)
         }
@@ -487,11 +491,13 @@ fn comment_event(input: &HandleInput, webhook: &Webhook, comment: &Comment) -> O
         )
     } else {
         let at = &comment.updated_at;
-        (
-            COMMENT_UPDATED,
-            "edited",
-            format!("comment/{}/{at}/edited", comment.id),
-        )
+        // Without its time, no key rather than one every edit shares.
+        let key = if at.is_empty() {
+            String::new()
+        } else {
+            format!("comment/{}/{at}/edited", comment.id)
+        };
+        (COMMENT_UPDATED, "edited", key)
     };
     let mut text = titled(
         &words(&[

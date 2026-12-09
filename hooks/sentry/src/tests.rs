@@ -946,3 +946,24 @@ fn unknown_fields_are_skipped() {
     seer["action"] = json!("stopped");
     one(handle(&delivery("seer", seer.to_string(), &[])));
 }
+
+#[test]
+fn fields_the_go_hook_skips_fail_nothing() {
+    // A regression whose fields of this hook's own have other shapes: the
+    // Go hook skips them, so the delivery is still taken, as `unresolved`.
+    let mut body: Value = serde_json::from_str(REGRESSED).unwrap();
+    body["data"]["issue"]["substatus"] = json!(5);
+    for (field, value) in [
+        ("activity", json!("a")),
+        ("alert", json!(1)),
+        ("root_cause", json!([])),
+        ("solution", json!(true)),
+        ("pull_requests", json!({})),
+        ("stop", json!("s")),
+        ("failure_reason", json!({})),
+    ] {
+        body["data"][field] = value;
+    }
+    let e = one(handle(&delivery("issue", body.to_string(), &[])));
+    assert_eq!(e.name, "issue.unresolved");
+}

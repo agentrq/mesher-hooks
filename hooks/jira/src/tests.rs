@@ -1075,7 +1075,7 @@ fn an_update_that_assigns() {
          Priority: Minor · Assignee: Mia Krystof · Labels: UI, dialogue, move\n\
          \n\
          Changed:\n\
-         - assignee: (none) → (none)\n\
+         - assignee: (none) → 5b10ac8d82e05b22cc7d4ef5\n\
          \n\
          Description:\n\
          Make the issue nav load 10x faster"
@@ -1091,6 +1091,29 @@ fn an_update_that_assigns() {
             faq("Which Jira project?", "JRA"),
         ]
     );
+    // Reassigned: the raw ids, since an assignee has no labels.
+    let reassigned = ASSIGNED.replace(r#""from": null"#, r#""from": "557058:old""#);
+    assert_ne!(reassigned, ASSIGNED);
+    assert!(
+        text(two(&handle(&docs(&reassigned))))
+            .contains("\n- assignee: 557058:old → 5b10ac8d82e05b22cc7d4ef5\n")
+    );
+    // A raw value or id of another type than Jira's string fails nothing:
+    // the Go hook never read them.
+    for (to, shown) in [("10001", "10001"), (r#"{"id": 1}"#, "(none)")] {
+        let odd = ASSIGNED
+            .replace(
+                r#""to": "5b10ac8d82e05b22cc7d4ef5""#,
+                &format!(r#""to": {to}"#),
+            )
+            .replace(r#""fieldId": "assignee""#, r#""fieldId": ["assignee"]"#);
+        let output = handle(&docs(&odd));
+        assert!(output.accept, "{output:?}");
+        assert!(
+            text(&output.events[0]).contains(&format!("\n- assignee: (none) → {shown}\n")),
+            "{output:?}"
+        );
+    }
     // Unassigned: only the update.
     let unassigned = ASSIGNED.replace(r#""to": "5b10ac8d82e05b22cc7d4ef5""#, r#""to": null"#);
     assert_ne!(unassigned, ASSIGNED);
