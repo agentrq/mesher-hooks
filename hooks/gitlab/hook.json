@@ -52,7 +52,7 @@
     },
     {
       "name": "projects",
-      "label": "Projects, as path globs such as my-group/* (empty is all)",
+      "label": "Projects, as path globs such as my-group/* (empty is all; a vulnerability's project is the path in its URL)",
       "placeholder": "my-group/my-project",
       "type": "array",
       "items": "string"

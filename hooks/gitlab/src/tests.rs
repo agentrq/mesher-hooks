@@ -918,6 +918,15 @@ fn comments() {
     assert_eq!(quote(" a\nb "), "\n> a\n> b");
     assert_eq!(quote(""), "");
 
+    // GitLab before 16.11 sent no `action`, and only for a new comment.
+    let mut old: serde_json::Value = serde_json::from_str(NOTE_ISSUE).unwrap();
+    old["object_attributes"]
+        .as_object_mut()
+        .unwrap()
+        .remove("action");
+    let event = one(handle(&delivery("Note Hook", &old.to_string(), &json!({}))));
+    assert_eq!(event.name, "comment.created");
+
     // An edit, a commit or snippet comment, or one missing its target.
     let edited = with(NOTE_ISSUE, "/object_attributes/action", json!("update"));
     none(handle(&delivery("Note Hook", &edited, &json!({}))));
@@ -1052,12 +1061,34 @@ fn vulnerabilities() {
         event.dedup_key,
         "vulnerability https://example.com/flightjs/Flight/-/security/vulnerabilities/1 confirmed"
     );
-    // No user and no project path: those filters do not hold it back.
+    // No user: `users` does not hold it back. Its project is the path in
+    // its URL: a group webhook sends every project's.
     one(handle(&delivery(
         "Vulnerability Hook",
         VULNERABILITY,
-        &json!({"users": ["root"], "projects": ["mike/*"]}),
+        &json!({"users": ["root"], "projects": ["FlightJS/*"]}),
     )));
+    none(handle(&delivery(
+        "Vulnerability Hook",
+        VULNERABILITY,
+        &json!({"projects": ["mike/*"]}),
+    )));
+    for url in [
+        "https://example.com/flightjs/Flight",
+        "flightjs/Flight/-/x",
+        "",
+    ] {
+        let body = with(VULNERABILITY, "/object_attributes/url", json!(url));
+        none(handle(&delivery(
+            "Vulnerability Hook",
+            &body,
+            &json!({"projects": ["flightjs/*"]}),
+        )));
+    }
+    assert_eq!(
+        url_project("https://gitlab.example.com/a/b/c/-/security/vulnerabilities/1"),
+        "a/b/c"
+    );
     let detected = with(VULNERABILITY, "/object_attributes/state", json!("detected"));
     let detected = with(&detected, "/object_attributes/location", json!(null));
     let detected = with(&detected, "/object_attributes/identifiers", json!([]));

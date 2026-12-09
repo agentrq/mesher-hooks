@@ -12,7 +12,8 @@
 //! `pr.commented`, `issue.closed`, `issue.reopened`, `comment.created`,
 //! `deploy.succeeded`, `deploy.failed`, `tag.created` and `security.alert`,
 //! named as the GitHub and Bitbucket hooks name the same events (a merge
-//! request is their pull request) so that one route takes all three.
+//! request is their pull request) so that a route written for one works on
+//! the others.
 //! Optional inputs narrow them by project, branch, label and user;
 //! `webhook-id` (or, before GitLab 19.0, `Idempotency-Key`) keeps a delivery
 //! GitLab retries from firing twice.
@@ -65,7 +66,7 @@ pub fn manifest() -> Manifest {
         .input(
             Input::array(
                 "projects",
-                "Projects, as path globs such as my-group/* (empty is all)",
+                "Projects, as path globs such as my-group/* (empty is all; a vulnerability's project is the path in its URL)",
                 InputType::String,
             )
             .placeholder("my-group/my-project"),
@@ -209,7 +210,7 @@ fn events(kind: &str, body: &[u8], filters: &Filters<'_>) -> Option<Vec<EventOut
         "Note Hook" => note(&read(body)?, filters).into_iter().collect(),
         "Deployment Hook" => deployment(&read(body)?, filters).into_iter().collect(),
         "Tag Push Hook" => tag(&read(body)?, filters).into_iter().collect(),
-        "Vulnerability Hook" => vulnerability(&read(body)?).into_iter().collect(),
+        "Vulnerability Hook" => vulnerability(&read(body)?, filters).into_iter().collect(),
         // Confidential comments and issues, wikis, the rest: nothing to do,
         // once the body is JSON.
         _ => {
@@ -515,7 +516,10 @@ fn push(p: &Push, filters: &Filters<'_>) -> Option<EventOut> {
 /// and snippets, and edits, fire nothing.
 fn note(n: &Note, filters: &Filters<'_>) -> Option<EventOut> {
     let a = &n.object_attributes;
-    if a.action != "create" || !filters.watch(&n.project, Some(&n.user.username)) {
+    // Before GitLab 16.11 notes had no `action`: only a new one fired.
+    if !matches!(a.action.as_str(), "create" | "")
+        || !filters.watch(&n.project, Some(&n.user.username))
+    {
         return None;
     }
     let repo = &n.project.path_with_namespace;
@@ -620,10 +624,14 @@ fn tag(t: &TagPush, filters: &Filters<'_>) -> Option<EventOut> {
 /// A vulnerability detected or confirmed; dismissed and resolved ones need
 /// no action. GitLab sends the event again when an issue is linked to it:
 /// the key holds it to once per state. Its payload names the project only
-/// by id, and no user: those filters do not hold it back.
-fn vulnerability(v: &Vulnerability) -> Option<EventOut> {
+/// by id and in its URL, whose path the `projects` filter is held to (a
+/// group webhook sends every project's); it names no user, so `users` does
+/// not hold it back.
+fn vulnerability(v: &Vulnerability, filters: &Filters<'_>) -> Option<EventOut> {
     let a = &v.object_attributes;
-    if !matches!(a.state.as_str(), "detected" | "confirmed") {
+    if !matches!(a.state.as_str(), "detected" | "confirmed")
+        || !watched(&url_project(&a.url).to_lowercase(), &filters.projects)
+    {
         return None;
     }
     let ids = names(a.identifiers.iter().map(|i| i.name.as_str()));
@@ -651,6 +659,15 @@ fn vulnerability(v: &Vulnerability) -> Option<EventOut> {
     } else {
         event.dedup_key(key)
     })
+}
+
+/// The project path of a GitLab URL such as
+/// `https://gitlab.example.com/group/project/-/security/vulnerabilities/1`
+/// (`group/project`): the path before its `/-/`; empty when it has none.
+fn url_project(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let path = rest.split_once('/').map_or("", |(_, path)| path);
+    path.split_once("/-/").map_or("", |(project, _)| project)
 }
 
 /// Whether `sha` is Git's all-zero id: no commit.
