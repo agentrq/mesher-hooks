@@ -1,0 +1,23 @@
+[package]
+name = "mesher-hook-rollbar"
+description = "The Rollbar webhook hook: checks the auth token in the hook URL and writes item new, reactivated, reopened, resolved, high-rate and milestone events, and deploy events, an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mesher-hook-sdk.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+hook-file.workspace = true
+
+[[bin]]
+name = "rollbar"
+path = "src/main.rs"
