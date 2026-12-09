@@ -1,0 +1,147 @@
+{
+  "abiVersion": 1,
+  "name": "stripe",
+  "version": "1.0.0",
+  "description": "Failed payments and invoices, disputes, early fraud warnings, subscription changes. Checks Stripe-Signature.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Stripe",
+    "docs": "https://docs.stripe.com/webhooks",
+    "steps": [
+      {
+        "text": "Open **Workbench › Webhooks** and select **Create an event destination**, for **Your account** (or **Connected accounts** on a Connect platform)."
+      },
+      {
+        "text": "Choose the **Snapshot** payload (not Thin) and an API version, then select these event types.",
+        "events": [
+          {
+            "name": "payment_intent.payment_failed",
+            "sends": [
+              "payment.failed"
+            ]
+          },
+          {
+            "name": "invoice.payment_failed",
+            "sends": [
+              "invoice.payment_failed"
+            ]
+          },
+          {
+            "name": "invoice.payment_action_required",
+            "sends": [
+              "invoice.payment_action_required"
+            ]
+          },
+          {
+            "name": "charge.dispute.created",
+            "sends": [
+              "dispute.created"
+            ]
+          },
+          {
+            "name": "charge.dispute.closed",
+            "sends": [
+              "dispute.closed"
+            ]
+          },
+          {
+            "name": "radar.early_fraud_warning.created",
+            "sends": [
+              "fraud_warning.created"
+            ]
+          },
+          {
+            "name": "customer.subscription.created",
+            "sends": [
+              "subscription.created"
+            ]
+          },
+          {
+            "name": "customer.subscription.updated",
+            "sends": [
+              "subscription.updated"
+            ]
+          },
+          {
+            "name": "customer.subscription.deleted",
+            "sends": [
+              "subscription.canceled"
+            ]
+          },
+          {
+            "name": "customer.subscription.trial_will_end",
+            "sends": [
+              "subscription.trial_ending"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "Select **Continue**, then **Webhook endpoint**, and paste the hook URL as **Endpoint URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "On the endpoint's page, select **Reveal secret** and paste the signing secret (`whsec_…`).",
+        "input": "secret"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Signing secret (whsec_…) of the webhook endpoint, an event destination with the Snapshot payload",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "liveOnly",
+      "label": "Live mode events only (no sandbox or test mode events)",
+      "type": "boolean"
+    }
+  ],
+  "events": [
+    {
+      "name": "payment.failed",
+      "description": "A payment failed"
+    },
+    {
+      "name": "invoice.payment_failed",
+      "description": "An invoice payment attempt failed"
+    },
+    {
+      "name": "invoice.payment_action_required",
+      "description": "An invoice payment needs the customer to act"
+    },
+    {
+      "name": "dispute.created",
+      "description": "A customer disputed a charge"
+    },
+    {
+      "name": "dispute.closed",
+      "description": "A dispute was closed: won, lost or warning closed"
+    },
+    {
+      "name": "fraud_warning.created",
+      "description": "An early fraud warning was raised on a charge"
+    },
+    {
+      "name": "subscription.created",
+      "description": "A subscription was created"
+    },
+    {
+      "name": "subscription.updated",
+      "description": "A subscription changed: plan, status, cancellation"
+    },
+    {
+      "name": "subscription.canceled",
+      "description": "A subscription ended"
+    },
+    {
+      "name": "subscription.trial_ending",
+      "description": "A subscription's trial ends in three days, or ended early"
+    }
+  ]
+}
