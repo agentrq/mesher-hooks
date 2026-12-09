@@ -16,6 +16,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`circleci`](hooks/circleci) | `circleci-signature` (its `v1`: HMAC-SHA256 of the body under the webhook's Secret token) | `workflow.failed`, `workflow.succeeded`, `workflow.errored`, `workflow.canceled`, `job.failed`; narrowed by project and branch globs |
 | [`datadog`](hooks/datadog) | `X-Hook-Token` custom header (Datadog does not sign webhooks) | `monitor.triggered`, `monitor.warning`, `monitor.recovered`, `monitor.no_data`; narrowed by monitor priorities and tags |
 | [`firehydrant`](hooks/firehydrant) | `fh-signature` (HMAC-SHA256 of the body) | `incident.opened`, `incident.milestone_changed`, `incident.resolved` (once per incident and milestone), `alert.opened`, `alert.resolved` (Signals); optionally only for some incident severities |
+| [`generic`](hooks/generic) | The registration's shared token, in `Authorization: Bearer <token>` or in a header it names: for any sender that can add a header but not sign. Built into mesher.sh, so not in the hooks catalog | `received`, the request's body (JSON, else text), once per `Idempotency-Key` / `X-Request-Id` |
 | [`github`](hooks/github) | `X-Hub-Signature-256` | `ci.failed`, `ci.succeeded`, `pr.opened`, `pr.review_requested`, `pr.labeled`, `pr.approved`, `pr.changes_requested`, `pr.commented`, `pr.merged`, `pr.closed`, `issue.opened`, `issue.closed`, `issue.reopened`, `comment.created`, `deploy.succeeded`, `deploy.failed`, `release.published`, `tag.created`, `push`, `dependabot.alert`, `security.alert` (code and secret scanning); narrowed by repository, branch, label and author globs |
 | [`gitlab`](hooks/gitlab) | `webhook-signature` (signing token, `whsec_…`) or `X-Gitlab-Token` (secret token) | `pipeline.failed`, `pipeline.succeeded`, `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`, `pr.approved`, `pr.changes_requested`, `pr.commented`, `pr.merged`, `pr.closed` (merge requests), `issue.opened`, `issue.closed`, `issue.reopened`, `comment.created`, `deploy.succeeded`, `deploy.failed`, `release.created`, `tag.created`, `push`, `security.alert` (vulnerabilities); narrowed by project, branch, label and user |
 | [`honeycomb`](hooks/honeycomb) | `X-Honeycomb-Webhook-Token` (the webhook's Shared Secret; Honeycomb does not sign webhooks) | `trigger.fired`, `trigger.resolved`, `slo.burning`, `slo.recovered`, from the payload templates in its README; narrowed by trigger or SLO names and datasets |
@@ -39,17 +40,20 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 all three have since grown events of their own (for `jira` and `sentry` the ones in parentheses, and Sentry's
 activity alerts, edited comments and Seer runs); the others are new. `github`, `gitlab` and
 `bitbucket` name the same happening the same way (`pr.merged`, `pr.approved`, `issue.closed`,
-`tag.created`, ...; a GitLab merge request is a pull request there), so one route takes all three. All are built on
+`tag.created`, ...; a GitLab merge request is a pull request there), so one route takes all three.
+`generic` is the hook mesher.sh builds in: mesher mounts this repository as its `hooks` submodule and
+embeds `hooks/generic`. All are built on
 [`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
-[agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks), which also holds the `generic` hook
-mesher.sh embeds.
+[agentrq/mesher-sdks](https://github.com/agentrq/mesher-sdks).
 
 ## Use
 
 Each hook is [released](https://github.com/agentrq/mesher-hooks/releases) on its own, as the tag
 `<name>-v<version>` with `<name>.wasm` and `<name>.wasm.sha256`. Upload one as a hook in mesher.sh or
 AgentRQ, then register it with its inputs (its secret first). [`mesher-hooks.json`](mesher-hooks.json)
-lists every hook's `hook.json` for the hooks catalog.
+lists every hook's `hook.json` for the hooks catalog, but `generic`'s: every mesher.sh already has
+it built in, so a catalog row would offer a name a mesher always holds (`NOT_LISTED` in
+[`crates/hook-file`](crates/hook-file)). It is still released, for AgentRQ and uploads.
 
 For `gitlab`, give the GitLab webhook (project or group **Settings > Webhooks**) the hook's URL,
 select **Generate signing token** and paste that `whsec_…` token as the hook's `token` (or, on a
@@ -135,9 +139,9 @@ with `hook-file.workspace = true` under `[dev-dependencies]`. To write the file,
 (`cargo run -q -p mesher-hook-<name> --bin <name> -- manifest`), swap its `icon` for the file name
 and add `group` and `category`; on a mismatch the test prints what the file should hold.
 [`crates/hook-file`](crates/hook-file) also fails when a hook under `hooks/` has no `hook.json` or
-no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list every hook's
-`hook.json` in path order (add one line, `{ "manifest": "hooks/<name>/hook.json" }`; the test prints
-the whole file it expects).
+no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list, in path order, the
+`hook.json` of every hook except those built into mesher.sh (add one line,
+`{ "manifest": "hooks/<name>/hook.json" }`; the test prints the whole file it expects).
 
 A `hook.json` may also say how to set the vendor up, for a host to show next to the hook's URL:
 `setup`, with the vendor's name, the `https` link to its webhook documentation and 1 to 12 steps.
