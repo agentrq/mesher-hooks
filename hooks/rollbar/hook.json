@@ -1,0 +1,117 @@
+{
+  "abiVersion": 1,
+  "name": "rollbar",
+  "version": "1.0.0",
+  "description": "Items new, reactivated, reopened, resolved or at a high rate, and deploys. Checks the auth token in the URL.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Rollbar",
+    "docs": "https://docs.rollbar.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "In the project, open **Settings › Notifications › Webhook**."
+      },
+      {
+        "text": "Enter this as the URL with the hook's token right after `auth=` (a token of letters and digits: the URL carries it as is), and enable the integration.",
+        "copy": "{{url}}&auth=",
+        "input": "token"
+      },
+      {
+        "text": "Add a rule for each trigger you want, keeping its format JSON (the default).",
+        "events": [
+          {
+            "name": "New item",
+            "sends": [
+              "issue.created"
+            ]
+          },
+          {
+            "name": "Item reopened",
+            "sends": [
+              "issue.unresolved"
+            ]
+          },
+          {
+            "name": "Item reactivated",
+            "sends": [
+              "issue.unresolved",
+              "issue.regressed"
+            ]
+          },
+          {
+            "name": "Item resolved",
+            "sends": [
+              "issue.resolved"
+            ]
+          },
+          {
+            "name": "High occurrence rate",
+            "sends": [
+              "issue.spiking"
+            ]
+          },
+          {
+            "name": "10^nth occurrence",
+            "sends": [
+              "issue.milestone"
+            ]
+          },
+          {
+            "name": "Deploy",
+            "sends": [
+              "deploy.reported"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token (letters and digits only): the webhook URL in Rollbar is the hook URL ending with &auth=<token>",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "environments",
+      "label": "Environments (empty is every environment)",
+      "placeholder": "production",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "issue.created",
+      "description": "A new item: an error or message seen for the first time"
+    },
+    {
+      "name": "issue.unresolved",
+      "description": "An item is active again: marked active by a user, or reactivated (with issue.regressed)"
+    },
+    {
+      "name": "issue.regressed",
+      "description": "An item occurred again after it was resolved"
+    },
+    {
+      "name": "issue.resolved",
+      "description": "An item was resolved"
+    },
+    {
+      "name": "issue.spiking",
+      "description": "An item reached a high occurrence rate"
+    },
+    {
+      "name": "issue.milestone",
+      "description": "An item reached its 10th, 100th, 1,000th, … occurrence"
+    },
+    {
+      "name": "deploy.reported",
+      "description": "A deploy was reported"
+    }
+  ]
+}

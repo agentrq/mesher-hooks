@@ -1,0 +1,59 @@
+{
+  "abiVersion": 1,
+  "name": "sonarqube-cloud",
+  "version": "1.0.0",
+  "description": "Quality gates: failed, passed; analyses that failed. Checks the X-Sonar-Webhook-HMAC-SHA256 of a SonarQube Cloud webhook.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "SonarQube Cloud",
+    "docs": "https://docs.sonarsource.com/sonarqube-cloud/managing-your-projects/administering-your-projects/integrations/webhooks/",
+    "steps": [
+      {
+        "text": "Webhooks need the Team or Enterprise plan. Open the project's **Administration** > **Webhooks** (or the organization's **Webhooks**, for all its projects) and select **Create**."
+      },
+      {
+        "text": "Enter a **Name**, and as **URL** the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set **Secret** to the hook's secret.",
+        "input": "secret"
+      },
+      {
+        "text": "Select **Create**. The project's next analysis calls the hook; **Last delivery** shows the result and the payload."
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret: the same value as the webhook's Secret",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project keys (empty is every project)",
+      "placeholder": "my-org_my-project",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "quality_gate.failed",
+      "description": "A project's quality gate failed, after an analysis or an issue update"
+    },
+    {
+      "name": "quality_gate.passed",
+      "description": "A project's quality gate passed, after an analysis or an issue update"
+    },
+    {
+      "name": "analysis.failed",
+      "description": "A project analysis failed in SonarQube Cloud (its background task)"
+    }
+  ]
+}

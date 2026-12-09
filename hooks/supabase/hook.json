@@ -1,0 +1,124 @@
+{
+  "abiVersion": 1,
+  "name": "supabase",
+  "version": "1.0.0",
+  "description": "Projects paused, restored, unhealthy and recovered, preview branches created and removed, leaked secrets. Checks webhook-signature (Standard Webhooks).",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Supabase",
+    "docs": "https://supabase.com/docs/guides/platform/webhooks",
+    "steps": [
+      {
+        "text": "Platform Webhooks are in early access: your organization must be on Supabase's allowlist, or the Management API answers `403` with `access_disabled`. Endpoints are created through the Management API."
+      },
+      {
+        "text": "Choose a signing secret of 8 to 64 characters, a plain string or `whsec_` and base64, and set it as the hook's secret.",
+        "input": "secret"
+      },
+      {
+        "text": "With a personal access token, create an endpoint: `POST https://api.supabase.com/v2/organizations/ORG_SLUG/webhooks/endpoints` for every project of the organization, or `POST https://api.supabase.com/v2/projects/PROJECT_REF/webhooks/endpoints` for one project, with `Authorization: Bearer` and the token, and this body, with the signing secret for `YOUR_SIGNING_SECRET`.",
+        "template": "{\n  \"data\": {\n    \"type\": \"endpoint\",\n    \"attributes\": {\n      \"url\": \"{{url}}\",\n      \"signing_secret\": \"YOUR_SIGNING_SECRET\",\n      \"description\": \"mesher\",\n      \"event_types\": [\n        { \"type\": \"v1.project.paused\" },\n        { \"type\": \"v1.project.restored\" },\n        { \"type\": \"v1.project.status.changed\" },\n        { \"type\": \"v1.project.branch.created\" },\n        { \"type\": \"v1.project.branch.removed\" },\n        { \"type\": \"v1.project.secrets.leaked\" },\n        { \"type\": \"v1.organization.secrets.leaked\" }\n      ]\n    }\n  }\n}",
+        "language": "json"
+      },
+      {
+        "text": "Keep in `event_types` the event types an agent should get.",
+        "events": [
+          {
+            "name": "v1.project.paused",
+            "sends": [
+              "project.paused"
+            ]
+          },
+          {
+            "name": "v1.project.restored",
+            "sends": [
+              "project.restored"
+            ]
+          },
+          {
+            "name": "v1.project.status.changed",
+            "sends": [
+              "project.unhealthy",
+              "project.recovered"
+            ]
+          },
+          {
+            "name": "v1.project.branch.created",
+            "sends": [
+              "branch.created"
+            ]
+          },
+          {
+            "name": "v1.project.branch.removed",
+            "sends": [
+              "branch.removed"
+            ]
+          },
+          {
+            "name": "v1.project.secrets.leaked",
+            "sends": [
+              "secret.leaked"
+            ]
+          },
+          {
+            "name": "v1.organization.secrets.leaked",
+            "sends": [
+              "secret.leaked"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "To check it, send a test event: `POST` to the endpoint's `/test` path (`.../webhooks/endpoints/ENDPOINT_ID/test`). It arrives with a subject starting `Test:`."
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Signing secret: the endpoint's signing_secret (8 to 64 characters, plain or whsec_ and base64)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "projects",
+      "label": "Project refs (empty is every project; organization events always pass)",
+      "placeholder": "abcdefghijklmnoprstu",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "project.paused",
+      "description": "A project was paused"
+    },
+    {
+      "name": "project.restored",
+      "description": "A paused project was restored"
+    },
+    {
+      "name": "project.unhealthy",
+      "description": "A project turned unhealthy, or failed to start, pause or restore"
+    },
+    {
+      "name": "project.recovered",
+      "description": "A project went straight from unhealthy or a failed status back to healthy"
+    },
+    {
+      "name": "branch.created",
+      "description": "A preview branch was created"
+    },
+    {
+      "name": "branch.removed",
+      "description": "A preview branch was deleted"
+    },
+    {
+      "name": "secret.leaked",
+      "description": "A secret API key or personal access token was found leaked and revoked"
+    }
+  ]
+}
