@@ -35,6 +35,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`rootly`](hooks/rootly) | `X-Rootly-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) | `incident.created`, `incident.updated`, `incident.mitigated`, `incident.resolved`, `incident.cancelled`, `alert.created`; alerts optionally only of some urgencies |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved` (and with it `issue.regressed` or `issue.escalating`), `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `activity_alert.triggered`, `comment.created`, `comment.updated`, `seer.root_cause_completed`, `seer.solution_completed`, `seer.pr_created`, `seer.stopped`, `seer.errored`; optionally only for some projects (Seer runs name none: only without that filter) |
 | [`snyk`](hooks/snyk) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `issues.found`, `issues.removed`: the new and no longer found issues of a project's test (`project_snapshot`), at or above a severity; narrowed by organization and project globs |
+| [`statuspage`](hooks/statuspage) | `token` query parameter of the webhook subscriber's URL (Statuspage does not sign webhooks, nor send custom headers: the token is only as private as that URL) | `incident.updated`, `incident.resolved`, `maintenance.started`, `maintenance.completed`, `component.degraded`, `component.recovered` |
 | [`vercel`](hooks/vercel) | `x-vercel-signature` (HMAC-SHA1) | `deployment.failed`, `deployment.succeeded`, `deployment.ready`, `deployment.canceled`, `deployment.promoted`; narrowed by project and target |
 
 `github`, `jira` and `sentry` are Rust ports of AgentRQ's built-in Go hooks, event for event, and
@@ -96,6 +97,11 @@ secure; checked within 5 minutes) or `X-Buildkite-Token`, and select the `build.
 For `circleci`, add a webhook in the project's **Project Settings > Webhooks** (**Add Webhook**) with the
 hook's URL, keep **Certificate Validation** on, enter a **Secret token** and paste it as the hook's
 `secret`, and select the **workflow-completed** and **job-completed** events.
+
+For `statuspage`, turn on webhook notifications (**Subscribers > Options > Settings**, select
+**Webhook**, **Save changes**), then subscribe the hook's URL with `&token=<token>` added at its end
+as a webhook subscriber: from the status page's **Subscribe to updates** webhook tab, or with the
+API (`POST /pages/<page_id>/subscribers` with `endpoint` and `email`).
 
 For `snyk`, set the hook's `secret` first: Snyk signs its first request, a `ping`, with it as soon as
 the webhook exists. Then create the webhook with Snyk's API (the Webhooks API is in beta, v1 only;

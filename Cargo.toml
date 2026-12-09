@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/gojson", "crates/hook-file", "hooks/alertmanager", "hooks/azure-devops", "hooks/betterstack", "hooks/bitbucket", "hooks/bugsnag", "hooks/buildkite", "hooks/checkly", "hooks/circleci", "hooks/datadog", "hooks/firehydrant", "hooks/generic", "hooks/github", "hooks/gitlab", "hooks/grafana", "hooks/hcp-terraform", "hooks/heroku", "hooks/honeycomb", "hooks/incident-io", "hooks/jira", "hooks/linear", "hooks/netlify", "hooks/newrelic", "hooks/opsgenie", "hooks/pagerduty", "hooks/render", "hooks/rootly", "hooks/sentry", "hooks/snyk", "hooks/vercel"]
+members = ["crates/gojson", "crates/hook-file", "hooks/alertmanager", "hooks/azure-devops", "hooks/betterstack", "hooks/bitbucket", "hooks/bugsnag", "hooks/buildkite", "hooks/checkly", "hooks/circleci", "hooks/datadog", "hooks/firehydrant", "hooks/generic", "hooks/github", "hooks/gitlab", "hooks/grafana", "hooks/hcp-terraform", "hooks/heroku", "hooks/honeycomb", "hooks/incident-io", "hooks/jira", "hooks/linear", "hooks/netlify", "hooks/newrelic", "hooks/opsgenie", "hooks/pagerduty", "hooks/render", "hooks/rootly", "hooks/sentry", "hooks/snyk", "hooks/statuspage", "hooks/vercel"]
 
 [workspace.package]
 edition = "2024"
