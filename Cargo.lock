@@ -322,11 +322,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-cloudflare"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-datadog"
 version = "1.0.1"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-docker-hub"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -439,6 +458,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-launchdarkly"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-linear"
 version = "1.1.1"
 dependencies = [
@@ -503,6 +532,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-rollbar"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-rootly"
 version = "1.0.2"
 dependencies = [
@@ -538,6 +576,34 @@ dependencies = [
 [[package]]
 name = "mesher-hook-snyk"
 version = "1.0.1"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-sonarqube-cloud"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-splunk-oncall"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "mesher-hook-statuspage"
+version = "1.0.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",

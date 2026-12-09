@@ -1,0 +1,93 @@
+{
+  "abiVersion": 1,
+  "name": "splunk-oncall",
+  "version": "1.0.0",
+  "description": "Incidents triggered, acknowledged and resolved. Checks the X-Hook-Token custom header.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Splunk On-Call",
+    "docs": "https://help.splunk.com/en/splunk-observability-cloud/splunk-on-call/introduction-to-splunk-on-call/custom-outbound-webhooks-in-splunk-on-call",
+    "steps": [
+      {
+        "text": "From the Splunk On-Call timeline, go to **Integrations › Outgoing Webhooks** and select **Add Webhook**: add one webhook for each of these, as its **Event**.",
+        "events": [
+          {
+            "name": "Incident-Triggered",
+            "sends": [
+              "incident.triggered"
+            ]
+          },
+          {
+            "name": "Incident-Acknowledged",
+            "sends": [
+              "incident.acknowledged"
+            ]
+          },
+          {
+            "name": "Incident-Resolved",
+            "sends": [
+              "incident.resolved"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "For **Incident-Triggered**, put this in **To**.",
+        "copy": "{{url}}&event=incident.triggered"
+      },
+      {
+        "text": "For **Incident-Acknowledged**, put this in **To**.",
+        "copy": "{{url}}&event=incident.acknowledged"
+      },
+      {
+        "text": "For **Incident-Resolved**, put this in **To**.",
+        "copy": "{{url}}&event=incident.resolved"
+      },
+      {
+        "text": "In each webhook, select **+ Add Custom Header**: `X-Hook-Token`, with the hook's token as its value.",
+        "copy": "X-Hook-Token",
+        "input": "token"
+      },
+      {
+        "text": "In each webhook, set **Method** to `POST` and **Content Type** to `application/json`."
+      },
+      {
+        "text": "Set each webhook's **Payload** to exactly this, then **Save**. A custom header can take up to 10 minutes to apply.",
+        "template": "{\n  \"entity_id\": \"${{ALERT.entity_id}}\",\n  \"entity_display_name\": \"${{ALERT.entity_display_name}}\",\n  \"message_type\": \"${{ALERT.message_type}}\",\n  \"state_message\": \"${{ALERT.state_message}}\",\n  \"routing_key\": \"${{ALERT.routing_key}}\",\n  \"monitoring_tool\": \"${{ALERT.monitoring_tool}}\",\n  \"host_name\": \"${{ALERT.host_name}}\",\n  \"ack_author\": \"${{ALERT.ack_author}}\",\n  \"alert_count\": \"${{STATE.ALERT_COUNT}}\",\n  \"received\": \"${{ALERT.VO_ALERT_RCV_TIME}}\"\n}",
+        "language": "json"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: each outgoing webhook's custom header X-Hook-Token is <token>; its payload is the README's template; its To URL ends with &event=incident.triggered, incident.acknowledged or incident.resolved",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "routingKeys",
+      "label": "Routing keys (empty is every incident)",
+      "placeholder": "database, web",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.triggered",
+      "description": "An incident was triggered"
+    },
+    {
+      "name": "incident.acknowledged",
+      "description": "An incident was acknowledged"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    }
+  ]
+}
