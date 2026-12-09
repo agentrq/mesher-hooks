@@ -14,7 +14,7 @@
         "text": "Open **Workbench › Webhooks** and select **Create an event destination**, for **Your account** (or **Connected accounts** on a Connect platform)."
       },
       {
-        "text": "Choose the **Snapshot** payload (not Thin) and an API version, then select these event types.",
+        "text": "Choose the **Snapshot** payload (not Thin) and the API version `2025-03-31.basil` or later (from then on an invoice names its subscription under `parent`, where the hook reads it), then select these event types.",
         "events": [
           {
             "name": "payment_intent.payment_failed",
@@ -79,7 +79,7 @@
         ]
       },
       {
-        "text": "Select **Continue**, then **Webhook endpoint**, and paste the hook URL as **Endpoint URL**.",
+        "text": "Select **Continue**, then **Webhook endpoint**, then **Continue** again, and paste the hook URL as **Endpoint URL**.",
         "copy": "{{url}}"
       },
       {

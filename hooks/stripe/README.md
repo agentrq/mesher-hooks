@@ -24,8 +24,10 @@ Stripe signs each delivery in `Stripe-Signature`, and the hook checks it as
    **Create an event destination**, for **Your account** (or **Connected accounts** on a Connect
    platform).
 3. Choose the **Snapshot** payload (not Thin: a thin event carries no object, and the hook refuses
-   it) and an API version. Select the event types below, then **Webhook endpoint**, and give the
-   hook's URL as **Endpoint URL**.
+   it) and the API version `2025-03-31.basil` or later: from then on an invoice names its
+   subscription under `parent` ([changelog](https://docs.stripe.com/changelog/basil/2025-03-31/adds-new-parent-field-to-invoicing-objects)),
+   where the hook reads it. Select the event types below, then **Continue**, **Webhook endpoint**
+   and **Continue** again, and give the hook's URL as **Endpoint URL**.
 4. On the endpoint's page, select **Reveal secret** and copy the signing secret (`whsec_…`) into
    the hook.
 
