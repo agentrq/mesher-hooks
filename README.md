@@ -40,7 +40,14 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 all three have since grown events of their own (for `jira` and `sentry` the ones in parentheses, and Sentry's
 activity alerts, edited comments and Seer runs); the others are new. `github`, `gitlab` and
 `bitbucket` name the same happening the same way (`pr.merged`, `pr.approved`, `issue.closed`,
-`tag.created`, ...; a GitLab merge request is a pull request there), so one route takes all three.
+`tag.created`, ...; a GitLab merge request is a pull request there), so a route written for one
+works on the others. Across the other hooks, `comment.created` is a comment on an issue (Linear,
+Sentry, and these three; `jira.comment.created` in `jira`) and `deploy.succeeded` /
+`deploy.failed` a deployment (Netlify, Render). Names that differ, kept because renaming one would
+break the routes already on it: an issue opened is `issue.opened` in the git hooks and
+`issue.created` in Linear and Sentry; `issue.closed` in `newrelic` is an alert issue closed, and
+Sentry's error issues are `issue.resolved`; `azure-devops` has `pr.created` and `vercel`
+`deployment.*`.
 `generic` is the hook mesher.sh builds in: mesher mounts this repository as its `hooks` submodule and
 embeds `hooks/generic`. All are built on
 [`mesher-hook-sdk`](https://crates.io/crates/mesher-hook-sdk) from
