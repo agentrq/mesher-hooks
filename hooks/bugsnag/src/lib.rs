@@ -151,11 +151,16 @@ pub fn handle(input: &HandleInput) -> Output {
     let project_id = text(&body, "/project/id");
     let project = text(&body, "/project/name");
     let projects = input.input_strs("projects");
-    let stage = first(&body, &["/error/app/releaseStage", "/release/releaseStage"]);
+    // The stage of what the event shows: the release's for a release, the
+    // error's otherwise; a project spike names none.
+    let stage = match trigger {
+        "release" => text(&body, "/release/releaseStage"),
+        _ => text(&body, "/error/app/releaseStage"),
+    };
     let stages = input.input_strs("releaseStages");
     if names.is_empty()
         || !(projects.is_empty() || projects.contains(&project) || projects.contains(&project_id))
-        || !(stages.is_empty() || stage.is_empty() || stages.contains(&stage))
+        || !(stages.is_empty() || trigger == "projectSpiking" || stages.contains(&stage))
     {
         return Output::accept(Vec::new());
     }
@@ -239,12 +244,11 @@ fn error_event(body: &Value, error: &Value) -> Built {
     let event_id = text(error, "/id");
     let error_id = text(error, "/errorId");
     let key = match trigger {
-        "comment" => String::new(),
+        // Nothing in the docs' payload tells one comment or one manual
+        // change from the next (the same user may fix, reopen and fix an
+        // error again): no key.
+        "comment" | "errorStateManualChange" => String::new(),
         "firstException" => format!("{trigger}/{error_id}/{}", text(error, "/app/releaseStage")),
-        "errorStateManualChange" => format!(
-            "{trigger}/{error_id}/{state}/{event_id}/{}",
-            text(body, "/user/id")
-        ),
         _ => format!("{trigger}/{error_id}/{event_id}"),
     };
     let user = text(body, "/user/name");
@@ -344,15 +348,6 @@ fn release_event(body: &Value, release: &Value) -> Built {
         ],
         what,
     }
-}
-
-/// The first of `pointers` in `value` that is a non-empty string.
-fn first<'a>(value: &'a Value, pointers: &[&str]) -> &'a str {
-    pointers
-        .iter()
-        .map(|p| text(value, p))
-        .find(|t| !t.is_empty())
-        .unwrap_or_default()
 }
 
 /// The string at `pointer` in `value`; empty when it is missing or not a

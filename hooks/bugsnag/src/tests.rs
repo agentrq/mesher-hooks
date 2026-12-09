@@ -256,12 +256,8 @@ fn a_collaborators_state_change_is_its_event() {
             text_of(&event),
             error_payload(&format!("{what}: {ERROR_TITLE}"))
         );
-        assert_eq!(
-            event.dedup_key,
-            format!(
-                "errorStateManualChange/56b9ca7f17025f8756f69054/{state}/56b9ca7f17025f8756f69054/56b9ca7f17025f8756f69054/{name}"
-            )
-        );
+        // No key: the same change may come again (fixed, reopened, fixed).
+        assert_eq!(event.dedup_key, "");
     }
     // A snooze cancelled, an error unignored: the docs don't say what the
     // error is then.
@@ -397,6 +393,30 @@ fn watches_some_projects_and_release_stages_only() {
         TOKEN,
         &[],
         &["production"],
+    )));
+    // A release is watched by its own stage, whatever an error beside it
+    // says; an error by the error's.
+    let mut both: Value = serde_json::from_str(&body(&json!({"type": "release"}), &[])).unwrap();
+    both["release"]["releaseStage"] = json!("production");
+    one(handle(&request(
+        &both.to_string(),
+        Some(TOKEN),
+        TOKEN,
+        &[],
+        &["production"],
+    )));
+    // An error that names no stage is not one of the stages watched.
+    let mut stageless: Value = serde_json::from_str(&error_body("firstException", "")).unwrap();
+    stageless["error"]["app"]
+        .as_object_mut()
+        .unwrap()
+        .remove("releaseStage");
+    none(handle(&request(
+        &stageless.to_string(),
+        Some(TOKEN),
+        TOKEN,
+        &[],
+        &["staging"],
     )));
 }
 
