@@ -230,7 +230,10 @@ fn an_index_that_misses_or_adds_a_hook_says_what_it_should_hold() {
         fs::write(root.join("hooks").join(name).join(HOOK_FILE), "{}").unwrap();
     }
     fs::create_dir_all(root.join("hooks/not-a-hook")).unwrap();
-    let wanted = "mesher-hooks.json must list every hook's hook.json, in path order, and nothing else:\n{\n  \"manifestVersion\": 1,\n  \"hooks\": [\n    { \"manifest\": \"hooks/a/hook.json\" },\n    { \"manifest\": \"hooks/b/hook.json\" }\n  ]\n}";
+    // Built into mesher.sh: never in the index.
+    fs::create_dir_all(root.join("hooks/generic")).unwrap();
+    fs::write(root.join("hooks/generic").join(HOOK_FILE), "{}").unwrap();
+    let wanted = "mesher-hooks.json must list every hook's hook.json but those built into mesher.sh (generic), in path order, and nothing else:\n{\n  \"manifestVersion\": 1,\n  \"hooks\": [\n    { \"manifest\": \"hooks/a/hook.json\" },\n    { \"manifest\": \"hooks/b/hook.json\" }\n  ]\n}";
     let index = |hooks: Value| json!({ "manifestVersion": 1, "hooks": hooks });
     let a = json!({ "manifest": "hooks/a/hook.json" });
     let b = json!({ "manifest": "hooks/b/hook.json" });
@@ -238,6 +241,8 @@ fn an_index_that_misses_or_adds_a_hook_says_what_it_should_hold() {
         index(json!([a])),
         index(json!([b, a])),
         index(json!([a, b, { "manifest": "hooks/c/hook.json" }])),
+        index(json!([a, b, { "manifest": "hooks/generic/hook.json" }])),
+        index(json!([a, { "manifest": "hooks/generic/hook.json" }, b])),
         index(json!([a, { "file": "hooks/b/hook.json" }])),
         index(json!("hooks")),
         json!({ "manifestVersion": 2, "hooks": [a, b] }),
