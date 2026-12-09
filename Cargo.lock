@@ -621,6 +621,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-supabase"
+version = "1.0.0"
+dependencies = [
+ "base64",
+ "hmac",
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "mesher-hook-vercel"
 version = "0.1.2"
 dependencies = [
