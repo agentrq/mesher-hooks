@@ -27,6 +27,7 @@
     { "manifest": "hooks/newrelic/hook.json" },
     { "manifest": "hooks/opsgenie/hook.json" },
     { "manifest": "hooks/pagerduty/hook.json" },
+    { "manifest": "hooks/railway/hook.json" },
     { "manifest": "hooks/render/hook.json" },
     { "manifest": "hooks/rollbar/hook.json" },
     { "manifest": "hooks/rootly/hook.json" },

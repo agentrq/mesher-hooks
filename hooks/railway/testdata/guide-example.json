@@ -1,0 +1,20 @@
+{
+  "type": "Deployment.failed",
+  "details": {
+    "id": "8107edff-4b8e-44fc-b43a-04566e847a2a",
+    "source": "GitHub",
+    "branch": "main",
+    "commitHash": "abc123",
+    "commitAuthor": "octocat",
+    "commitMessage": "fix: handle null response"
+  },
+  "resource": {
+    "workspace": { "id": "...", "name": "..." },
+    "project": { "id": "...", "name": "my-project" },
+    "environment": { "id": "...", "name": "production", "isEphemeral": false },
+    "service": { "id": "...", "name": "api" },
+    "deployment": { "id": "..." }
+  },
+  "severity": "WARNING",
+  "timestamp": "2025-11-21T23:48:42.311Z"
+}

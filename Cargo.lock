@@ -528,6 +528,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-railway"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-render"
 version = "1.0.2"
 dependencies = [

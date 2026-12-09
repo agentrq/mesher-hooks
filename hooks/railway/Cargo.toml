@@ -1,0 +1,23 @@
+[package]
+name = "mesher-hook-railway"
+description = "The Railway webhook hook: checks the Authorization bearer token custom header and writes an event for a deployment that failed, crashed or ran out of memory, a volume or monitor alert, or a failed automation run."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mesher-hook-sdk.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "railway"
+path = "src/main.rs"
+
+[dev-dependencies]
+hook-file.workspace = true
