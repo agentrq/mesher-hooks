@@ -342,7 +342,7 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-github"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "hook-file",
  "mesher-hook-sdk",
