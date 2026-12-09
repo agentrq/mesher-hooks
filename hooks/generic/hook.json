@@ -1,0 +1,29 @@
+{
+  "abiVersion": 1,
+  "name": "generic",
+  "version": "1.1.0",
+  "description": "Any sender that can add a header: checks a shared token and passes the body on.",
+  "group": "productivity",
+  "category": "automation",
+  "icon": "icon.svg",
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Shared token the sender sends",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "header",
+      "label": "Header that carries it as is (default: Authorization: Bearer <token>)",
+      "type": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "received",
+      "description": "A request with the right token came; its body is the payload"
+    }
+  ]
+}

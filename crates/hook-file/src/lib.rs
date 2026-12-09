@@ -225,8 +225,15 @@ pub fn setup_templates(dir: &str) -> Vec<String> {
 /// The repository's index of hooks, at its root.
 pub const INDEX_FILE: &str = "mesher-hooks.json";
 
+/// The hooks of this repository a hooks catalog does not list: mesher.sh
+/// builds them in, from its `hooks` submodule, so a catalog row would only
+/// offer a name every mesher already holds. They keep a `hook.json` and
+/// their releases (`generic-v<version>`), for uploads and other hosts.
+pub const NOT_LISTED: [&str; 1] = ["generic"];
+
 /// Checks that `<root>/mesher-hooks.json` lists the `hook.json` of every
-/// hook under `<root>/hooks/`, and nothing else, in path order:
+/// hook under `<root>/hooks/` but those [`NOT_LISTED`], and nothing else,
+/// in path order:
 ///
 /// ```json
 /// { "manifestVersion": 1, "hooks": [{ "manifest": "hooks/github/hook.json" }] }
@@ -240,6 +247,7 @@ pub fn check_index(root: &Path) -> Result<(), Mismatch> {
         .map_err(|err| mismatch(format!("hooks/ cannot be read: {err}")))?
         .filter_map(Result::ok)
         .filter(|entry| entry.path().join(HOOK_FILE).is_file())
+        .filter(|entry| !NOT_LISTED.contains(&&*entry.file_name().to_string_lossy()))
         .map(|entry| format!("hooks/{}/{HOOK_FILE}", entry.file_name().to_string_lossy()))
         .collect();
     expected.sort_unstable();
@@ -272,7 +280,8 @@ pub fn check_index(root: &Path) -> Result<(), Mismatch> {
         Ok(())
     } else {
         Err(mismatch(format!(
-            "{INDEX_FILE} must list every hook's {HOOK_FILE}, in path order, and nothing else:\n{}",
+            "{INDEX_FILE} must list every hook's {HOOK_FILE} but those built into mesher.sh ({}), in path order, and nothing else:\n{}",
+            NOT_LISTED.join(", "),
             wanted()
         )))
     }
