@@ -7,6 +7,25 @@ use serde_json::{Map, json};
 
 use super::*;
 
+// The fixtures are Sentry's own examples, from
+// <https://github.com/getsentry/sentry-docs/tree/master/docs/integrations/integration-platform/webhooks>
+// (served at docs.sentry.io/organization/integrations/integration-platform/webhooks/):
+// `seer.*.json` are `seer.mdx`'s, under their headings, and
+// `activity_alert.triggered.json` is `activity-alerts.mdx`'s, as they are;
+// `comment.updated.json` is `comments.mdx`'s with its `action` `updated`,
+// one of the actions the page lists; `issue.regressed.json` and
+// `issue.escalating.json` are `issues.mdx`'s with `action` `unresolved` and
+// the `substatus` the page says such an issue has.
+const REGRESSED: &str = include_str!("../fixtures/issue.regressed.json");
+const ESCALATING: &str = include_str!("../fixtures/issue.escalating.json");
+const COMMENT_UPDATED: &str = include_str!("../fixtures/comment.updated.json");
+const ACTIVITY: &str = include_str!("../fixtures/activity_alert.triggered.json");
+const ROOT_CAUSE: &str = include_str!("../fixtures/seer.root_cause_completed.json");
+const SOLUTION: &str = include_str!("../fixtures/seer.solution_completed.json");
+const PR_CREATED: &str = include_str!("../fixtures/seer.pr_created.json");
+const STOPPED: &str = include_str!("../fixtures/seer.stopped.json");
+const ERRORED: &str = include_str!("../fixtures/seer.errored.json");
+
 const SECRET: &str = "s3cret";
 
 /// A delivery of `resource` signed with [`SECRET`], to a registration that
@@ -75,7 +94,7 @@ const NOT_SIGNED: &str = "Sentry-Hook-Signature does not match the client secret
 const NOT_JSON: &str = "the body is not JSON";
 
 #[test]
-fn declares_what_the_go_hook_does() {
+fn declares_its_inputs_and_events() {
     let mut manifest = serde_json::to_value(manifest()).unwrap();
     let icon = manifest["icon"].take();
     assert!(
@@ -86,15 +105,17 @@ fn declares_what_the_go_hook_does() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "sentry", "version": "1.1.0", "icon": null,
-            "description": "Issues, errors, issue and metric alerts, and comments. Checks Sentry-Hook-Signature.",
+            "abiVersion": 1, "name": "sentry", "version": "1.2.0", "icon": null,
+            "description": "Issues, errors, issue, metric and activity alerts, comments and Seer runs. Checks Sentry-Hook-Signature.",
             "inputs": [
                 {"name": "clientSecret", "label": "Client secret of the Sentry integration", "type": "string", "secret": true, "fromProvider": true, "required": true},
-                {"name": "projects", "label": "Project slugs (empty is every project)", "placeholder": "backend, web", "type": "array", "items": "string"},
+                {"name": "projects", "label": "Project slugs (empty is every project; Seer runs name none, so a registration with projects takes none)", "placeholder": "backend, web", "type": "array", "items": "string"},
             ],
             "events": [
                 {"name": "issue.created", "description": "A new issue was created"},
                 {"name": "issue.unresolved", "description": "A resolved or archived issue came back"},
+                {"name": "issue.regressed", "description": "A resolved issue came back (also sent as issue.unresolved)"},
+                {"name": "issue.escalating", "description": "An archived issue is escalating (also sent as issue.unresolved)"},
                 {"name": "issue.assigned", "description": "An issue was assigned"},
                 {"name": "issue.resolved", "description": "An issue was resolved"},
                 {"name": "issue.archived", "description": "An issue was archived"},
@@ -104,6 +125,13 @@ fn declares_what_the_go_hook_does() {
                 {"name": "metric_alert.warning", "description": "A metric alert went to warning"},
                 {"name": "metric_alert.resolved", "description": "A metric alert was resolved"},
                 {"name": "comment.created", "description": "A comment was added to an issue"},
+                {"name": "comment.updated", "description": "A comment on an issue was edited"},
+                {"name": "activity_alert.triggered", "description": "An alert on issue activity fired, such as Seer finding a root cause"},
+                {"name": "seer.root_cause_completed", "description": "Seer found the root cause of an issue"},
+                {"name": "seer.solution_completed", "description": "Seer proposed a fix for an issue"},
+                {"name": "seer.pr_created", "description": "Seer opened pull requests with a fix"},
+                {"name": "seer.stopped", "description": "A Seer run stopped early, saying what to do about it"},
+                {"name": "seer.errored", "description": "A Seer run failed"},
             ],
         })
     );
@@ -443,7 +471,7 @@ fn comments() {
     let e = one(handle(&delivery("comment", nameless, &[])));
     assert!(text(&e).starts_with("Someone commented on"));
 
-    none(&handle(&delivery("comment", comment("updated"), &[])));
+    none(&handle(&delivery("comment", comment("deleted"), &[])));
     none(&handle(&delivery("comment", comment("created"), &["web"])));
     none(&handle(&delivery(
         "comment",
@@ -573,4 +601,369 @@ fn a_later_list_of_projects_decodes_into_what_an_earlier_one_left() {
 #[test]
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+
+/// The events of an accepted request, each of which the manifest declares.
+fn all(output: Output) -> Vec<EventOut> {
+    assert!(output.accept, "{output:?}");
+    for event in &output.events {
+        assert!(
+            manifest().events.iter().any(|e| e.name == event.name),
+            "{} is not in the manifest",
+            event.name
+        );
+    }
+    output.events
+}
+
+fn faqs(pairs: &[(&str, &str)]) -> Vec<Faq> {
+    pairs
+        .iter()
+        .map(|(q, a)| Faq {
+            q: (*q).into(),
+            a: (*a).into(),
+        })
+        .collect()
+}
+
+const ISSUE_TITLE: &str =
+    "Error generated with event_id: 495d375a-1df6-45c0-9890-34dae8e1b6a4(Priority: HIGH)";
+
+#[test]
+fn a_regression_is_also_unresolved() {
+    let [unresolved, regressed] =
+        <[EventOut; 2]>::try_from(all(handle(&delivery("issue", REGRESSED, &[])))).unwrap();
+    assert_eq!(unresolved.name, "issue.unresolved");
+    assert_eq!(unresolved.dedup_key, "r-1");
+    assert_eq!(regressed.name, "issue.regressed");
+    assert_eq!(regressed.dedup_key, "r-1/issue.regressed");
+    assert_eq!(
+        text(&regressed),
+        format!(
+            "Sentry issue PYTHON-Y regressed in python: {ISSUE_TITLE}\n\
+             Culprit: test-transaction-0-41e49cd3-7252-441f-8d27-63a9ad697b0a\n\
+             Level: fatal, 3 event(s), 3 user(s)\n\
+             https://example-org.sentry.io/issues/1234567890/"
+        )
+    );
+    assert_eq!(
+        regressed.subject,
+        mesher_hook_sdk::subject(&format!("Sentry PYTHON-Y regressed: {ISSUE_TITLE}"))
+    );
+    assert_eq!(
+        regressed.faq,
+        faqs(&[
+            ("Which project?", "python"),
+            (
+                "Which issue?",
+                "https://example-org.sentry.io/issues/1234567890/"
+            ),
+            ("What is the issue id?", "1234567890"),
+        ])
+    );
+    // Projects narrow both.
+    none(&handle(&delivery("issue", REGRESSED, &["web"])));
+    assert_eq!(
+        all(handle(&delivery("issue", REGRESSED, &["python"]))).len(),
+        2
+    );
+    // No Request-ID: no key, rather than one every delivery shares.
+    let mut input = delivery("issue", REGRESSED, &[]);
+    input.request.headers.remove("request-id");
+    let keys: Vec<String> = all(handle(&input))
+        .into_iter()
+        .map(|e| e.dedup_key)
+        .collect();
+    assert_eq!(keys, ["", ""]);
+}
+
+#[test]
+fn an_escalation_is_also_unresolved() {
+    let events = all(handle(&delivery("issue", ESCALATING, &[])));
+    let names: Vec<&str> = events.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names, ["issue.unresolved", "issue.escalating"]);
+    assert!(text(&events[1]).starts_with("Sentry issue PYTHON-Y escalating in python: "));
+    // Another substatus, or another action with this one, is only itself.
+    let ongoing = ESCALATING.replace("\"escalating\"", "\"ongoing\"");
+    assert_eq!(
+        one(handle(&delivery("issue", ongoing, &[]))).name,
+        "issue.unresolved"
+    );
+    let resolved = ESCALATING.replace("\"action\": \"unresolved\"", "\"action\": \"resolved\"");
+    assert_eq!(
+        one(handle(&delivery("issue", resolved, &[]))).name,
+        "issue.resolved"
+    );
+}
+
+#[test]
+fn a_comment_edited() {
+    let e = one(handle(&delivery("comment", COMMENT_UPDATED, &[])));
+    assert_eq!(e.name, "comment.updated");
+    assert_eq!(
+        text(&e),
+        "colleen edited a comment on Sentry issue 100 in sentry:\nadding a comment"
+    );
+    assert_eq!(e.subject, "Sentry comment edited on sentry issue 100");
+    assert_eq!(
+        e.faq,
+        faqs(&[
+            ("Which project?", "sentry"),
+            ("What is the issue id?", "100")
+        ])
+    );
+    none(&handle(&delivery("comment", COMMENT_UPDATED, &["web"])));
+}
+
+#[test]
+fn a_long_comment_is_cut() {
+    let long = format!("{}é", "x".repeat(MAX_TEXT - 1));
+    let body = json!({"action": "created", "actor": {"name": "colleen"}, "data": {"comment": long, "project_slug": "sentry", "issue_id": 100}});
+    let e = one(handle(&delivery("comment", body.to_string(), &[])));
+    let want = format!(
+        "colleen commented on Sentry issue 100 in sentry:\n{}{CUT}",
+        "x".repeat(MAX_TEXT - 1)
+    );
+    assert_eq!(text(&e), want);
+    // One that fits is whole.
+    let fits = "y".repeat(MAX_TEXT);
+    let body = json!({"action": "created", "data": {"comment": fits, "project_slug": "sentry", "issue_id": 100}});
+    assert!(text(&one(handle(&delivery("comment", body.to_string(), &[])))).ends_with(&fits));
+}
+
+#[test]
+fn an_activity_alert() {
+    let e = one(handle(&delivery("activity_alert", ACTIVITY, &[])));
+    assert_eq!(e.name, "activity_alert.triggered");
+    assert_eq!(e.dedup_key, "r-1");
+    assert_eq!(
+        text(&e),
+        "Sentry activity alert \"I'm keeping an eye on Seer 👀\" fired in error-gen: seer_root_cause_completed\n\
+         Issue ERROR-GEN-R: TypeError: you aren't my type\n\
+         Synthetic test error deliberately fired by error-generator.sentry.dev in a batch of 24 against the error-gen project\n\
+         https://sentry.io/organizations/acme/issues/43/\n\
+         Alert: https://sentry.io/organizations/acme/monitors/alerts/10/"
+    );
+    assert_eq!(
+        e.subject,
+        "Sentry ERROR-GEN-R seer_root_cause_completed: TypeError: you aren't my type"
+    );
+    assert_eq!(
+        e.faq,
+        faqs(&[
+            ("Which project?", "error-gen"),
+            (
+                "Which issue?",
+                "https://sentry.io/organizations/acme/issues/43/"
+            ),
+            ("What is the issue id?", "43"),
+            ("Which alert rule?", "I'm keeping an eye on Seer 👀"),
+            ("What happened?", "seer_root_cause_completed"),
+        ])
+    );
+    none(&handle(&delivery("activity_alert", ACTIVITY, &["web"])));
+    one(handle(&delivery(
+        "activity_alert",
+        ACTIVITY,
+        &["error-gen"],
+    )));
+    // A web_url is the alert's page; pull requests are listed; no alert.
+    let mut body: Value = serde_json::from_str(ACTIVITY).unwrap();
+    body["data"]["alert"]["web_url"] = json!("https://acme.sentry.io/alerts/10/");
+    body["data"]["activity"] = json!({"type": "seer_pr_created", "details": {"pull_requests": [{"repo_name": "acme/web", "url": "https://github.com/acme/web/pull/7"}]}});
+    let e = one(handle(&delivery("activity_alert", body.to_string(), &[])));
+    assert!(
+        text(&e).ends_with(
+            "Issue ERROR-GEN-R: TypeError: you aren't my type\n\
+             Pull request: acme/web https://github.com/acme/web/pull/7\n\
+             https://sentry.io/organizations/acme/issues/43/\n\
+             Alert: https://acme.sentry.io/alerts/10/"
+        ),
+        "{}",
+        text(&e)
+    );
+    body["data"]["alert"] = json!(null);
+    let e = one(handle(&delivery("activity_alert", body.to_string(), &[])));
+    assert!(text(&e).starts_with("Sentry activity alert fired in error-gen"));
+    assert!(text(&e).ends_with("/issues/43/"));
+    // No issue or no activity: nothing to say.
+    body["data"]["activity"] = json!(null);
+    none(&handle(&delivery("activity_alert", body.to_string(), &[])));
+}
+
+#[test]
+fn seer_runs() {
+    // A Seer run names no project: a registration narrowed to some takes
+    // none.
+    none(&handle(&delivery("seer", ROOT_CAUSE, &["web"])));
+    let e = one(handle(&delivery("seer", ROOT_CAUSE, &[])));
+    assert_eq!(e.name, "seer.root_cause_completed");
+    assert_eq!(
+        e.subject,
+        "Sentry Seer found the root cause of issue 1170820242"
+    );
+    assert_eq!(
+        text(&e),
+        "Sentry Seer found the root cause of issue 1170820242\n\
+         Root cause: A `TypeError` is thrown in `sendWelcomeEmail` because `getUser` can return `null`, but the result is used without a null check.\n\
+         Repository: owner/repo\n\
+         Seer run: 12345"
+    );
+    assert_eq!(
+        e.faq,
+        faqs(&[
+            ("What is the issue id?", "1170820242"),
+            ("Which Seer run?", "12345")
+        ])
+    );
+    assert_eq!(e.dedup_key, "r-1");
+
+    let e = one(handle(&delivery("seer", SOLUTION, &[])));
+    assert_eq!(e.name, "seer.solution_completed");
+    assert_eq!(
+        text(&e),
+        "Sentry Seer proposed a fix for issue 1170820242\n\
+         Fix: Guard against a missing user in `sendWelcomeEmail` by returning early when `getUser` returns `null`.\n\
+         1. Add a null check\n\
+         2. Log the missing user\n\
+         Seer run: 12345"
+    );
+
+    let e = one(handle(&delivery("seer", PR_CREATED, &[])));
+    assert_eq!(e.name, "seer.pr_created");
+    assert_eq!(
+        e.subject,
+        "Sentry Seer opened pull requests for issue 1170820242"
+    );
+    assert_eq!(
+        text(&e),
+        "Sentry Seer opened pull requests for issue 1170820242\n\
+         Pull request: my-app https://github.com/owner/repo/pull/123\n\
+         Seer run: 12345"
+    );
+    assert_eq!(
+        e.faq,
+        faqs(&[
+            ("What is the issue id?", "1170820242"),
+            ("Which Seer run?", "12345"),
+            (
+                "Which pull requests?",
+                "https://github.com/owner/repo/pull/123"
+            ),
+        ])
+    );
+
+    let e = one(handle(&delivery("seer", STOPPED, &[])));
+    assert_eq!(e.name, "seer.stopped");
+    assert_eq!(
+        text(&e),
+        "Sentry Seer stopped early on issue 1170820242\n\
+         Reason: The DATABASE_URL environment variable isn't set in the runtime environment.\n\
+         Suggestion: Set DATABASE_URL in the deployment or runtime environment.\n\
+         Seer run: 12345"
+    );
+
+    let e = one(handle(&delivery("seer", ERRORED, &[])));
+    assert_eq!(e.name, "seer.errored");
+    assert_eq!(
+        text(&e),
+        "Sentry Seer failed on issue 1170820242\nReason: timeout\nSeer run: 12345"
+    );
+    let unknown = ERRORED.replace("\"timeout\"", "null");
+    assert!(text(&one(handle(&delivery("seer", unknown, &[])))).contains("\nReason: unknown\n"));
+
+    // A completed step without its result says nothing.
+    for (body, field) in [
+        (ROOT_CAUSE, "root_cause"),
+        (SOLUTION, "solution"),
+        (STOPPED, "stop"),
+    ] {
+        let mut body: Value = serde_json::from_str(body).unwrap();
+        body["data"][field] = json!(null);
+        none(&handle(&delivery("seer", body.to_string(), &[])));
+    }
+    // A PR without a link is not listed.
+    let bare = PR_CREATED.replace("\"https://github.com/owner/repo/pull/123\"", "\"\"");
+    let e = one(handle(&delivery("seer", bare, &[])));
+    assert_eq!(e.faq.len(), 2);
+    assert!(!text(&e).contains("Pull request"), "{}", text(&e));
+}
+
+#[test]
+fn unmapped_events_write_nothing() {
+    for action in [
+        "root_cause_started",
+        "solution_started",
+        "coding_started",
+        "coding_completed",
+        "pr_ready_for_review",
+        "pr_iteration_started",
+    ] {
+        let body = ROOT_CAUSE.replace("\"root_cause_completed\"", &format!("\"{action}\""));
+        none(&handle(&delivery("seer", body, &[])));
+    }
+    for (resource, body) in [
+        ("installation", ACTIVITY),
+        ("preprod_artifact", ROOT_CAUSE),
+        (
+            "activity_alert",
+            &COMMENT_UPDATED.replace("\"updated\"", "\"triggered\""),
+        ),
+        ("seer", ACTIVITY),
+        ("issue", &REGRESSED.replace("\"unresolved\"", "\"deleted\"")),
+    ] {
+        none(&handle(&delivery(resource, body, &[])));
+    }
+    let resolved = ACTIVITY.replace("\"triggered\"", "\"resolved\"");
+    none(&handle(&delivery("activity_alert", resolved, &[])));
+}
+
+#[test]
+fn unknown_fields_are_skipped() {
+    let body = json!({"action": "triggered", "data": {
+        "issue": {"shortId": "A-1", "project": {"slug": "web"}},
+        "activity": {"x": 1, "type": "t", "details": {"x": 1, "pull_requests": [{"repo_name": "linkless"}, {"x": 1, "url": "u"}]}},
+        "solution": {"x": 1, "steps": [{"x": 1}]},
+        "stop": {"x": 1},
+    }});
+    let e = one(handle(&delivery("activity_alert", body.to_string(), &[])));
+    // No alert, no repository name: neither is quoted empty.
+    assert!(
+        text(&e).starts_with("Sentry activity alert fired in web: t\n"),
+        "{}",
+        text(&e)
+    );
+    assert!(text(&e).ends_with("\nPull request: u"), "{}", text(&e));
+    // A pull request without a link is not listed.
+    assert!(!text(&e).contains("linkless"), "{}", text(&e));
+    assert!(e.faq.iter().all(|f| f.q != "Which alert rule?"));
+    let mut seer = body;
+    seer["action"] = json!("solution_completed");
+    assert_eq!(
+        text(&one(handle(&delivery("seer", seer.to_string(), &[])))),
+        "Sentry Seer proposed a fix for issue "
+    );
+    seer["action"] = json!("stopped");
+    one(handle(&delivery("seer", seer.to_string(), &[])));
+}
+
+#[test]
+fn fields_the_go_hook_skips_fail_nothing() {
+    // A regression whose fields of this hook's own have other shapes: the
+    // Go hook skips them, so the delivery is still taken, as `unresolved`.
+    let mut body: Value = serde_json::from_str(REGRESSED).unwrap();
+    body["data"]["issue"]["substatus"] = json!(5);
+    for (field, value) in [
+        ("activity", json!("a")),
+        ("alert", json!(1)),
+        ("root_cause", json!([])),
+        ("solution", json!(true)),
+        ("pull_requests", json!({})),
+        ("stop", json!("s")),
+        ("failure_reason", json!({})),
+    ] {
+        body["data"][field] = value;
+    }
+    let e = one(handle(&delivery("issue", body.to_string(), &[])));
+    assert_eq!(e.name, "issue.unresolved");
 }
