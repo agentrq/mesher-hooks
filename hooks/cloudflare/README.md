@@ -41,5 +41,7 @@ says to reject a request where that header is missing or is not the secret: the 
 One event per notification: the notification's `text`, its policy name, alert type, whether it
 started or ended (`alert_event`), when (`ts`), the account, and every field of its `data` as it
 comes (its shape differs by alert type, and Cloudflare documents it for a few types only). The
-subject is the notification's `text`. The dedup key is the alert type, `alert_correlation_id`,
-`alert_event` and `ts`, so a notification sent twice writes one event.
+subject is `Cloudflare <alert type>[ ended]: <text>`. The dedup key is the alert type,
+`alert_correlation_id`, `alert_event`, `ts` and a digest of `text`, so a notification sent twice
+writes one event and two notifications of one alert in the same second write two; without a
+correlation id or `ts` there is no key. The icon is Simple Icons' `cloudflare` (CC0), in `#F38020`.

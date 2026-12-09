@@ -43,7 +43,9 @@
 //! - <https://developers.cloudflare.com/api/resources/alerting/subresources/available_alerts/methods/list/>:
 //!   `http_alert_origin_error` is the **Origin Error Rate Alert**.
 
-use mesher_hook_sdk::{EventOut, HandleInput, Input, Manifest, Output, equal, svg_icon};
+use mesher_hook_sdk::{
+    EventOut, HandleInput, Input, Manifest, Output, equal, hmac_sha256_hex, svg_icon,
+};
 use serde_json::{Map, Value};
 
 /// The header that carries the destination's secret.
@@ -273,10 +275,18 @@ impl Alert {
                 .map(|(key, value)| format!("{key}: {}", line(value))),
         );
         let mut event = EventOut::new(name, Value::String(lines.join("\n"))).subject(&subject);
-        if !self.correlation.is_empty() {
+        if !self.correlation.is_empty() && !self.ts.is_empty() {
+            // Cloudflare sends no delivery id. One alert's notifications
+            // share a correlation id and may share a second (a Pages
+            // deployment started, then failed): what they say tells them
+            // apart, and a notification sent twice says the same.
             event = event.dedup_key(format!(
-                "{}/{}/{}/{}",
-                self.kind, self.correlation, self.state, self.ts
+                "{}/{}/{}/{}/{}",
+                self.kind,
+                self.correlation,
+                self.state,
+                self.ts,
+                digest(&self.text)
             ));
         }
         let health_check = self.kind == EVENTS[0].0;
@@ -330,6 +340,12 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = yoe + era * 400 + i64::from(month <= 2);
     (year, month, day)
+}
+
+/// A short digest of `text`, for a dedup key: its HMAC-SHA256 under an
+/// empty key, first 16 hex digits.
+fn digest(text: &str) -> String {
+    hmac_sha256_hex(b"", text.as_bytes())[..16].to_owned()
 }
 
 #[cfg(test)]

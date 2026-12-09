@@ -174,7 +174,10 @@ fn a_health_check_status_change() {
     );
     assert_eq!(
         event.dedup_key,
-        "health_check_status_notification/000eaa907ed24e78946d3a93adb2ae57/ALERT_STATE_EVENT_START/1136214245"
+        format!(
+            "health_check_status_notification/000eaa907ed24e78946d3a93adb2ae57/ALERT_STATE_EVENT_START/1136214245/{}",
+            digest("The description of my Cloudflare notification.")
+        )
     );
     assert_eq!(
         event.payload,
@@ -231,7 +234,10 @@ fn each_alert_type_it_reads_writes_its_event() {
         let event = one(send(body));
         assert_eq!(event.name, name);
         assert_eq!(event.subject, format!("Cloudflare {label} ended: Down."));
-        assert_eq!(event.dedup_key, format!("{kind}/string/{END}/1136214245"));
+        assert_eq!(
+            event.dedup_key,
+            format!("{kind}/string/{END}/1136214245/{}", digest("Down."))
+        );
         assert_eq!(
             event.payload,
             format!(
@@ -367,4 +373,25 @@ fn times_are_written_in_utc() {
     assert_eq!(rfc3339(1_136_214_245), "2006-01-02T15:04:05Z");
     assert_eq!(rfc3339(1_719_792_000), "2024-07-01T00:00:00Z");
     assert_eq!(rfc3339(951_782_400), "2000-02-29T00:00:00Z");
+}
+
+/// Two notifications of one alert in the same second are two events; the
+/// same notification sent twice is one; without `ts`, no key.
+#[test]
+fn the_key_tells_notifications_of_one_alert_apart() {
+    let key = |text: &str| {
+        one(send(changed(
+            SCHEMA,
+            &json!({"alert_type": "pages_event_alert", "text": text}),
+        )))
+        .dedup_key
+    };
+    assert_ne!(key("Deployment started"), key("Deployment failed"));
+    assert_eq!(key("Deployment failed"), key("Deployment failed"));
+    assert_eq!(digest("Down.").len(), 16);
+    let no_ts = changed(
+        SCHEMA,
+        &json!({"alert_type": "pages_event_alert", "ts": null}),
+    );
+    assert_eq!(one(send(no_ts)).dedup_key, "");
 }
