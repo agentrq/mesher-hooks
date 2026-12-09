@@ -62,7 +62,8 @@ pub fn manifest() -> Manifest {
         .input(
             Input::array(
                 "projects",
-                "Project slugs (empty is every project; Seer runs name none and are not narrowed)",
+                "Project slugs (empty is every project; Seer runs name none, so a registration \
+                 with projects takes none)",
                 InputType::String,
             )
             .placeholder("backend, web"),
@@ -130,7 +131,13 @@ pub fn handle(input: &HandleInput) -> Output {
     };
     let mut events = vec![event.dedup_key(id)];
     if let Some(event) = came_back(resource, &payload, &projects) {
-        let key = format!("{id}/{}", event.name);
+        // Without a Request-ID, `/issue.regressed` would be every such
+        // event's key, and the host would keep only the first.
+        let key = if id.is_empty() {
+            String::new()
+        } else {
+            format!("{id}/{}", event.name)
+        };
         events.push(event.dedup_key(key));
     }
     Output::accept(events)
@@ -236,7 +243,9 @@ fn to_event(resource: &str, p: &Payload, projects: &[&str]) -> Option<EventOut> 
     if resource == "activity_alert" && p.action == "triggered" {
         return activity_event(d, projects);
     }
-    if resource == "seer" {
+    // A Seer run names no project: a registration narrowed to some cannot
+    // tell it is one of theirs.
+    if resource == "seer" && projects.is_empty() {
         return seer_event(&p.action, d);
     }
     None
@@ -279,11 +288,14 @@ fn activity_event(d: &Data, projects: &[&str]) -> Option<EventOut> {
         (alert.title.as_str(), link.as_str())
     });
     let kind = &activity.kind;
+    let rule = if title.is_empty() {
+        String::new()
+    } else {
+        format!(" {}", quote::quote(title))
+    };
     let mut payload = format!(
-        "Sentry activity alert {} fired in {slug}: {kind}\nIssue {}: {}",
-        quote::quote(title),
-        issue.short_id,
-        issue.title
+        "Sentry activity alert{rule} fired in {slug}: {kind}\nIssue {}: {}",
+        issue.short_id, issue.title
     );
     let details = &activity.details;
     if !details.summary.is_empty() {
@@ -291,16 +303,21 @@ fn activity_event(d: &Data, projects: &[&str]) -> Option<EventOut> {
         payload.push_str(&cut(&details.summary));
     }
     for pr in details.pull_requests.as_slice() {
-        payload.extend(["\nPull request: ", &pr.repo_name, " ", &pr.url]);
+        if !pr.url.is_empty() {
+            let at = [pr.repo_name.as_str(), &pr.url].join(" ");
+            line(&mut payload, "Pull request: ", at.trim_start());
+        }
     }
     line(&mut payload, "", &issue.web_url);
     line(&mut payload, "Alert: ", link);
     let event = EventOut::new("activity_alert.triggered", Value::String(payload)).subject(
         &format!("Sentry {} {kind}: {}", issue.short_id, issue.title),
     );
-    let event = issue_faq(event, issue)
-        .faq("Which alert rule?", title)
-        .faq("What happened?", kind.as_str());
+    let mut event = issue_faq(event, issue);
+    if !title.is_empty() {
+        event = event.faq("Which alert rule?", title);
+    }
+    let event = event.faq("What happened?", kind.as_str());
     Some(event)
 }
 
@@ -326,11 +343,11 @@ fn seer_event(action: &str, d: &Data) -> Option<EventOut> {
         }
         "pr_created" => {
             for pr in d.pull_requests.as_slice() {
-                line(
-                    &mut lines,
-                    "Pull request: ",
-                    &format!("{} {}", pr.repo_name, pr.pull_request.pr_url),
-                );
+                let url = &pr.pull_request.pr_url;
+                if !url.is_empty() {
+                    let at = [pr.repo_name.as_str(), url].join(" ");
+                    line(&mut lines, "Pull request: ", at.trim_start());
+                }
             }
             "opened pull requests for"
         }

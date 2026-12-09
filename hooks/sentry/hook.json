@@ -52,7 +52,7 @@
     },
     {
       "name": "projects",
-      "label": "Project slugs (empty is every project; Seer runs name none and are not narrowed)",
+      "label": "Project slugs (empty is every project; Seer runs name none, so a registration with projects takes none)",
       "placeholder": "backend, web",
       "type": "array",
       "items": "string"

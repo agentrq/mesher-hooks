@@ -109,7 +109,7 @@ fn declares_its_inputs_and_events() {
             "description": "Issues, errors, issue, metric and activity alerts, comments and Seer runs. Checks Sentry-Hook-Signature.",
             "inputs": [
                 {"name": "clientSecret", "label": "Client secret of the Sentry integration", "type": "string", "secret": true, "fromProvider": true, "required": true},
-                {"name": "projects", "label": "Project slugs (empty is every project; Seer runs name none and are not narrowed)", "placeholder": "backend, web", "type": "array", "items": "string"},
+                {"name": "projects", "label": "Project slugs (empty is every project; Seer runs name none, so a registration with projects takes none)", "placeholder": "backend, web", "type": "array", "items": "string"},
             ],
             "events": [
                 {"name": "issue.created", "description": "A new issue was created"},
@@ -667,6 +667,14 @@ fn a_regression_is_also_unresolved() {
         all(handle(&delivery("issue", REGRESSED, &["python"]))).len(),
         2
     );
+    // No Request-ID: no key, rather than one every delivery shares.
+    let mut input = delivery("issue", REGRESSED, &[]);
+    input.request.headers.remove("request-id");
+    let keys: Vec<String> = all(handle(&input))
+        .into_iter()
+        .map(|e| e.dedup_key)
+        .collect();
+    assert_eq!(keys, ["", ""]);
 }
 
 #[test]
@@ -776,7 +784,7 @@ fn an_activity_alert() {
     );
     body["data"]["alert"] = json!(null);
     let e = one(handle(&delivery("activity_alert", body.to_string(), &[])));
-    assert!(text(&e).starts_with("Sentry activity alert \"\" fired in error-gen"));
+    assert!(text(&e).starts_with("Sentry activity alert fired in error-gen"));
     assert!(text(&e).ends_with("/issues/43/"));
     // No issue or no activity: nothing to say.
     body["data"]["activity"] = json!(null);
@@ -785,7 +793,10 @@ fn an_activity_alert() {
 
 #[test]
 fn seer_runs() {
-    let e = one(handle(&delivery("seer", ROOT_CAUSE, &["web"])));
+    // A Seer run names no project: a registration narrowed to some takes
+    // none.
+    none(&handle(&delivery("seer", ROOT_CAUSE, &["web"])));
+    let e = one(handle(&delivery("seer", ROOT_CAUSE, &[])));
     assert_eq!(e.name, "seer.root_cause_completed");
     assert_eq!(
         e.subject,
@@ -871,10 +882,11 @@ fn seer_runs() {
         body["data"][field] = json!(null);
         none(&handle(&delivery("seer", body.to_string(), &[])));
     }
-    // A PR without a link is listed by its repository only.
+    // A PR without a link is not listed.
     let bare = PR_CREATED.replace("\"https://github.com/owner/repo/pull/123\"", "\"\"");
     let e = one(handle(&delivery("seer", bare, &[])));
     assert_eq!(e.faq.len(), 2);
+    assert!(!text(&e).contains("Pull request"), "{}", text(&e));
 }
 
 #[test]
@@ -915,7 +927,14 @@ fn unknown_fields_are_skipped() {
         "stop": {"x": 1},
     }});
     let e = one(handle(&delivery("activity_alert", body.to_string(), &[])));
-    assert!(text(&e).ends_with("\nPull request:  u"), "{}", text(&e));
+    // No alert, no repository name: neither is quoted empty.
+    assert!(
+        text(&e).starts_with("Sentry activity alert fired in web: t\n"),
+        "{}",
+        text(&e)
+    );
+    assert!(text(&e).ends_with("\nPull request: u"), "{}", text(&e));
+    assert!(e.faq.iter().all(|f| f.q != "Which alert rule?"));
     let mut seer = body;
     seer["action"] = json!("solution_completed");
     assert_eq!(
