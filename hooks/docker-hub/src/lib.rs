@@ -17,7 +17,8 @@
 //! tag and who pushed it, with a subject and answers to the questions an
 //! agent asks first. A registration may watch some tags only. Docker Hub
 //! sends no delivery id: the dedup key is the repository, the tag and the
-//! push time, so a push posted twice fires once.
+//! push time, so a push posted twice fires once; a push with no time, or
+//! whose key would be over 255 bytes, has none.
 //!
 //! Docker's documentation:
 //! - <https://docs.docker.com/docker-hub/repos/manage/webhooks/>: creating
@@ -31,6 +32,10 @@ mod glob;
 
 /// The query parameter of the webhook's URL that carries the token.
 pub const TOKEN_PARAM: &str = "token";
+
+/// The longest dedup key a host takes, in bytes: it refuses the whole
+/// answer when a key is longer.
+const MAX_DEDUP_KEY: usize = 255;
 
 /// What the hook is.
 #[must_use]
@@ -166,9 +171,15 @@ impl Body {
                 lines.push(format!("{label}: {value}"));
             }
         }
-        let mut event = EventOut::new("image.pushed", Value::String(lines.join("\n")))
-            .subject(&head)
-            .dedup_key([repository.as_str(), &push.tag, &at].join("/"));
+        let mut event =
+            EventOut::new("image.pushed", Value::String(lines.join("\n"))).subject(&head);
+        // Without a push time two pushes of a tag would share a key; a
+        // repository name (up to 255 characters) and a tag can make it too
+        // long for the host.
+        let key = [repository.as_str(), &push.tag, &at].join("/");
+        if !at.is_empty() && key.len() <= MAX_DEDUP_KEY {
+            event = event.dedup_key(key);
+        }
         for (q, a) in [
             ("Which repository?", repository.as_str()),
             ("Which tag?", &push.tag),

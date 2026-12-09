@@ -200,7 +200,8 @@ fn a_bare_push_says_what_it_can() {
         event.payload,
         "Docker Hub: api:v1 pushed\nRepository: api\nTag: v1"
     );
-    assert_eq!(event.dedup_key, "api/v1/");
+    // No push time: no key, or two pushes of api:v1 would share one.
+    assert_eq!(event.dedup_key, "");
 
     let event = one(send(r#"{"push_data": {"tag": "v2"}}"#, &json!({})));
     assert_eq!(event.subject, "Docker Hub: tag v2 pushed");
@@ -214,6 +215,22 @@ fn a_bare_push_says_what_it_can() {
 
     let event = one(send(r#"{"push_data": {}}"#, &json!({})));
     assert_eq!(event.subject, "Docker Hub: an image pushed");
-    assert_eq!(event.dedup_key, "//");
+    assert_eq!(event.dedup_key, "");
     assert_eq!(event.faq, []);
+}
+
+#[test]
+fn a_key_too_long_for_the_host_is_left_out() {
+    let push = |name: &str| {
+        json!({
+            "repository": { "repo_name": name },
+            "push_data": { "tag": "v1", "pushed_at": 1_417_566_161 }
+        })
+        .to_string()
+    };
+    // `<repository>/v1/1417566161` is 14 bytes more than the repository.
+    let event = one(send(&push(&"r".repeat(255 - 14)), &json!({})));
+    assert_eq!(event.dedup_key.len(), 255);
+    let event = one(send(&push(&"r".repeat(255 - 13)), &json!({})));
+    assert_eq!(event.dedup_key, "");
 }

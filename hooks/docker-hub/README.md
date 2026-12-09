@@ -38,5 +38,6 @@ member with admin permissions on the repository can create webhooks.
 | any push (`push_data`) | `image.pushed`: the repository (`repository.repo_name`), the tag, the pusher and the push time |
 
 A body without `push_data` writes nothing. Docker Hub sends no delivery id, so the dedup key is
-the repository, the tag and `push_data.pushed_at`. The `callback_url` field is legacy (Docker: "no
+the repository, the tag and `push_data.pushed_at` (none without a push time, or when it would be
+over the host's 255 bytes). The `callback_url` field is legacy (Docker: "no
 longer supported") and the hook does not read it.
