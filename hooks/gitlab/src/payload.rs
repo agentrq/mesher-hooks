@@ -190,6 +190,10 @@ pub(crate) struct Reviewer {
     /// Whether the review was asked again, in `changes.reviewers`.
     #[serde(deserialize_with = "nullable")]
     pub(crate) re_requested: bool,
+    /// The review's state: `unreviewed`, `review_started`, `reviewed`,
+    /// `requested_changes`, `approved` or `unapproved`.
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) state: String,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -298,4 +302,142 @@ pub(crate) struct Release {
     pub(crate) project: Project,
     #[serde(deserialize_with = "nullable")]
     pub(crate) commit: Commit,
+}
+
+/// `Note Hook`: a comment.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Note {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) user: User,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) project: Project,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) object_attributes: NoteAttributes,
+    /// The merge request commented on, for `noteable_type` `MergeRequest`.
+    pub(crate) merge_request: Option<NoteMergeRequest>,
+    /// The issue commented on, for `noteable_type` `Issue`.
+    pub(crate) issue: Option<NoteIssue>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct NoteAttributes {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) note: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) noteable_type: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) url: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) action: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct NoteMergeRequest {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) iid: i64,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) title: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) source_branch: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) target_branch: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct NoteIssue {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) iid: i64,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) title: String,
+}
+
+/// `Deployment Hook`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Deployment {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) status: String,
+    #[serde(rename = "deployment_id", deserialize_with = "nullable")]
+    pub(crate) id: i64,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) deployable_url: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) environment: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) environment_external_url: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) short_sha: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) commit_url: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) commit_title: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) user: User,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) project: Project,
+}
+
+/// `Tag Push Hook`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct TagPush {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) r#ref: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) before: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) after: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) message: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) user_name: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) user_username: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) project: Project,
+}
+
+/// `Vulnerability Hook`. It names no user, and its project only by id.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Vulnerability {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) object_attributes: VulnerabilityAttributes,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct VulnerabilityAttributes {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) url: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) title: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) state: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) severity: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) report_type: String,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) location: Location,
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) identifiers: Vec<Identifier>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Location {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) file: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub(crate) struct Identifier {
+    #[serde(deserialize_with = "nullable")]
+    pub(crate) name: String,
 }

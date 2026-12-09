@@ -1,8 +1,8 @@
 {
   "abiVersion": 1,
   "name": "gitlab",
-  "version": "1.0.1",
-  "description": "Pipelines, failed jobs, merge requests, issues, releases and pushes. Checks webhook-signature (signing token) or X-Gitlab-Token (secret token).",
+  "version": "1.1.0",
+  "description": "Pipelines, failed jobs, merge requests and reviews, issues, comments, deployments, releases, tags, pushes and vulnerabilities. Checks webhook-signature (signing token) or X-Gitlab-Token (secret token).",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
@@ -22,7 +22,19 @@
         "input": "token"
       },
       {
-        "text": "Tick the triggers it reads: push, work item (issue), merge request, job, pipeline and release events."
+        "text": "In the **Trigger** section, select the events it reads (named as on GitLab's webhook events page).",
+        "events": [
+          "Push event",
+          "Tag event",
+          "Comment event",
+          "Work item event",
+          "Merge request event",
+          "Job event",
+          "Pipeline event",
+          "Deployment event",
+          "Release event",
+          "Vulnerability event"
+        ]
       },
       {
         "text": "Leave **Custom webhook template** empty: the hook reads GitLab's own payloads. Then select **Add webhook**."
@@ -47,7 +59,7 @@
     },
     {
       "name": "branches",
-      "label": "Branches, as globs such as release/* (empty is every branch)",
+      "label": "Branches, as globs such as release/*: pushed to, run on, or targeted by a merge request (empty is every branch; tags, deployments and vulnerabilities name none and always pass)",
       "placeholder": "main, release/*",
       "type": "array",
       "items": "string"
@@ -61,7 +73,7 @@
     },
     {
       "name": "users",
-      "label": "Who acted, as GitLab usernames: who opened, labeled, pushed or ran it (empty is anyone; releases carry no user)",
+      "label": "Who acted, as GitLab usernames: who opened, labeled, merged, closed, approved, reviewed, commented, pushed, tagged, deployed or ran it (empty is anyone; releases and vulnerabilities carry no user)",
       "placeholder": "jsmith",
       "type": "array",
       "items": "string"
@@ -103,6 +115,54 @@
     {
       "name": "push",
       "description": "Commits were pushed to a branch"
+    },
+    {
+      "name": "pr.merged",
+      "description": "A merge request was merged"
+    },
+    {
+      "name": "pr.closed",
+      "description": "A merge request was closed without being merged"
+    },
+    {
+      "name": "pr.approved",
+      "description": "A user approved a merge request"
+    },
+    {
+      "name": "pr.changes_requested",
+      "description": "A reviewer requested changes on a merge request"
+    },
+    {
+      "name": "pr.commented",
+      "description": "A merge request was commented on"
+    },
+    {
+      "name": "issue.closed",
+      "description": "An issue was closed"
+    },
+    {
+      "name": "issue.reopened",
+      "description": "An issue was reopened"
+    },
+    {
+      "name": "issue.commented",
+      "description": "An issue was commented on"
+    },
+    {
+      "name": "deploy.succeeded",
+      "description": "A deployment succeeded"
+    },
+    {
+      "name": "deploy.failed",
+      "description": "A deployment failed"
+    },
+    {
+      "name": "tag.created",
+      "description": "A tag was pushed"
+    },
+    {
+      "name": "security.alert",
+      "description": "A vulnerability was detected or confirmed"
     }
   ]
 }
