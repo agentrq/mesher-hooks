@@ -922,7 +922,7 @@ fn unmapped_events_write_nothing() {
 fn unknown_fields_are_skipped() {
     let body = json!({"action": "triggered", "data": {
         "issue": {"shortId": "A-1", "project": {"slug": "web"}},
-        "activity": {"x": 1, "type": "t", "details": {"x": 1, "pull_requests": [{"x": 1, "url": "u"}]}},
+        "activity": {"x": 1, "type": "t", "details": {"x": 1, "pull_requests": [{"repo_name": "linkless"}, {"x": 1, "url": "u"}]}},
         "solution": {"x": 1, "steps": [{"x": 1}]},
         "stop": {"x": 1},
     }});
@@ -934,6 +934,8 @@ fn unknown_fields_are_skipped() {
         text(&e)
     );
     assert!(text(&e).ends_with("\nPull request: u"), "{}", text(&e));
+    // A pull request without a link is not listed.
+    assert!(!text(&e).contains("linkless"), "{}", text(&e));
     assert!(e.faq.iter().all(|f| f.q != "Which alert rule?"));
     let mut seer = body;
     seer["action"] = json!("solution_completed");
