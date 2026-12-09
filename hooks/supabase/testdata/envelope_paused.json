@@ -1,0 +1,11 @@
+{
+  "id": "01941e0e-e04e-7e43-b8e5-c4d79862b8df",
+  "type": "v1.project.paused",
+  "timestamp": "2025-01-01T12:00:00.000Z",
+  "payload": {
+    "organization_slug": "my-org",
+    "project_ref": "abcdefghijklmnoprstu",
+    "reason": "inactivity",
+    "actor": null
+  }
+}

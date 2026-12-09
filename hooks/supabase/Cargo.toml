@@ -1,0 +1,26 @@
+[package]
+name = "mesher-hook-supabase"
+description = "The Supabase Platform Webhooks hook: checks webhook-signature (Standard Webhooks) and writes project, preview branch and leaked secret events an agent can act on."
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+hmac.workspace = true
+mesher-hook-sdk.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[[bin]]
+name = "supabase"
+path = "src/main.rs"
+
+[dev-dependencies]
+hook-file.workspace = true

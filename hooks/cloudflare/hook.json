@@ -1,0 +1,105 @@
+{
+  "abiVersion": 1,
+  "name": "cloudflare",
+  "version": "1.0.0",
+  "description": "Health checks, origin error rates, load balancer and tunnel health, Pages deployments and Cloudflare incidents. Checks cf-webhook-auth.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Cloudflare",
+    "docs": "https://developers.cloudflare.com/notifications/get-started/configure-webhooks/",
+    "steps": [
+      {
+        "text": "In the Cloudflare dashboard, go to **Alerts** > **Destinations**, and in the **Webhooks** card select **Create**."
+      },
+      {
+        "text": "Give the webhook a name, say `mesher`."
+      },
+      {
+        "text": "Paste the hook URL in the **URL** field.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Enter the hook's secret as **Secret**, then select **Save and Test**.",
+        "input": "secret"
+      },
+      {
+        "text": "Go to **Alerts** > **Platform Notifications** and select **Create a Notification** for each of these notification types an agent should get (Project updates is under Pages, Incident Alerts under Cloudflare Status); add the webhook as its delivery destination and select **Create**. In Project updates, choose only **Deployment failed** to hear only of failed deployments.",
+        "events": [
+          {
+            "name": "Health Checks status notification",
+            "sends": [
+              "health_check.changed"
+            ]
+          },
+          {
+            "name": "Origin Error Rate Alert",
+            "sends": [
+              "origin.error_rate_high"
+            ]
+          },
+          {
+            "name": "Load Balancing Health Alert",
+            "sends": [
+              "load_balancer.health_changed"
+            ]
+          },
+          {
+            "name": "Tunnel Health Alert",
+            "sends": [
+              "tunnel.health_changed"
+            ]
+          },
+          {
+            "name": "Project updates",
+            "sends": [
+              "pages.project_updated"
+            ]
+          },
+          {
+            "name": "Incident Alerts",
+            "sends": [
+              "cloudflare.incident_updated"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "secret",
+      "label": "Secret: the webhook destination's Secret",
+      "type": "string",
+      "secret": true,
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "name": "health_check.changed",
+      "description": "A health check found an origin healthy or unhealthy"
+    },
+    {
+      "name": "origin.error_rate_high",
+      "description": "A zone's origin answers with elevated 5xx errors"
+    },
+    {
+      "name": "load_balancer.health_changed",
+      "description": "A load balancing pool or origin became healthy or unhealthy"
+    },
+    {
+      "name": "tunnel.health_changed",
+      "description": "A Cloudflare Tunnel's health status changed"
+    },
+    {
+      "name": "pages.project_updated",
+      "description": "A Pages deployment started, failed or succeeded"
+    },
+    {
+      "name": "cloudflare.incident_updated",
+      "description": "A Cloudflare incident was created, updated or resolved"
+    }
+  ]
+}

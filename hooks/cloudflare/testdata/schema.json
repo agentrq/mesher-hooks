@@ -1,0 +1,12 @@
+{
+	"name": "string",
+	"text": "string",
+	"data": {},
+	"ts": 1136214245,
+	"account_id": "string",
+	"policy_id": "string",
+	"policy_name": "string",
+	"alert_type": "string",
+	"alert_correlation_id": "string",
+	"alert_event": "string"
+}
