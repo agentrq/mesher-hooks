@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-# Built into mesher.sh (the `hooks` submodule), so not in mesher-hooks.json.
 publish.workspace = true
 
 [lints]

@@ -127,9 +127,9 @@ with `hook-file.workspace = true` under `[dev-dependencies]`. To write the file,
 (`cargo run -q -p mesher-hook-<name> --bin <name> -- manifest`), swap its `icon` for the file name
 and add `group` and `category`; on a mismatch the test prints what the file should hold.
 [`crates/hook-file`](crates/hook-file) also fails when a hook under `hooks/` has no `hook.json` or
-no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list every hook's
-`hook.json` (but those built into mesher.sh) in path order (add one line, `{ "manifest": "hooks/<name>/hook.json" }`; the test prints
-the whole file it expects).
+no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list, in path order, the
+`hook.json` of every hook except those built into mesher.sh (add one line,
+`{ "manifest": "hooks/<name>/hook.json" }`; the test prints the whole file it expects).
 
 A `hook.json` may also say how to set the vendor up, for a host to show next to the hook's URL:
 `setup`, with the vendor's name, the `https` link to its webhook documentation and 1 to 12 steps.
