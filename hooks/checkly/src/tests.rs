@@ -144,6 +144,35 @@ fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
 }
 
+/// Checkly sends a recovery from degraded (`ALERT_DEGRADED_RECOVERY`, which
+/// writes `check.recovered`) only to a channel that has **a check degrades**
+/// selected too: "Degraded recoveries (`ALERT_DEGRADED_RECOVERY`) also need
+/// **Degradation** selected"
+/// (<https://www.checklyhq.com/docs/communicate/alerts/overview/>). So that
+/// box sends `check.recovered` as well, and a host keeps it ticked for a
+/// route of `check.recovered`.
+#[test]
+fn the_degrades_box_also_sends_a_recovery_from_degraded() {
+    let file: Value = serde_json::from_str(include_str!("../hook.json")).unwrap();
+    let sends = |name: &str| {
+        file["setup"]["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|step| step["events"].as_array())
+            .flatten()
+            .find(|tick| tick["name"] == name)
+            .map(|tick| tick["sends"].clone())
+    };
+    assert_eq!(
+        sends("a check degrades"),
+        Some(json!(["check.degraded", "check.recovered"]))
+    );
+    assert_eq!(sends("a check recovers"), Some(json!(["check.recovered"])));
+    let recovered = one(send(&of_type(API, "ALERT_DEGRADED_RECOVERY"), &json!({})));
+    assert_eq!(recovered.name, "check.recovered");
+}
+
 #[test]
 fn hook_json_setup_shows_exactly_the_payload_template() {
     assert_eq!(

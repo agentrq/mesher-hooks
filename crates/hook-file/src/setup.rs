@@ -37,10 +37,11 @@
 //!   events ticking it makes the vendor send, so a host can say which boxes
 //!   the events a person routes need. A name alone says nothing about what
 //!   the box sends: left so where the vendor's documentation does not say.
-//! - `sendsUnticked` (on `setup`): the hook's events the vendor sends with
-//!   no box of these steps ticked, such as those an alert rule sends. Once
-//!   any box says what it sends, every event of the hook is sent by a box
-//!   or named here, and none is both.
+//! - `sendsUnticked` (on `setup`): the hook's events no box of these steps
+//!   sends: the vendor sends them from another of its settings, such as an
+//!   alert rule or another kind of webhook, which a step's text says (not
+//!   with nothing set up). Once any box says what it sends, every event of
+//!   the hook is sent by a box or named here, and none is both.
 //! - `input`: the step yields that input's value; the host shows it there.
 //! - `template` (at most [`MAX_TEMPLATE`] bytes) and its `language`: a body
 //!   to paste, shown as code with Copy.

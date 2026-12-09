@@ -44,7 +44,8 @@
           {
             "name": "a check degrades",
             "sends": [
-              "check.degraded"
+              "check.degraded",
+              "check.recovered"
             ]
           },
           {

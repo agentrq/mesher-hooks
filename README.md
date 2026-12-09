@@ -164,11 +164,12 @@ Each box to tick in `events` may also say which of the hook's events it makes th
 host can tell the person which boxes the events they route need, and which they ticked for nothing:
 `{ "name": "Issues", "sends": ["issue.created", "issue.deleted"] }` instead of `"Issues"`. A plain
 name stays valid, and is what a box keeps when the vendor's documentation does not say what it
-sends. `setup.sendsUnticked` names the hook's events the vendor sends with none of these boxes
-ticked, from another of its settings (a Sentry alert rule, a Jira Automation rule). Once any box
-says what it sends, every event of the hook is sent by a box or named in `sendsUnticked`, never
-both, and no step names a box twice. A host older than this field shows no `setup` for a hook that
-uses it (it still lists and installs the hook).
+sends. `setup.sendsUnticked` names the hook's events that no box of these steps sends: the vendor
+sends them from another of its settings (a Sentry alert rule, a Jira Automation rule, the box of a
+Vercel integration's own webhook), which a step's text says. A host says so, never that they come
+with nothing set up. Once any box says what it sends, every event of the hook is sent by a box or
+named in `sendsUnticked`, never both, and no step names a box twice. A host older than this field
+shows no `setup` for a hook that uses it (it still lists and installs the hook).
 
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an
