@@ -41,11 +41,14 @@ An entry lists its actions in `accesses`, each on a resource. The hook reads the
 | `createFlag` | `flag.created` |
 | `deleteFlag` | `flag.deleted` |
 | `updateOn` | `flag.turned_on` or `flag.turned_off`; `flag.toggled` when the entry does not say which |
-| `updateRules`, `updateTargets`, `updateFallthrough`, `updateOffVariation`, `updatePrerequisites` | `flag.targeting_changed` |
+| `updateRules`, `updateTargets`, `updateExpiringTargets`, `updateFallthrough`, `updateOffVariation`, `updatePrerequisites` | `flag.targeting_changed` |
 | `createApprovalRequest` | `approval.requested` |
 
 Whether `updateOn` turned the flag on or off comes from the entry's `currentVersion` (the flag's
 `environments.<environment>.on`) when it has one, else from its `titleVerb` ("turned on the flag").
 Any other change is accepted and writes nothing. Each event names the flag, project, environment
-and who made the change. The dedup key is the entry's `_id`, the event and the resource:
-LaunchDarkly retries a failed delivery once.
+and who made the change; creating or deleting a flag affects every environment of its project, so
+those name no environment and count once per flag. The flag's name is the entry's `name` when the
+entry's `kind` is `flag`, else its key. The dedup key is the entry's `_id`, the event and the
+resource (none when that would be over the host's 255 bytes): LaunchDarkly retries a failed delivery
+once.

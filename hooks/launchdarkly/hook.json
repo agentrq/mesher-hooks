@@ -63,7 +63,7 @@
     },
     {
       "name": "flag.targeting_changed",
-      "description": "A feature flag's rules, targets, default or off variation, or prerequisites changed"
+      "description": "A feature flag's rules, targets, expiring targets, default or off variation, or prerequisites changed"
     },
     {
       "name": "approval.requested",
