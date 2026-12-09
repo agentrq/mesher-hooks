@@ -14,7 +14,7 @@
         "text": "In the project, open **Settings › Notifications › Webhook**."
       },
       {
-        "text": "Enter this as the URL with the hook's token right after `auth=`, and enable the integration.",
+        "text": "Enter this as the URL with the hook's token right after `auth=` (a token of letters and digits: the URL carries it as is), and enable the integration.",
         "copy": "{{url}}&auth=",
         "input": "token"
       },
@@ -71,7 +71,7 @@
   "inputs": [
     {
       "name": "token",
-      "label": "Token: the webhook URL in Rollbar is the hook URL ending with &auth=<token>",
+      "label": "Token (letters and digits only): the webhook URL in Rollbar is the hook URL ending with &auth=<token>",
       "type": "string",
       "secret": true,
       "required": true

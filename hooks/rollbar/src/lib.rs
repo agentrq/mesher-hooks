@@ -88,6 +88,13 @@ const EVENTS: [(&str, &str, &str); 7] = [
     ("deploy", "deploy.reported", "A deploy was reported"),
 ];
 
+/// The most of a free text (an exception, a message) an event carries:
+/// Rollbar takes reports up to 1 MB, and a host refuses an event whose
+/// payload and FAQ pass 64 KiB.
+const MAX_TEXT: usize = 4 << 10;
+/// What a text that was cut ends with.
+const CUT: &str = "\n… (cut; the rest is in Rollbar)";
+
 /// What the hook is.
 #[must_use]
 pub fn manifest() -> Manifest {
@@ -99,7 +106,7 @@ pub fn manifest() -> Manifest {
         .input(
             Input::string(
                 "token",
-                "Token: the webhook URL in Rollbar is the hook URL ending with &auth=<token>",
+                "Token (letters and digits only): the webhook URL in Rollbar is the hook URL ending with &auth=<token>",
             )
             .secret()
             .required(),
@@ -206,7 +213,7 @@ fn item_events(
         _ => String::new(),
     };
     let exception = exception(item);
-    let message = text(item, "/last_occurrence/body/message/body");
+    let message = cut(text(item, "/last_occurrence/body/message/body"));
     let url = text(data, "/url");
     let mut payload = what.clone();
     for (label, value) in [
@@ -216,29 +223,14 @@ fn item_events(
         ("Occurrences", total.as_str()),
         ("Rate", rate.as_str()),
         ("Exception", exception.as_str()),
-        ("Message", message),
+        ("Message", message.as_str()),
         ("URL", url),
     ] {
         if !value.is_empty() {
             payload.extend(["\n", label, ": ", value]);
         }
     }
-    let key = match rollbar_event {
-        "new_item" => format!("{rollbar_event}/{id}"),
-        "exp_repeat_item" => format!("{rollbar_event}/{id}/{occurrences}"),
-        "item_velocity" => format!(
-            "{rollbar_event}/{id}/{}",
-            scalar(item, "/last_occurrence_id")
-        ),
-        // Resolved, reopened, reactivated: each time anew.
-        _ => format!(
-            "{rollbar_event}/{id}/{}/{}/{}/{}",
-            scalar(item, "/last_activated_timestamp"),
-            scalar(item, "/last_resolved_timestamp"),
-            scalar(item, "/last_muted_timestamp"),
-            scalar(item, "/activating_occurrence_id"),
-        ),
-    };
+    let key = item_key(rollbar_event, &id, data, item);
     let project = scalar(item, "/project_id");
     let mut faq = Vec::new();
     for (q, a) in [
@@ -276,6 +268,30 @@ fn item_events(
             event
         })
         .collect()
+}
+
+/// The dedup key of an item's notification, from the fields that change
+/// when the same thing happens again.
+fn item_key(rollbar_event: &str, id: &str, data: &Value, item: &Value) -> String {
+    match rollbar_event {
+        "new_item" => format!("{rollbar_event}/{id}"),
+        "exp_repeat_item" => format!("{rollbar_event}/{id}/{}", scalar(data, "/occurrences")),
+        // Each High occurrence rate rule the occurrence passed.
+        "item_velocity" => format!(
+            "{rollbar_event}/{id}/{}/{}/{}",
+            scalar(item, "/last_occurrence_id"),
+            scalar(data, "/trigger/threshold"),
+            scalar(data, "/trigger/window_size"),
+        ),
+        // Resolved, reopened, reactivated: each time anew.
+        _ => format!(
+            "{rollbar_event}/{id}/{}/{}/{}/{}",
+            scalar(item, "/last_activated_timestamp"),
+            scalar(item, "/last_resolved_timestamp"),
+            scalar(item, "/last_muted_timestamp"),
+            scalar(item, "/activating_occurrence_id"),
+        ),
+    }
 }
 
 /// The event of a deploy's notification, if its environment is watched.
@@ -324,15 +340,29 @@ fn deploy_event(input: &HandleInput, deploy: &Value) -> Option<EventOut> {
     Some(event)
 }
 
-/// The last occurrence's exception, as `class: message`.
+/// The last occurrence's exception, as `class: message`, cut to
+/// [`MAX_TEXT`].
 fn exception(item: &Value) -> String {
     let class = text(item, "/last_occurrence/body/trace/exception/class");
     let message = text(item, "/last_occurrence/body/trace/exception/message");
-    match (class, message) {
+    cut(&match (class, message) {
         ("", message) => message.to_owned(),
         (class, "") => class.to_owned(),
         (class, message) => format!("{class}: {message}"),
+    })
+}
+
+/// `text`, or its first [`MAX_TEXT`] bytes (on a character boundary) and
+/// [`CUT`].
+fn cut(text: &str) -> String {
+    if text.len() <= MAX_TEXT {
+        return text.to_owned();
     }
+    let mut end = MAX_TEXT;
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}{CUT}", &text[..end])
 }
 
 /// The first of `pointers` in `value` that is a non-empty string (a

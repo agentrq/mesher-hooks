@@ -240,7 +240,7 @@ fn the_docs_high_occurrence_rate_is_a_spiking_issue() {
     );
     assert_eq!(
         event.dedup_key,
-        "item_velocity/272716944/481777744/issue.spiking"
+        "item_velocity/272716944/481777744/100/300/issue.spiking"
     );
 }
 
@@ -468,4 +468,34 @@ fn reads_strings_and_numbers_as_text() {
     assert_eq!(scalar(&value, "/z"), "");
     assert_eq!(scalar(&value, "/o"), "");
     assert_eq!(scalar(&value, "/missing"), "");
+}
+
+/// A long exception or message is cut, so the event stays well under the
+/// host's 64 KiB; one that fits is whole.
+#[test]
+fn long_texts_are_cut() {
+    let mut body: Value = serde_json::from_str(DOCS_ITEM_VELOCITY).unwrap();
+    let long = format!("{}é", "x".repeat(MAX_TEXT - 1));
+    body["data"]["item"]["last_occurrence"]["body"] =
+        json!({"trace": {"exception": {"message": long}}});
+    let event = one(delivered(&body.to_string()));
+    let cut = format!("{}{CUT}", "x".repeat(MAX_TEXT - 1));
+    assert!(text(&event).contains(&format!("Exception: {cut}")));
+    body["data"]["item"]["last_occurrence"]["body"] = json!({"message": {"body": long}});
+    assert!(text(&one(delivered(&body.to_string()))).contains(&format!("Message: {cut}")));
+    let fits = "y".repeat(MAX_TEXT);
+    body["data"]["item"]["last_occurrence"]["body"] = json!({"message": {"body": fits}});
+    assert!(text(&one(delivered(&body.to_string()))).contains(&format!("Message: {fits}\n")));
+}
+
+/// Two High occurrence rate rules passed by one occurrence are two events.
+#[test]
+fn each_rate_rule_has_its_own_key() {
+    let mut body: Value = serde_json::from_str(DOCS_ITEM_VELOCITY).unwrap();
+    body["data"]["trigger"] =
+        json!({"window_size": 60, "window_size_description": "1 minute", "threshold": 10});
+    assert_eq!(
+        one(delivered(&body.to_string())).dedup_key,
+        "item_velocity/272716944/481777744/10/60/issue.spiking"
+    );
 }

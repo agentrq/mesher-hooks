@@ -7,7 +7,8 @@ reactivated, resolved, at a high occurrence rate or at its 10th, 100th,
 
 ## Setting it up
 
-1. Register the hook in mesher with a `token` (generate one) and copy its URL.
+1. Register the hook in mesher with a `token` of letters and digits (generate one: the URL
+   carries it as is, so `+`, `%`, `&` or `#` would not match) and copy its URL.
 2. In Rollbar, open the project's **Settings → Notifications → Webhook**.
 3. Enter the hook's URL ending with `&auth=<token>` as the URL, and enable
    the integration.
@@ -34,3 +35,6 @@ its token. A rule set to XML is refused too, with a reason saying so.
 
 Rollbar's docs name no delivery id, so each event's dedup key is made of the
 item's or deploy's fields that change when the same thing happens again.
+A high occurrence rate's key also holds its rule (`trigger.threshold` and
+`trigger.window_size`), so two rules passed by one occurrence are two events.
+A long exception or message is cut to 4 KiB in the event.
