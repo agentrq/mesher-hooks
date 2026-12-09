@@ -1,0 +1,31 @@
+{
+	"account_id": "9035f53656c247e895c5a6939ae8a0e0",
+	"alert_correlation_id": "000eaa907ed24e78946d3a93adb2ae57",
+	"alert_event": "ALERT_STATE_EVENT_START",
+	"alert_type": "advanced_ddos_attack_l7_alert",
+	"data": {
+		"account_name": "string",
+		"account_tag": "string",
+		"action": "string",
+		"attack_id": "string",
+		"attack_type": "string",
+		"dashboard_link": "string",
+		"max_rate": "string",
+		"mitigation": "string",
+		"requests_per_second": 0,
+		"rule_description": "string",
+		"rule_id": "string",
+		"rule_link": "string",
+		"ruleset_id": "string",
+		"ruleset_override_id": "string",
+		"start_time": "2006-01-02T15:04:05Z",
+		"target_hostname": "string",
+		"zone_name": "string",
+		"zone_tag": "string"
+	},
+	"name": "Example Cloudflare Notification",
+	"policy_id": "749b911ea5d04344a58e45edd099b328",
+	"policy_name": "Example Cloudflare Notification",
+	"text": "The description of my Cloudflare notification.",
+	"ts": 1136214245
+}
