@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-buildkite"
 description = "The Buildkite pipelines webhook hook: checks X-Buildkite-Signature or X-Buildkite-Token and writes build passed, failed and canceled and job failed events an agent can act on."
-version = "1.0.1"
+version = "1.0.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

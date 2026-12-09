@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "betterstack",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Incidents: started, acknowledged, resolved (a monitor or heartbeat down or up). Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",
@@ -20,9 +20,24 @@
       {
         "text": "Under **Events**, turn these on; leave comments off.",
         "events": [
-          "started",
-          "acknowledged",
-          "resolved",
+          {
+            "name": "started",
+            "sends": [
+              "incident.started"
+            ]
+          },
+          {
+            "name": "acknowledged",
+            "sends": [
+              "incident.acknowledged"
+            ]
+          },
+          {
+            "name": "resolved",
+            "sends": [
+              "incident.resolved"
+            ]
+          },
           "reopened"
         ]
       },

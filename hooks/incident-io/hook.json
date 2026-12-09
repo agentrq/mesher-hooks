@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "incident-io",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Incidents created, changing status and resolved, and follow-ups created. Checks webhook-signature (Svix).",
   "group": "software",
   "category": "developer-tools",
@@ -17,11 +17,37 @@
       {
         "text": "Subscribe it to these event types.",
         "events": [
-          "public_incident.incident_created_v2",
-          "private_incident.incident_created_v2",
-          "public_incident.incident_status_updated_v2",
-          "public_incident.follow_up_created_v2",
-          "private_incident.follow_up_created_v2"
+          {
+            "name": "public_incident.incident_created_v2",
+            "sends": [
+              "incident.created"
+            ]
+          },
+          {
+            "name": "private_incident.incident_created_v2",
+            "sends": [
+              "incident.created"
+            ]
+          },
+          {
+            "name": "public_incident.incident_status_updated_v2",
+            "sends": [
+              "incident.status_changed",
+              "incident.resolved"
+            ]
+          },
+          {
+            "name": "public_incident.follow_up_created_v2",
+            "sends": [
+              "follow_up.created"
+            ]
+          },
+          {
+            "name": "private_incident.follow_up_created_v2",
+            "sends": [
+              "follow_up.created"
+            ]
+          }
         ]
       },
       {

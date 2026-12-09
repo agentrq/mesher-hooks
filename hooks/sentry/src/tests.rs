@@ -105,7 +105,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "sentry", "version": "1.2.0", "icon": null,
+            "abiVersion": 1, "name": "sentry", "version": "1.2.1", "icon": null,
             "description": "Issues, errors, issue, metric and activity alerts, comments and Seer runs. Checks Sentry-Hook-Signature.",
             "inputs": [
                 {"name": "clientSecret", "label": "Client secret of the Sentry integration", "type": "string", "secret": true, "fromProvider": true, "required": true},

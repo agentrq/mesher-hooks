@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "sentry",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Issues, errors, issue, metric and activity alerts, comments and Seer runs. Checks Sentry-Hook-Signature.",
   "group": "software",
   "category": "developer-tools",
@@ -26,10 +26,41 @@
       {
         "text": "Under **Webhooks**, tick these.",
         "events": [
-          "Issues: Created, Resolved, Assigned, Archived, Unresolved",
-          "Errors: Created",
-          "Comments: Created, Edited",
-          "Seer: Root cause completed, Solution completed, PR created, Stopped, Errored"
+          {
+            "name": "Issues: Created, Resolved, Assigned, Archived, Unresolved",
+            "sends": [
+              "issue.created",
+              "issue.unresolved",
+              "issue.regressed",
+              "issue.escalating",
+              "issue.assigned",
+              "issue.resolved",
+              "issue.archived"
+            ]
+          },
+          {
+            "name": "Errors: Created",
+            "sends": [
+              "error.created"
+            ]
+          },
+          {
+            "name": "Comments: Created, Edited",
+            "sends": [
+              "comment.created",
+              "comment.updated"
+            ]
+          },
+          {
+            "name": "Seer: Root cause completed, Solution completed, PR created, Stopped, Errored",
+            "sends": [
+              "seer.root_cause_completed",
+              "seer.solution_completed",
+              "seer.pr_created",
+              "seer.stopped",
+              "seer.errored"
+            ]
+          }
         ]
       },
       {
@@ -39,6 +70,13 @@
         "text": "Paste the integration's **Client Secret**, under **Credentials**: it is shown only briefly after the integration is created.",
         "input": "clientSecret"
       }
+    ],
+    "sendsUnticked": [
+      "alert.triggered",
+      "metric_alert.critical",
+      "metric_alert.warning",
+      "metric_alert.resolved",
+      "activity_alert.triggered"
     ]
   },
   "inputs": [

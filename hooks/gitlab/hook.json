@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "gitlab",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Pipelines, failed jobs, merge requests and reviews, issues, comments, deployments, releases, tags, pushes and vulnerabilities. Checks webhook-signature (signing token) or X-Gitlab-Token (secret token).",
   "group": "software",
   "category": "developer-tools",
@@ -24,16 +24,77 @@
       {
         "text": "In the **Trigger** section, select the events it reads (named as on GitLab's webhook events page).",
         "events": [
-          "Push event",
-          "Tag event",
-          "Comment event",
-          "Work item event",
-          "Merge request event",
-          "Job event",
-          "Pipeline event",
-          "Deployment event",
-          "Release event",
-          "Vulnerability event"
+          {
+            "name": "Push event",
+            "sends": [
+              "push"
+            ]
+          },
+          {
+            "name": "Tag event",
+            "sends": [
+              "tag.created"
+            ]
+          },
+          {
+            "name": "Comment event",
+            "sends": [
+              "pr.commented",
+              "comment.created"
+            ]
+          },
+          {
+            "name": "Work item event",
+            "sends": [
+              "issue.opened",
+              "issue.closed",
+              "issue.reopened"
+            ]
+          },
+          {
+            "name": "Merge request event",
+            "sends": [
+              "mr.opened",
+              "mr.review_requested",
+              "mr.labeled",
+              "pr.merged",
+              "pr.closed",
+              "pr.approved",
+              "pr.changes_requested"
+            ]
+          },
+          {
+            "name": "Job event",
+            "sends": [
+              "job.failed"
+            ]
+          },
+          {
+            "name": "Pipeline event",
+            "sends": [
+              "pipeline.failed",
+              "pipeline.succeeded"
+            ]
+          },
+          {
+            "name": "Deployment event",
+            "sends": [
+              "deploy.succeeded",
+              "deploy.failed"
+            ]
+          },
+          {
+            "name": "Release event",
+            "sends": [
+              "release.created"
+            ]
+          },
+          {
+            "name": "Vulnerability event",
+            "sends": [
+              "security.alert"
+            ]
+          }
         ]
       },
       {

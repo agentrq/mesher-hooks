@@ -982,7 +982,7 @@ fn the_manifest_is_the_go_hooks_and_more() {
         json!({
             "abiVersion": 1,
             "name": "jira",
-            "version": "1.5.0",
+            "version": "1.5.1",
             "description": "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an Automation rule's Send web request (checks a bearer token).",
             "inputs": [
                 {"name": "webhookSecret", "label": "Secret (the webhook's secret, or the rule's Authorization: Bearer token)", "type": "string", "secret": true, "required": true},

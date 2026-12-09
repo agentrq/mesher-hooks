@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "hcp-terraform",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "HCP Terraform and Terraform Enterprise runs that errored, were canceled, need attention or completed, and health assessments that found drift or failed checks. Checks X-TFE-Notification-Signature.",
   "group": "software",
   "category": "developer-tools",
@@ -21,12 +21,43 @@
       {
         "text": "Send only specific events and tick these (the last three appear only with health assessments on), then select **Create a notification**.",
         "events": [
-          "Errored",
-          "Needs Attention",
-          "Completed",
-          "Drift detected",
-          "Check failed",
-          "Health assessment errored"
+          {
+            "name": "Errored",
+            "sends": [
+              "run.errored",
+              "run.canceled"
+            ]
+          },
+          {
+            "name": "Needs Attention",
+            "sends": [
+              "run.needs_attention"
+            ]
+          },
+          {
+            "name": "Completed",
+            "sends": [
+              "run.completed"
+            ]
+          },
+          {
+            "name": "Drift detected",
+            "sends": [
+              "assessment.drifted"
+            ]
+          },
+          {
+            "name": "Check failed",
+            "sends": [
+              "assessment.check_failed"
+            ]
+          },
+          {
+            "name": "Health assessment errored",
+            "sends": [
+              "assessment.failed"
+            ]
+          }
         ]
       }
     ]

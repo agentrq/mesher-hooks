@@ -1,7 +1,7 @@
 {
   "abiVersion": 1,
   "name": "rootly",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Incidents created, updated, mitigated, resolved and cancelled, and alerts created. Checks X-Rootly-Signature.",
   "group": "software",
   "category": "developer-tools",
@@ -20,12 +20,42 @@
       {
         "text": "Pick these event types (an empty list sends every event).",
         "events": [
-          "incident.created",
-          "incident.updated",
-          "incident.mitigated",
-          "incident.resolved",
-          "incident.cancelled",
-          "alert.created"
+          {
+            "name": "incident.created",
+            "sends": [
+              "incident.created"
+            ]
+          },
+          {
+            "name": "incident.updated",
+            "sends": [
+              "incident.updated"
+            ]
+          },
+          {
+            "name": "incident.mitigated",
+            "sends": [
+              "incident.mitigated"
+            ]
+          },
+          {
+            "name": "incident.resolved",
+            "sends": [
+              "incident.resolved"
+            ]
+          },
+          {
+            "name": "incident.cancelled",
+            "sends": [
+              "incident.cancelled"
+            ]
+          },
+          {
+            "name": "alert.created",
+            "sends": [
+              "alert.created"
+            ]
+          }
         ]
       },
       {

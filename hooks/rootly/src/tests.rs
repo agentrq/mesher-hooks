@@ -141,7 +141,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "rootly", "version": "1.0.1", "icon": null,
+            "abiVersion": 1, "name": "rootly", "version": "1.0.2", "icon": null,
             "description": "Incidents created, updated, mitigated, resolved and cancelled, and alerts created. Checks X-Rootly-Signature.",
             "inputs": [
                 {"name": "secret", "label": "Signing secret of the Rootly webhook endpoint", "type": "string", "secret": true, "fromProvider": true, "required": true},

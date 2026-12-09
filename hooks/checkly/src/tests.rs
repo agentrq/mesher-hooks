@@ -120,7 +120,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "checkly", "version": "1.0.1", "icon": null,
+            "abiVersion": 1, "name": "checkly", "version": "1.0.2", "icon": null,
             "description": "Checks: failed, degraded, recovered; SSL certificates about to expire. Checks the x-checkly-signature of a webhook alert channel.",
             "inputs": [
                 {"name": "secret", "label": "Webhook secret: the same value as the alert channel's Webhook secret", "type": "string", "secret": true, "required": true},
@@ -142,6 +142,35 @@ fn declares_its_inputs_and_events() {
 #[test]
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+
+/// Checkly sends a recovery from degraded (`ALERT_DEGRADED_RECOVERY`, which
+/// writes `check.recovered`) only to a channel that has **a check degrades**
+/// selected too: "Degraded recoveries (`ALERT_DEGRADED_RECOVERY`) also need
+/// **Degradation** selected"
+/// (<https://www.checklyhq.com/docs/communicate/alerts/overview/>). So that
+/// box sends `check.recovered` as well, and a host keeps it ticked for a
+/// route of `check.recovered`.
+#[test]
+fn the_degrades_box_also_sends_a_recovery_from_degraded() {
+    let file: Value = serde_json::from_str(include_str!("../hook.json")).unwrap();
+    let sends = |name: &str| {
+        file["setup"]["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|step| step["events"].as_array())
+            .flatten()
+            .find(|tick| tick["name"] == name)
+            .map(|tick| tick["sends"].clone())
+    };
+    assert_eq!(
+        sends("a check degrades"),
+        Some(json!(["check.degraded", "check.recovered"]))
+    );
+    assert_eq!(sends("a check recovers"), Some(json!(["check.recovered"])));
+    let recovered = one(send(&of_type(API, "ALERT_DEGRADED_RECOVERY"), &json!({})));
+    assert_eq!(recovered.name, "check.recovered");
 }
 
 #[test]

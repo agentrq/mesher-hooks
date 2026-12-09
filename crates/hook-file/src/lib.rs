@@ -118,7 +118,14 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
                 })
             })
             .collect();
-        setup::check(steps, &inputs)?;
+        let events: Vec<&str> = printed
+            .get("events")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|event| event.get("name").and_then(Value::as_str))
+            .collect();
+        setup::check(steps, &inputs, &events)?;
     }
     let steps = file.get("setup").cloned();
     for key in CATALOG_KEYS {
