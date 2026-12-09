@@ -1,0 +1,68 @@
+{
+  "_links": {
+    "canonical": {
+      "href": "/api/v2/projects/example-project/flags/example-flag",
+      "type": "application/json"
+    },
+    "parent": {
+      "href": "/api/v2/auditlog",
+      "type": "application/json"
+    },
+    "self": {
+      "href": "/api/v2/auditlog/1234a56b7c89d012345e678f",
+      "type": "application/json"
+    },
+    "site": {
+      "href": "/example-project/production/features/example-flag",
+      "type": "text/html"
+    }
+  },
+  "_id": "1234a56b7c89d012345e678f",
+  "_accountId": "1234a56b7c89d012345e678f",
+  "date": 1654104600000,
+  "accesses": [
+    {
+      "action": "updateOn",
+      "resource": "proj/example-project:env/production:flag/example-flag"
+    }
+  ],
+  "kind": "flag",
+  "name": "Example feature flag",
+  "description": "Example, turning on the flag for testing",
+  "shortDescription": "Example, turning on the flag",
+  "comment": "This is an automated test",
+  "member": {
+    "_links": {
+      "parent": {
+        "href": "/internal/account/members",
+        "type": "application/json"
+      },
+      "self": {
+        "href": "/internal/account/members/507f1f77bcf86cd799439011",
+        "type": "application/json"
+      }
+    },
+    "_id": "507f1f77bcf86cd799439011",
+    "email": "ariel@acme.com",
+    "firstName": "Ariel",
+    "lastName": "Flores"
+  },
+  "titleVerb": "turned on the flag",
+  "title": "[Ariel Flores](mailto:ariel@acme.com) turned on the flag [example-flag](https://app.launchdarkly.com/example-project/production/features/example-flag) in Production",
+  "target": {
+    "_links": {
+      "canonical": {
+        "href": "/api/v2/projects/example-project/flags/example-flag",
+        "type": "application/json"
+      },
+      "site": {
+        "href": "/example-project/production/features/example-flag",
+        "type": "text/html"
+      }
+    },
+    "name": "Example flag name",
+    "resources": [
+      "proj/example-project:env/production:flag/example-flag"
+    ]
+  }
+}
