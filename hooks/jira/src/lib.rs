@@ -9,6 +9,16 @@
 //! registration's assignees and touched by one of its actors, filtered by
 //! project, label, changed field and comment keyword, and writes each as one
 //! event of plain text an agent can act on, not Jira's payload as it came.
+//!
+//! An update writes `jira.issue.updated`, as the Go hook it was ported from
+//! does, and besides it one event for each of what it did that a team routes
+//! on: the issue assigned, moved to another status or given another
+//! priority. Those this hook reads from the update's `changelog.items`, by
+//! `field` and `toString`, as Jira's webhook docs show them
+//! (<https://developer.atlassian.com/cloud/jira/platform/webhooks/>, "Webhook
+//! payload"), with the names of the issue's own fields (`assignee`, `status`,
+//! `priority`); `toString` is the new value as text (the REST API's
+//! `ChangeDetails`).
 
 mod adf;
 mod go;
@@ -38,6 +48,20 @@ pub const ISSUE_DELETED: &str = "jira.issue.deleted";
 pub const COMMENT_CREATED: &str = "jira.comment.created";
 /// A comment on an issue was edited.
 pub const COMMENT_UPDATED: &str = "jira.comment.updated";
+/// An issue was assigned to someone.
+pub const ISSUE_ASSIGNED: &str = "jira.issue.assigned";
+/// An issue moved to another status.
+pub const ISSUE_STATUS_CHANGED: &str = "jira.issue.status_changed";
+/// An issue was given another priority.
+pub const ISSUE_PRIORITY_CHANGED: &str = "jira.issue.priority_changed";
+
+/// What an update did that has its own event: the changed field, the event,
+/// and the words before the new value.
+const CHANGES: [(&str, &str, &str); 3] = [
+    ("assignee", ISSUE_ASSIGNED, "assigned to"),
+    ("status", ISSUE_STATUS_CHANGED, "moved to"),
+    ("priority", ISSUE_PRIORITY_CHANGED, "set to priority"),
+];
 
 /// The most bytes of an issue's description an event carries. The server's
 /// payload limit is 64 KiB unless its operator lowers it.
@@ -60,7 +84,7 @@ const CUT: &str = "\n… (cut; the rest is in Jira)";
 #[must_use]
 pub fn manifest() -> Manifest {
     let ids = "5b10ac8d82e05b22cc7d4ef5";
-    Manifest::new("jira", env!("CARGO_PKG_VERSION"))
+    let manifest = Manifest::new("jira", env!("CARGO_PKG_VERSION"))
         .description(
             "Jira Cloud issues and comments, from an admin webhook (checks X-Hub-Signature) or an \
              Automation rule's Send web request (checks a bearer token).",
@@ -152,7 +176,27 @@ pub fn manifest() -> Manifest {
         )
         .event(ISSUE_DELETED, "An issue was deleted")
         .event(COMMENT_CREATED, "A comment was added to an issue")
-        .event(COMMENT_UPDATED, "A comment on an issue was edited")
+        .event(COMMENT_UPDATED, "A comment on an issue was edited");
+    with_update_events(manifest)
+}
+
+/// `manifest` with the events of what an update did, which the Go hook does
+/// not have.
+fn with_update_events(manifest: Manifest) -> Manifest {
+    manifest
+        .event(
+            ISSUE_ASSIGNED,
+            "An issue was assigned to someone (also sent as jira.issue.updated)",
+        )
+        .event(
+            ISSUE_STATUS_CHANGED,
+            "An issue moved to another status, such as In Progress (also sent as \
+             jira.issue.updated)",
+        )
+        .event(
+            ISSUE_PRIORITY_CHANGED,
+            "An issue was given another priority (also sent as jira.issue.updated)",
+        )
 }
 
 /// What becomes of one request.
@@ -179,9 +223,14 @@ pub fn handle(input: &HandleInput) -> Output {
     if !wanted(input, &p, issue, name) {
         return Output::accept(Vec::new());
     }
-    let mut out = event(name, &p, issue, input.input_str("site").unwrap_or_default());
-    match input.request.header("X-Atlassian-Webhook-Identifier") {
-        Some(id) if !id.is_empty() && id.len() <= MAX_KEY => out = out.dedup_key(id),
+    let site = input.input_str("site").unwrap_or_default();
+    let mut out = event(name, "", &p, issue, site);
+    let id = input
+        .request
+        .header("X-Atlassian-Webhook-Identifier")
+        .unwrap_or_default();
+    match id {
+        id if !id.is_empty() && id.len() <= MAX_KEY => out = out.dedup_key(id),
         // A rule sends no identifier, so a double click would make two
         // tasks; the issue and the window of Jira's timestamp make one key.
         _ if name == ISSUE_SENT && p.timestamp > 0 => {
@@ -190,7 +239,36 @@ pub fn handle(input: &HandleInput) -> Output {
         }
         _ => {}
     }
-    Output::accept(vec![out])
+    let mut events = vec![out];
+    if name == ISSUE_UPDATED {
+        for (name, verb) in changed(&p) {
+            let mut out = event(name, &verb, &p, issue, site);
+            let key = format!("{id}/{name}");
+            if !id.is_empty() && key.len() <= MAX_KEY {
+                out = out.dedup_key(key);
+            }
+            events.push(out);
+        }
+    }
+    Output::accept(events)
+}
+
+/// The events of what an update did besides `jira.issue.updated`, each with
+/// what it did (`moved to In Progress`). Unassigned, or a field left empty,
+/// is none.
+fn changed(p: &Payload) -> Vec<(&'static str, String)> {
+    let items = p
+        .changelog
+        .as_ref()
+        .map_or(&[][..], |changelog| changelog.items.as_slice());
+    CHANGES
+        .iter()
+        .filter_map(|(field, name, words)| {
+            let change = items.iter().find(|c| equal_fold(&c.field, field))?;
+            let to = change.to.trim();
+            (!to.is_empty()).then(|| (*name, format!("{words} {}", cut(to, MAX_VALUE, "…"))))
+        })
+        .collect()
 }
 
 /// Why a request is not genuine, or none. A Jira webhook signs its body; an
@@ -286,6 +364,7 @@ fn wanted(input: &HandleInput, p: &Payload, issue: &Issue, name: &str) -> bool {
         return false;
     }
     let fields = list(input, "fields");
+    // The events of an update's own changes are filtered with it.
     if !fields.is_empty()
         && name == ISSUE_UPDATED
         && !p.changelog.as_ref().is_some_and(|changelog| {
@@ -337,8 +416,9 @@ fn project_key(issue: &Issue) -> &str {
     }
 }
 
-/// The event `name` for `issue`, as text an agent can act on.
-fn event(name: &'static str, p: &Payload, issue: &Issue, site: &str) -> EventOut {
+/// The event `name` for `issue`, as text an agent can act on; for the event
+/// of what an update did, `verb` says it (`moved to In Progress`).
+fn event(name: &'static str, verb: &str, p: &Payload, issue: &Issue, site: &str) -> EventOut {
     let link = browse_url(issue, site);
     let comment = p.comment.as_ref();
     let (mut b, by) = match name {
@@ -350,6 +430,8 @@ fn event(name: &'static str, p: &Payload, issue: &Issue, site: &str) -> EventOut
             format!("Comment on Jira issue {} edited", issue.key),
             comment.and_then(|c| c.update_author.as_ref()),
         ),
+        // What an update did.
+        _ if !verb.is_empty() => (format!("Jira issue {} {verb}", issue.key), p.user.as_ref()),
         // Sent, created, updated or deleted.
         _ => (
             format!("Jira issue {} {}", issue.key, &name["jira.issue.".len()..]),
@@ -371,7 +453,11 @@ fn event(name: &'static str, p: &Payload, issue: &Issue, site: &str) -> EventOut
         b.push('\n');
         b.push_str(&facts);
     }
-    if let Some(changelog) = p.changelog.as_ref().filter(|_| name == ISSUE_UPDATED) {
+    if let Some(changelog) = p
+        .changelog
+        .as_ref()
+        .filter(|_| name == ISSUE_UPDATED || !verb.is_empty())
+    {
         changes(&mut b, changelog.items.as_slice());
     }
     if let Some(comment) = comment.filter(|_| name.starts_with("jira.comment.")) {
@@ -389,7 +475,7 @@ fn event(name: &'static str, p: &Payload, issue: &Issue, site: &str) -> EventOut
     }
 
     let mut out = EventOut::new(name, Value::String(b))
-        .subject(&subject(issue))
+        .subject(&subject(issue, verb))
         .faq("Which Jira issue?", issue.key.as_str());
     if !link.is_empty() {
         out = out.faq("Where is it?", link);
@@ -430,17 +516,21 @@ fn changes(b: &mut String, items: &[payload::Change]) {
     }
 }
 
-/// The issue by its key and summary, or nothing when it has no key, so the
-/// task is named after the event instead.
-fn subject(issue: &Issue) -> String {
+/// The issue by its key, what an update did (`verb`, if any) and its
+/// summary, or nothing when it has no key, so the task is named after the
+/// event instead.
+fn subject(issue: &Issue, verb: &str) -> String {
     if issue.key.is_empty() {
         return String::new();
     }
-    let summary = issue.fields.summary.trim();
-    if summary.is_empty() {
+    let head = if verb.is_empty() {
         format!("Jira issue {}", issue.key)
     } else {
-        format!("Jira issue {}: {summary}", issue.key)
+        format!("Jira issue {} {verb}", issue.key)
+    };
+    match issue.fields.summary.trim() {
+        "" => head,
+        summary => format!("{head}: {summary}"),
     }
 }
 

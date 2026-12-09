@@ -1,0 +1,44 @@
+{
+  "action": "create",
+  "actor": {
+    "id": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+    "type": "user",
+    "name": "Linear Orbit",
+    "email": "orbit@linear.app",
+    "url": "https://linear.app/company/profiles/orbit"
+  },
+  "data": {
+    "id": "5f6e7d8c-9b0a-4c1d-8e2f-3a4b5c6d7e8f",
+    "createdAt": "2023-02-10T19:22:20.400Z",
+    "updatedAt": "2023-02-10T19:22:20.400Z",
+    "editedAt": "2023-02-10T19:22:20.400Z",
+    "archivedAt": null,
+    "body": "Export is slipping a week: the 10k-issue timeout needs a streaming rewrite.",
+    "bodyData": "{}",
+    "diffMarkdown": null,
+    "health": "atRisk",
+    "projectId": "9c8b7a6f-5e4d-4c3b-8a29-1f0e9d8c7b6a",
+    "project": {
+      "id": "9c8b7a6f-5e4d-4c3b-8a29-1f0e9d8c7b6a",
+      "name": "Faster exports",
+      "url": "https://linear.app/company/project/faster-exports-9c8b7a6f5e4d"
+    },
+    "reactionData": {},
+    "slugId": "5f6e7d8c",
+    "url": "https://linear.app/company/project/faster-exports-9c8b7a6f5e4d/updates#project-update-5f6e7d8c",
+    "userId": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+    "user": {
+      "id": "b5ea5f1f-8adc-4f52-b4bd-ab4e84cf51ba",
+      "name": "Linear Orbit",
+      "email": "orbit@linear.app",
+      "avatarUrl": null,
+      "url": "https://linear.app/company/profiles/orbit"
+    }
+  },
+  "type": "ProjectUpdate",
+  "url": "https://linear.app/company/project/faster-exports-9c8b7a6f5e4d/updates#project-update-5f6e7d8c",
+  "createdAt": "2023-02-10T19:22:20.400Z",
+  "organizationId": "dc844923-f9a4-40a3-825c-dea7747e57d6",
+  "webhookTimestamp": 1676056940508,
+  "webhookId": "000042e3-d123-4980-b49f-8e140eef9329"
+}
