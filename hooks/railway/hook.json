@@ -1,0 +1,92 @@
+{
+  "abiVersion": 1,
+  "name": "railway",
+  "version": "1.0.0",
+  "description": "Railway: deployments failed, crashed or out of memory, volume and monitor alerts, automation runs failed. Checks an Authorization bearer token custom header (Railway does not sign webhooks).",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Railway",
+    "docs": "https://docs.railway.com/observability/webhooks",
+    "steps": [
+      {
+        "text": "Open the Railway project, select **Settings** in the top right-hand corner, then the **Webhooks** tab."
+      },
+      {
+        "text": "Enter the hook URL as the webhook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Custom headers**, add a row named `Authorization`.",
+        "copy": "Authorization"
+      },
+      {
+        "text": "Set the row's value to `Bearer `, then the hook's token. Railway does not sign its webhooks: this header, which it sends with every delivery and with **Test Webhook**, is the only proof a request comes from Railway, so keep the token secret and replace it if it leaks.",
+        "input": "token"
+      },
+      {
+        "text": "Optional: under **Event Types**, choose the events to receive: these, and the one for a failed deployment. With none chosen Railway sends every deployment status change and alert; automation events come only when chosen.",
+        "events": [
+          "Deployment Crashed",
+          "Deployment Oom Killed",
+          "VolumeAlert Triggered",
+          "Monitor Triggered",
+          "Automation Failed"
+        ]
+      },
+      {
+        "text": "Select **Save Webhook**."
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook's custom header Authorization, sent as \"Bearer <token>\" (Railway does not sign webhooks: this header is the only proof of the sender)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "environments",
+      "label": "Environment names or IDs (empty is every environment)",
+      "placeholder": "production",
+      "type": "array",
+      "items": "string"
+    },
+    {
+      "name": "services",
+      "label": "Service names or IDs (empty is every service)",
+      "placeholder": "api",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "deploy.failed",
+      "description": "A deployment failed: its build or deploy errored"
+    },
+    {
+      "name": "deploy.crashed",
+      "description": "A running deployment crashed"
+    },
+    {
+      "name": "deploy.oom_killed",
+      "description": "A deployment was killed for running out of memory"
+    },
+    {
+      "name": "volume.alert_triggered",
+      "description": "A volume is approaching capacity"
+    },
+    {
+      "name": "monitor.triggered",
+      "description": "A resource usage monitor crossed its threshold"
+    },
+    {
+      "name": "automation.failed",
+      "description": "An automation run failed"
+    }
+  ]
+}
