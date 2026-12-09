@@ -14,8 +14,9 @@
 //! some services only; anything else (the test event `pagey.ping`, any
 //! other event type) is accepted and writes nothing.
 //!
-//! Set up a subscription (Integrations → Generic Webhooks (v3), or a
-//! service's Webhooks) with the hook's URL and the event types it writes,
+//! Set up a subscription (Configuration → Integrations → Generic Webhooks
+//! (v3), or a service's Integrations → Webhooks) with the hook's URL and
+//! the event types it writes,
 //! and paste the secret PagerDuty shows when it is created. It needs no
 //! custom header. The signature signs no timestamp, so there is no
 //! tolerance to enforce.

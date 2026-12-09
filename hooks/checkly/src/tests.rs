@@ -120,7 +120,7 @@ fn declares_its_inputs_and_events() {
     assert_eq!(
         manifest,
         json!({
-            "abiVersion": 1, "name": "checkly", "version": "1.0.0", "icon": null,
+            "abiVersion": 1, "name": "checkly", "version": "1.0.1", "icon": null,
             "description": "Checks: failed, degraded, recovered; SSL certificates about to expire. Checks the x-checkly-signature of a webhook alert channel.",
             "inputs": [
                 {"name": "secret", "label": "Webhook secret: the same value as the alert channel's Webhook secret", "type": "string", "secret": true, "required": true},
@@ -142,6 +142,14 @@ fn declares_its_inputs_and_events() {
 #[test]
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
+}
+
+#[test]
+fn hook_json_setup_shows_exactly_the_payload_template() {
+    assert_eq!(
+        hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")),
+        [TEMPLATE]
+    );
 }
 
 #[test]

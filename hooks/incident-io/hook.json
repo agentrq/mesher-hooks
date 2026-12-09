@@ -1,11 +1,35 @@
 {
   "abiVersion": 1,
   "name": "incident-io",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents created, changing status and resolved, and follow-ups created. Checks webhook-signature (Svix).",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "incident.io",
+    "docs": "https://docs.incident.io/api-reference/webhooks",
+    "steps": [
+      {
+        "text": "In **Settings** → **Webhooks**, set up an endpoint with the hook URL. It needs no custom header.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Subscribe it to these event types.",
+        "events": [
+          "public_incident.incident_created_v2",
+          "private_incident.incident_created_v2",
+          "public_incident.incident_status_updated_v2",
+          "public_incident.follow_up_created_v2",
+          "private_incident.follow_up_created_v2"
+        ]
+      },
+      {
+        "text": "Paste its **Signing secret** (`whsec_…`).",
+        "input": "signingSecret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "signingSecret",

@@ -1,11 +1,40 @@
 {
   "abiVersion": 1,
   "name": "datadog",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Monitor alerts: triggered, warning, recovered, no data. Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Datadog",
+    "docs": "https://docs.datadoghq.com/integrations/webhooks/",
+    "steps": [
+      {
+        "text": "Open the **Webhooks** integration tile."
+      },
+      {
+        "text": "To keep the token out of sight, add a custom variable `MESHER_HOOK_TOKEN` with the hook's token as its value and **hide from view** checked.",
+        "input": "token"
+      },
+      {
+        "text": "Add a webhook: **Name** `mesher`, **URL** the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set **Payload** to exactly this.",
+        "template": "{\n  \"id\": \"$ID\",\n  \"alert_id\": \"$ALERT_ID\",\n  \"transition\": \"$ALERT_TRANSITION\",\n  \"priority\": \"$ALERT_PRIORITY\",\n  \"title\": \"$ALERT_TITLE\",\n  \"status\": \"$ALERT_STATUS\",\n  \"scope\": \"$ALERT_SCOPE\",\n  \"query\": \"$ALERT_QUERY\",\n  \"event_type\": \"$EVENT_TYPE\",\n  \"hostname\": \"$HOSTNAME\",\n  \"tags\": \"$TAGS\",\n  \"link\": \"$LINK\"\n}",
+        "language": "json"
+      },
+      {
+        "text": "Set **Custom Headers** to this (or the token itself in place of the variable), and leave **Encode as form** unchecked.",
+        "copy": "{\"X-Hook-Token\": \"$MESHER_HOOK_TOKEN\"}"
+      },
+      {
+        "text": "Add `@webhook-mesher` to the message of each monitor whose alerts an agent should get."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

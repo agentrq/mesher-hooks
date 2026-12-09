@@ -74,10 +74,11 @@ For `circleci`, add a webhook in the project's **Project Settings > Webhooks** (
 hook's URL, keep **Certificate Validation** on, enter a **Secret token** and paste it as the hook's
 `secret`, and select the **workflow-completed** and **job-completed** events.
 
-For `snyk`, create the webhook with Snyk's API (the Webhooks API is in beta, v1 only; Snyk has no
-screen for it): `POST https://api.snyk.io/v1/org/<orgId>/webhooks` (or your region's API URL) with
-`{"url": "<hook URL>", "secret": "<secret>"}` and an API token allowed to create outbound webhooks,
-and paste the same secret as the hook's `secret`. Snyk then sends a `ping`, which the hook takes.
+For `snyk`, set the hook's `secret` first: Snyk signs its first request, a `ping`, with it as soon as
+the webhook exists. Then create the webhook with Snyk's API (the Webhooks API is in beta, v1 only;
+Snyk has no screen for it): `POST https://api.snyk.io/v1/org/<orgId>/webhooks` (or your region's API
+URL) with `{"url": "<hook URL>", "secret": "<secret>"}` and `Authorization: token <API token>`, for a
+token allowed to create outbound webhooks. Snyk then sends the `ping`, which the hook takes.
 
 ## Build and check
 
@@ -126,6 +127,16 @@ and add `group` and `category`; on a mismatch the test prints what the file shou
 no such test, and when [`mesher-hooks.json`](mesher-hooks.json) does not list every hook's
 `hook.json` in path order (add one line, `{ "manifest": "hooks/<name>/hook.json" }`; the test prints
 the whole file it expects).
+
+A `hook.json` may also say how to set the vendor up, for a host to show next to the hook's URL:
+`setup`, with the vendor's name, the `https` link to its webhook documentation and 1 to 12 steps.
+A step's `text` is markdown (bold and code only: no `<` or `[`); it may add a value to copy (`copy`,
+where a host replaces exactly `{{url}}`, the hook's URL, and `{{input.<name>}}`, an input that is not
+secret, and leaves any other `{{` as it is), the vendor's event names to tick (`events`), the input
+the step yields (`input`), or a body to paste (`template` with its `language`, filled in like `copy`;
+a hook with a `TEMPLATE` tests that it is exactly that with `hook_file::setup_templates`). Write only what the
+vendor's documentation says, and leave `setup` out rather than guess
+([`crates/hook-file/src/setup.rs`](crates/hook-file/src/setup.rs) has the rules and an example).
 
 A port of a Go hook reads its body with [`crates/gojson`](crates/gojson), which decodes JSON into a
 struct exactly as Go's `encoding/json` does: keys in any case, a later duplicate key merged over an

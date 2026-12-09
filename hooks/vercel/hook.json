@@ -1,11 +1,40 @@
 {
   "abiVersion": 1,
   "name": "vercel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deployments failed, succeeded, ready, canceled and promoted. Checks x-vercel-signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Vercel",
+    "docs": "https://vercel.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "Choose the team on the dashboard (Pro or Enterprise), open **Settings › Webhooks** and create a webhook."
+      },
+      {
+        "text": "Under **Deployment Events**, select these (`deployment.ready` comes only to an integration's webhook with registered checks).",
+        "events": [
+          "Deployment Error",
+          "Deployment Succeeded",
+          "Deployment Cancelled",
+          "Deployment Promoted"
+        ]
+      },
+      {
+        "text": "Choose the projects it listens to."
+      },
+      {
+        "text": "Enter the hook URL as the endpoint URL, and create the webhook.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Paste the secret Vercel shows when the webhook is created.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

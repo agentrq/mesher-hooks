@@ -1,11 +1,32 @@
 {
   "abiVersion": 1,
   "name": "azure-devops",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Azure DevOps builds and failed pipeline stages, new pull requests and comments, and new work items. Checks the subscription's basic authentication.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Azure DevOps",
+    "docs": "https://learn.microsoft.com/en-us/azure/devops/service-hooks/services/webhooks?view=azure-devops",
+    "steps": [
+      {
+        "text": "In the project's **Project settings > Service hooks**, create a **Web Hooks** subscription for each event it reads: Build completed, Run stage state changed, Pull request created, Pull request commented on, Work item created."
+      },
+      {
+        "text": "Give each subscription the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Basic authentication**, enter a username of your choice, the same as the hook's.",
+        "input": "username"
+      },
+      {
+        "text": "Enter a password of your choice, the same as the hook's, then select **Finish**.",
+        "input": "password"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "username",

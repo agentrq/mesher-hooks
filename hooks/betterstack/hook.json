@@ -1,11 +1,45 @@
 {
   "abiVersion": 1,
   "name": "betterstack",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents: started, acknowledged, resolved (a monitor or heartbeat down or up). Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Better Stack",
+    "docs": "https://betterstack.com/docs/uptime/webhooks/",
+    "steps": [
+      {
+        "text": "Go to **Incidents** → **Integrations** → **Exporting data**, find **Outgoing webhooks**, click **Configure**, then **Add** on the **Incident webhook** card."
+      },
+      {
+        "text": "Paste the hook URL as **Webhook URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Events**, turn these on; leave comments off.",
+        "events": [
+          "started",
+          "acknowledged",
+          "resolved",
+          "reopened"
+        ]
+      },
+      {
+        "text": "Under **Request template**, set method `POST` and add a header with **Name** `X-Hook-Token` and **Value** the hook's token.",
+        "input": "token"
+      },
+      {
+        "text": "Set the request body to exactly this.",
+        "template": "{\n  \"incident_id\": \"$INCIDENT_ID\",\n  \"incident_url\": \"$INCIDENT_URL\",\n  \"name\": \"$NAME\",\n  \"status\": \"$STATUS\",\n  \"cause\": \"$CAUSE\",\n  \"url\": \"$URL\",\n  \"monitor_id\": \"$MONITOR_ID\",\n  \"resource_type\": \"$RESOURCE_TYPE\",\n  \"resource_id\": \"$RESOURCE_ID\",\n  \"team_name\": \"$TEAM_NAME\",\n  \"started_at\": \"$STARTED_AT_ISO8601\",\n  \"acknowledged_at\": \"$ACKNOWLEDGED_AT_ISO8601\",\n  \"acknowledged_by\": \"$ACKNOWLEDGED_BY\",\n  \"resolved_at\": \"$RESOLVED_AT_ISO8601\",\n  \"resolved_by\": \"$RESOLVED_BY\",\n  \"comment_id\": \"$COMMENT_ID\"\n}",
+        "language": "json"
+      },
+      {
+        "text": "Click **Send a test webhook** to check that the hook accepts it."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

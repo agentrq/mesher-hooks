@@ -1,11 +1,39 @@
 {
   "abiVersion": 1,
   "name": "rootly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents created, updated, mitigated, resolved and cancelled, and alerts created. Checks X-Rootly-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Rootly",
+    "docs": "https://docs.rootly.com/configuration/webhooks",
+    "steps": [
+      {
+        "text": "Open **Settings › Webhooks** and select **New Webhook**."
+      },
+      {
+        "text": "Give the endpoint a **Name**, and the hook URL as its **URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Pick these event types (an empty list sends every event).",
+        "events": [
+          "incident.created",
+          "incident.updated",
+          "incident.mitigated",
+          "incident.resolved",
+          "incident.cancelled",
+          "alert.created"
+        ]
+      },
+      {
+        "text": "Save, then paste the signing secret Rootly shows once.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

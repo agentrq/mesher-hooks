@@ -1,7 +1,7 @@
 [package]
 name = "mesher-hook-snyk"
 description = "The Snyk webhook hook: checks X-Hub-Signature and writes the new and removed issues of a project's test an agent can act on."
-version = "1.0.0"
+version = "1.0.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

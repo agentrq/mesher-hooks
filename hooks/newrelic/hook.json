@@ -1,11 +1,44 @@
 {
   "abiVersion": 1,
   "name": "newrelic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "New Relic alert issues: activated, acknowledged, closed. Checks the Authorization bearer token.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "New Relic",
+    "docs": "https://docs.newrelic.com/docs/alerts/get-notified/notification-integrations/#webhook",
+    "steps": [
+      {
+        "text": "Go to **Alerts › Destinations** and add a **Webhook** destination, with any **Webhook name**, say `mesher`."
+      },
+      {
+        "text": "Paste the hook URL as **Endpoint URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Use authorization**, choose **Bearer Token** and enter the hook's token.",
+        "input": "token"
+      },
+      {
+        "text": "Go to **Alerts › Workflows**, add a workflow (or edit one) with the issues to send, and notify the `mesher` destination."
+      },
+      {
+        "text": "Use this **payload**, exactly.",
+        "template": "{\n  \"issue_id\": {{json issueId}},\n  \"current_state\": {{#if issueClosedAt}}\"closed\"{{else if issueAcknowledgedAt}}\"acknowledged\"{{else}}\"open\"{{/if}},\n  \"state\": {{json state}},\n  \"trigger_event\": {{#if triggerEvent}}{{json triggerEvent}}{{else}}\"\"{{/if}},\n  \"title\": {{json issueTitle}},\n  \"priority\": {{json priority}},\n  \"policies\": {{#if accumulations.policyName}}{{json accumulations.policyName}}{{else}}[]{{/if}},\n  \"conditions\": {{#if accumulations.conditionName}}{{json accumulations.conditionName}}{{else}}[]{{/if}},\n  \"entities\": {{#if entitiesData}}{{#if entitiesData.names}}{{json entitiesData.names}}{{else}}[]{{/if}}{{else}}[]{{/if}},\n  \"runbooks\": {{#if accumulations.runbookUrl}}{{json accumulations.runbookUrl}}{{else}}[]{{/if}},\n  \"issue_url\": {{json issuePageUrl}},\n  \"acknowledged_by\": {{#if acknowledgedBy}}{{json acknowledgedBy}}{{else}}\"\"{{/if}},\n  \"acknowledged_at\": {{#if issueAcknowledgedAt}}{{json issueAcknowledgedAt}}{{else}}\"\"{{/if}},\n  \"closed_by\": {{#if closedBy}}{{json closedBy}}{{else}}\"\"{{/if}},\n  \"closed_at\": {{#if issueClosedAt}}{{json issueClosedAt}}{{else}}\"\"{{/if}},\n  \"updated_at\": {{json issueUpdatedAt}},\n  \"workflow\": {{#if workflowName}}{{json workflowName}}{{else}}\"\"{{/if}}\n}",
+        "language": "handlebars"
+      },
+      {
+        "text": "Keep these notification triggers on (the defaults for a webhook).",
+        "events": [
+          "Activated",
+          "Acknowledged",
+          "Closed"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

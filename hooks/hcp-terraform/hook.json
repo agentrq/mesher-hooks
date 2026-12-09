@@ -1,11 +1,36 @@
 {
   "abiVersion": 1,
   "name": "hcp-terraform",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "HCP Terraform and Terraform Enterprise runs that errored, were canceled, need attention or completed, and health assessments that found drift or failed checks. Checks X-TFE-Notification-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "HCP Terraform",
+    "docs": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/notifications",
+    "steps": [
+      {
+        "text": "In the workspace (or project), open **Settings** > **Notifications** and select **Create a Notification**: choose the **Webhook** destination, give it a **Name**, and paste the hook URL as its **Webhook URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set its **Token** to a secret of your choice, the hook's token: HCP Terraform signs each notification with it, and the token can't be viewed after saving.",
+        "input": "token"
+      },
+      {
+        "text": "Send only specific events and tick these (the last three appear only with health assessments on), then select **Create a notification**.",
+        "events": [
+          "Errored",
+          "Needs Attention",
+          "Completed",
+          "Drift detected",
+          "Check failed",
+          "Health assessment errored"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

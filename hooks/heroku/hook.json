@@ -1,11 +1,36 @@
 {
   "abiVersion": 1,
   "name": "heroku",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Builds and releases that failed or succeeded, and crashed dynos. Checks Heroku-Webhook-Hmac-SHA256.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Heroku",
+    "docs": "https://devcenter.heroku.com/articles/app-webhooks",
+    "steps": [
+      {
+        "text": "Add an app webhook: **Dashboard** → **More** → **View Webhooks**, or `heroku webhooks:add` (which also needs `--level`: `sync` retries failed deliveries, `notify` does not)."
+      },
+      {
+        "text": "Give it the hook URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Subscribe it to these entities.",
+        "events": [
+          "api:build",
+          "api:release",
+          "dyno"
+        ]
+      },
+      {
+        "text": "Give it a secret (`--secret`), or paste the one Heroku generates.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

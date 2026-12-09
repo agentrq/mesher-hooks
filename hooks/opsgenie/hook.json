@@ -1,11 +1,41 @@
 {
   "abiVersion": 1,
   "name": "opsgenie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Alerts: created, acknowledged, closed, escalated. Checks the X-Hook-Token custom header.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Opsgenie",
+    "docs": "https://support.atlassian.com/opsgenie/docs/integrate-opsgenie-with-webhook/",
+    "steps": [
+      {
+        "text": "Go to **Settings › Integrations**, select **Add integration**, search for **Webhook**, name it and select **Continue**, then **Turn on integration**."
+      },
+      {
+        "text": "In the integration's settings, paste the hook URL as the URL to post to.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Add a custom header named `X-Hook-Token`, with the hook's token as its value.",
+        "copy": "X-Hook-Token",
+        "input": "token"
+      },
+      {
+        "text": "Optionally tick sending the alert description: the hook shows it."
+      },
+      {
+        "text": "Under **Post to Webhook URL for Opsgenie alerts**, map these actions to post to url.",
+        "events": [
+          "Alert is created",
+          "Alert is acknowledged",
+          "Alert is closed",
+          "Alert is escalated"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

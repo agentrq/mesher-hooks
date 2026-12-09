@@ -130,7 +130,7 @@ fn the_manifest() {
     let manifest = manifest();
     assert_eq!(
         (manifest.name.as_str(), manifest.version.as_str()),
-        ("gitlab", "1.0.0")
+        ("gitlab", "1.0.1")
     );
     assert!(manifest.icon.starts_with("data:image/svg+xml;base64,"));
     let token = &manifest.inputs[0];

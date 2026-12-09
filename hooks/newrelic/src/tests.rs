@@ -284,3 +284,11 @@ fn a_body_that_is_not_json_is_refused() {
 fn hook_json_describes_this_hook() {
     hook_file::assert_matches(&manifest(), env!("CARGO_MANIFEST_DIR"));
 }
+
+#[test]
+fn hook_json_setup_shows_exactly_the_payload_template() {
+    assert_eq!(
+        hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")),
+        [TEMPLATE]
+    );
+}

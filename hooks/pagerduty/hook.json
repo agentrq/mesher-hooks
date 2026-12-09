@@ -1,11 +1,40 @@
 {
   "abiVersion": 1,
   "name": "pagerduty",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents triggered, acknowledged, escalated, reassigned, reopened and resolved, and notes. Checks X-PagerDuty-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "PagerDuty",
+    "docs": "https://docs.pagerduty.com/integrations/webhooks",
+    "steps": [
+      {
+        "text": "Open **Configuration › Integrations › Generic Webhooks (v3)** (**Integrations › Generic Webhooks (v3)** on an account not on PD Reliability Platform), or a service's **Integrations** tab › **Webhooks** › **Add or manage webhooks for this service**, and select **New Webhook**."
+      },
+      {
+        "text": "Paste the hook URL as **Webhook URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Subscribe to these event types.",
+        "events": [
+          "incident.triggered",
+          "incident.acknowledged",
+          "incident.escalated",
+          "incident.reassigned",
+          "incident.reopened",
+          "incident.resolved",
+          "incident.annotated"
+        ]
+      },
+      {
+        "text": "Paste the secret PagerDuty shows when the subscription is created.",
+        "input": "secret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

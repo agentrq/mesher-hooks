@@ -1,11 +1,31 @@
 {
   "abiVersion": 1,
   "name": "bitbucket",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Bitbucket Cloud build statuses, pull requests and pushes. Checks X-Hub-Signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Bitbucket",
+    "docs": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
+    "steps": [
+      {
+        "text": "In the repository, open **Settings** (**More actions** next to its name), then **Webhooks** under Workflow, select **Add webhook** and enter a **Title**."
+      },
+      {
+        "text": "Paste the hook URL as its URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Enter a **Secret** (or **Generate secret**) and paste it into the hook.",
+        "input": "secret"
+      },
+      {
+        "text": "Select **Choose from a full list of triggers** and tick the repository's **Push**, **Build status created** and **Build status updated**, and the pull request's **Created**, **Changes Request created** and **Comment created**. Then select **Save**."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

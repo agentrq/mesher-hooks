@@ -5,14 +5,16 @@
 //! A hook's `hook.json`: what a hooks catalog lists it from, without
 //! running its `.wasm`.
 //!
-//! It is what `<hook> manifest` prints, with two differences:
+//! It is what `<hook> manifest` prints, with three differences:
 //!
 //! - `group` and `category` file the hook in the catalog, one slug each
 //!   from mesher's table (`mesher_manifest::taxonomy`), such as
 //!   `"software"` and `"developer-tools"`;
 //! - `icon` is the path of the icon file next to `hook.json` (`"icon.svg"`
 //!   or `"icon.png"`), not a `data:` URI. The hook must embed that same
-//!   file as its manifest's icon.
+//!   file as its manifest's icon;
+//! - `setup`, optional, says how to set the vendor up to call the hook, step
+//!   by step ([`setup`]).
 //!
 //! ```json
 //! {
@@ -46,6 +48,8 @@ use mesher_manifest::check_icon;
 use mesher_manifest::taxonomy::Classification;
 use serde_json::{Map, Value};
 
+pub mod setup;
+
 /// The file's name, in the hook's folder.
 pub const HOOK_FILE: &str = "hook.json";
 
@@ -53,7 +57,7 @@ pub const HOOK_FILE: &str = "hook.json";
 pub const ICON_MAX_BYTES: u64 = 64 * 1024;
 
 /// The keys `hook.json` adds to, or changes in, what the hook prints.
-const CATALOG_KEYS: [&str; 3] = ["group", "category", "icon"];
+const CATALOG_KEYS: [&str; 4] = ["group", "category", "icon", "setup"];
 
 /// Why a `hook.json` does not describe its hook.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,19 +101,38 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
         .map_err(|err| mismatch(format!("{HOOK_FILE}: {err}")))?;
     icon(manifest, dir, &text(&file, "icon")?)?;
 
-    for key in CATALOG_KEYS {
-        file.remove(key);
-    }
     let mut printed: Map<String, Value> = serde_json::to_value(manifest)
         .ok()
         .and_then(|value| value.as_object().cloned())
         .unwrap_or_default();
+    if let Some(steps) = file.get("setup") {
+        let inputs: Vec<setup::Input> = printed
+            .get("inputs")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|input| {
+                Some(setup::Input {
+                    name: input.get("name").and_then(Value::as_str)?,
+                    secret: input.get("secret").and_then(Value::as_bool) == Some(true),
+                })
+            })
+            .collect();
+        setup::check(steps, &inputs)?;
+    }
+    let steps = file.get("setup").cloned();
+    for key in CATALOG_KEYS {
+        file.remove(key);
+    }
     printed.remove("icon");
     if file == printed {
         return Ok(());
     }
     printed.insert("group".into(), group.into());
     printed.insert("category".into(), category.into());
+    if let Some(steps) = steps {
+        printed.insert("setup".into(), steps);
+    }
     Err(mismatch(format!(
         "{HOOK_FILE} is not what the hook prints for `manifest` (with \"icon\" its file): it should hold\n{}",
         serde_json::to_string_pretty(&printed).unwrap_or_default()
@@ -170,6 +193,33 @@ pub fn assert_matches(manifest: &Manifest, dir: &str) {
     if let Err(err) = check(manifest, Path::new(dir)) {
         panic!("{err}");
     }
+}
+
+/// The `template` of each of `<dir>/hook.json`'s setup steps, in order: a
+/// hook whose body is a template the person pastes (its `TEMPLATE`) tests
+/// that its setup shows exactly that.
+///
+/// ```ignore
+/// assert_eq!(hook_file::setup_templates(env!("CARGO_MANIFEST_DIR")), [TEMPLATE]);
+/// ```
+///
+/// # Panics
+///
+/// When `<dir>/hook.json` cannot be read as JSON.
+#[must_use]
+pub fn setup_templates(dir: &str) -> Vec<String> {
+    let path = Path::new(dir).join(HOOK_FILE);
+    let file: Value = fs::read_to_string(&path)
+        .ok()
+        .and_then(|source| serde_json::from_str(&source).ok())
+        .unwrap_or_else(|| panic!("{} is not JSON", path.display()));
+    file.pointer("/setup/steps")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|step| step.get("template").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The repository's index of hooks, at its root.

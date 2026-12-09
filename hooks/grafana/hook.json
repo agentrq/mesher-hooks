@@ -1,11 +1,42 @@
 {
   "abiVersion": 1,
   "name": "grafana",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Grafana Alerting: an alert firing or resolved. Checks the webhook's HMAC-SHA256 signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Grafana",
+    "docs": "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/",
+    "steps": [
+      {
+        "text": "Go to **Alerts & IRM** > **Alerting** > **Notification configuration** > **Contact points**, select **+ Add contact point** and give it a name (or edit one), and from the **Integration** list select **Webhook**."
+      },
+      {
+        "text": "Paste the hook URL as **URL**, with **HTTP Method** `POST`.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Under **Optional Webhook settings** > **HMAC Signature**, set **Secret** to the hook's secret.",
+        "input": "secret"
+      },
+      {
+        "text": "Leave **Header** empty (`X-Grafana-Alerting-Signature`), or set it to the hook's `signatureHeader`.",
+        "input": "signatureHeader"
+      },
+      {
+        "text": "Set **Timestamp Header** to the hook's `timestampHeader` (recommended), or leave it empty when it has none.",
+        "input": "timestampHeader"
+      },
+      {
+        "text": "Leave **Custom Payload** empty, so Grafana sends its default JSON payload. **Title** and **Message** may be anything."
+      },
+      {
+        "text": "Save the contact point, and route the alerts an agent should get to it with a notification policy, or pick it on the alert rules."
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

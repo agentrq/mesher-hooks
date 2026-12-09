@@ -1,11 +1,35 @@
 {
   "abiVersion": 1,
   "name": "buildkite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Buildkite builds that failed, passed or were canceled, and failed jobs. Checks X-Buildkite-Signature or X-Buildkite-Token.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Buildkite",
+    "docs": "https://buildkite.com/docs/apis/webhooks/pipelines",
+    "steps": [
+      {
+        "text": "Open **Settings > Notification Services** and add a **Webhook**."
+      },
+      {
+        "text": "Paste the hook URL as its URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Paste its **Token** into the hook, and choose to send it as `X-Buildkite-Signature` (the more secure; checked within 5 minutes) or `X-Buildkite-Token`.",
+        "input": "token"
+      },
+      {
+        "text": "Select these events, then select **Add Webhook Notification**.",
+        "events": [
+          "build.finished",
+          "job.finished"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "token",

@@ -1,11 +1,36 @@
 {
   "abiVersion": 1,
   "name": "firehydrant",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Incidents opened, moved to another milestone and resolved, and Signals alerts opened and resolved. Checks fh-signature.",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "FireHydrant",
+    "docs": "https://docs.firehydrant.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "Open **Settings › Webhooks** and select **Add webhook**."
+      },
+      {
+        "text": "Paste the hook URL as its URL.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Set a secret, and paste the same secret into the hook.",
+        "input": "secret"
+      },
+      {
+        "text": "Keep **Status** **Active**, tick these **Event Subscriptions** as wanted, and select **Add webhook**.",
+        "events": [
+          "Incidents",
+          "Incidents (Private)",
+          "Signals (BETA)"
+        ]
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "secret",

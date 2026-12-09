@@ -1,11 +1,39 @@
 {
   "abiVersion": 1,
   "name": "render",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Deploys failed or succeeded, builds failed, services failed or suspended, and cron job runs failed. Checks webhook-signature (Standard Webhooks).",
   "group": "software",
   "category": "developer-tools",
   "icon": "icon.svg",
+  "setup": {
+    "vendor": "Render",
+    "docs": "https://render.com/docs/webhooks",
+    "steps": [
+      {
+        "text": "In the Render workspace (Pro plan or higher, workspace admins only), open **Integrations › Webhooks** and select **+ Create Webhook**."
+      },
+      {
+        "text": "Give it a **Name**, and the hook URL as its **URL**.",
+        "copy": "{{url}}"
+      },
+      {
+        "text": "Select these event types (the dashboard shows each in words, such as **Build Ended** for `build_ended`), then select **Create Webhook**.",
+        "events": [
+          "deploy_ended",
+          "build_ended",
+          "server_failed",
+          "server_hardware_failure",
+          "service_suspended",
+          "cron_job_run_ended"
+        ]
+      },
+      {
+        "text": "Paste the webhook's **Signing secret** (`whsec_…`, on its **Settings** page).",
+        "input": "signingSecret"
+      }
+    ]
+  },
   "inputs": [
     {
       "name": "signingSecret",
