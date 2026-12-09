@@ -25,7 +25,7 @@
         "input": "secret"
       },
       {
-        "text": "Go to **Alerts** > **Platform Notifications** and select **Create a Notification** for each of these notification types an agent should get (Project updates is under Pages, Incident Alerts under Cloudflare Status); add the webhook as its delivery destination and select **Create**.",
+        "text": "Go to **Alerts** > **Platform Notifications** and select **Create a Notification** for each of these notification types an agent should get (Project updates is under Pages, Incident Alerts under Cloudflare Status); add the webhook as its delivery destination and select **Create**. In Project updates, choose only **Deployment failed** to hear only of failed deployments.",
         "events": [
           {
             "name": "Health Checks status notification",

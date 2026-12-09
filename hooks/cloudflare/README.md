@@ -32,7 +32,9 @@ says to reject a request where that header is missing or is not the secret: the 
    | Project updates (Pages) | `pages.project_updated` |
    | Incident Alerts (Cloudflare Status) | `cloudflare.incident_updated` |
 
-   Any other notification type sent to the hook is accepted and writes nothing.
+   In **Project updates**, choose only **Deployment failed** to hear only of failed deployments
+   (the events are **Deployment started**, **Deployment failed** and **Deployment success**). Any
+   other notification type sent to the hook is accepted and writes nothing.
 
 ## What it writes
 
