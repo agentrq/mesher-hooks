@@ -34,16 +34,18 @@ Protect the hook that way:
    **Webhooks** tab, and enter the hook's URL as the webhook URL.
 3. Under **Custom headers**, add a row named `Authorization` with the value `Bearer <the token>`.
 4. Optionally, under **Event Types**, choose what to receive: **Deployment Crashed**,
-   **Deployment Oom Killed**, **VolumeAlert Triggered**, **Monitor Triggered**, the one for a
-   failed deployment and **Automation Failed**. With none chosen Railway sends every deployment
-   status change and alert; automation events come only when chosen. **Include PR environments**
+   **Deployment Oom Killed**, **VolumeAlert Triggered**, **Monitor Triggered** and **Automation
+   Failed**. Railway's docs show no box for a failed deployment: with none chosen, Railway sends
+   every deployment status change and alert, failed deployments included; automation events come
+   only when chosen. **Include PR environments**
    decides whether PR environments send too.
 5. Select **Save Webhook**. **Test Webhook** sends a sample payload with the header and shows the
    status the hook answered with; a request without the token is refused.
 
 Railway delivers each event as a `POST` with a 30-second timeout and retries a failed delivery up
 to 3 times. Each event's dedup key is its name, its deployment (else service, environment or
-project) and its `timestamp`, so a retry writes nothing new.
+project), its `timestamp` and, for an alert or automation, a digest of its `details`, so a retry
+writes nothing new and two alerts of one service at one time are two events.
 
 ## Events
 

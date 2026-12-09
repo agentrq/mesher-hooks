@@ -302,9 +302,12 @@ fn passes_on_the_details_of_an_alert() {
     };
     assert!(text.ends_with(&format!("\nDetails: {details}")), "{text}");
     assert!(!text.contains("Commit"), "{text}");
-    assert_eq!(
-        event.dedup_key,
-        "monitor.triggered/d1/2026-12-09T20:00:00.000Z"
+    // An alert's key ends with the 16 hex digits of its details' digest.
+    let (key, digest) = event.dedup_key.rsplit_once('/').unwrap();
+    assert_eq!(key, "monitor.triggered/d1/2026-12-09T20:00:00.000Z");
+    assert!(
+        digest.len() == 16 && digest.bytes().all(|b| b.is_ascii_hexdigit()),
+        "{digest}"
     );
     // Details that are empty or not an object add no line.
     for details in [json!({}), json!("x"), Value::Null] {
@@ -344,7 +347,11 @@ fn a_deployment_without_one_in_resource_is_its_details_id() {
         .to_string(),
         &json!({}),
     ));
-    assert_eq!(event.dedup_key, "automation.failed/p1/t");
+    assert!(
+        event.dedup_key.starts_with("automation.failed/p1/t/"),
+        "{}",
+        event.dedup_key
+    );
     assert_eq!(event.subject, "Railway: automation failed in p1");
 }
 
@@ -451,4 +458,27 @@ fn watches_only_the_environments_and_services_asked_for() {
     // An event naming no service is left out once services are asked for.
     let unnamed = json!({"type": "Monitor.triggered", "resource": {}}).to_string();
     none(send(&unnamed, &json!({"services": ["api"]})));
+}
+
+#[test]
+fn tells_two_alerts_of_one_service_at_one_time_apart_by_their_details() {
+    let key =
+        |details: Value| one(send(&body("Monitor.triggered", &details), &json!({}))).dedup_key;
+    let cpu = key(json!({"metric": "CPU", "threshold": 90}));
+    let ram = key(json!({"metric": "RAM", "threshold": 90}));
+    assert_ne!(cpu, ram);
+    // A retry repeats the body, whatever order its keys come in: one event.
+    assert_eq!(cpu, key(json!({"threshold": 90, "metric": "CPU"})));
+    // Without details, the key is the resource and the time alone; a
+    // deployment's key never takes its details.
+    assert_eq!(
+        key(json!({})),
+        "monitor.triggered/d1/2026-12-09T20:00:00.000Z"
+    );
+    let crashed =
+        |details: Value| one(send(&body("Deployment.crashed", &details), &json!({}))).dedup_key;
+    assert_eq!(
+        crashed(json!({"source": "GitHub"})),
+        "deploy.crashed/d1/2026-12-09T20:00:00.000Z"
+    );
 }

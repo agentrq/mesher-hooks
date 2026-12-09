@@ -26,7 +26,7 @@
         "input": "token"
       },
       {
-        "text": "Optional: under **Event Types**, choose the events to receive: these, and the one for a failed deployment. With none chosen Railway sends every deployment status change and alert; automation events come only when chosen.",
+        "text": "Optional: under **Event Types**, choose the events to receive. Railway's docs show these boxes and none for a failed deployment: with none chosen, Railway sends every deployment status change and alert, failed deployments included; automation events come only when chosen.",
         "events": [
           "Deployment Crashed",
           "Deployment Oom Killed",

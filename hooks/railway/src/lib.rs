@@ -37,9 +37,10 @@
 //! deployment's source and commit (`details`) for a deployment and the
 //! whole `details` object for the others, whose fields the docs do not
 //! list. Railway retries a failed delivery up to 3 times; the dedup key is
-//! the event, its deployment (else service, else project) and its
-//! `timestamp`, so a retry writes nothing new and a later crash of the same
-//! deployment still does. A registration may watch only some environments
+//! the event, its deployment (else service, else project), its `timestamp`
+//! and, for an alert or automation, a digest of its `details`, so a retry
+//! writes nothing new, a later crash of the same deployment still does, and
+//! so does a second alert of the same service at the same time. A registration may watch only some environments
 //! and services, by name or id.
 //!
 //! Railway's documentation:
@@ -58,6 +59,7 @@
 
 use mesher_hook_sdk::{EventOut, HandleInput, Input, InputType, Manifest, Output, equal, svg_icon};
 use serde_json::Value;
+use std::fmt::Write as _;
 
 /// What the hook writes: the folded Railway `type` (letters and digits,
 /// lower case), the event's name, its description, and what the subject
@@ -173,6 +175,14 @@ pub fn handle(input: &HandleInput) -> Output {
         return Output::accept(Vec::new());
     }
     Output::accept(vec![notice.event(name, what)])
+}
+
+/// The 64-bit FNV-1a digest of `text`: short, and the same for the same
+/// text (`details` is written with its keys sorted).
+fn digest(text: &str) -> u64 {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
 }
 
 /// `kind` as the hook compares it: its ASCII letters and digits, lower case.
@@ -330,7 +340,7 @@ impl Notice {
             ("Message", message.clone()),
             ("Severity", self.severity.clone()),
             ("At", self.timestamp.clone()),
-            ("Details", details),
+            ("Details", details.clone()),
         ] {
             if !value.is_empty() {
                 lines.extend(["\n", label, ": ", value.as_str()]);
@@ -348,7 +358,14 @@ impl Notice {
         if let Some(about) = about
             && !self.timestamp.is_empty()
         {
-            event = event.dedup_key(format!("{name}/{about}/{}", self.timestamp));
+            let mut key = format!("{name}/{about}/{}", self.timestamp);
+            // Two alerts of one resource at one time (a CPU and a RAM
+            // monitor, two automations) differ only in `details`: its digest
+            // tells them apart, and a retry, which repeats the body, repeats it.
+            if !details.is_empty() {
+                let _ = write!(key, "/{:016x}", digest(&details));
+            }
+            event = event.dedup_key(key);
         }
         let project = self.project.shown();
         let service = self.service.shown();
