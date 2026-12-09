@@ -891,7 +891,7 @@ fn comments() {
     )));
 
     let event = one(handle(&delivery("Note Hook", NOTE_ISSUE, &json!({}))));
-    assert_eq!(event.name, "issue.commented");
+    assert_eq!(event.name, "comment.created");
     assert_eq!(
         text(&event),
         "root commented on issue #17 in gitlab-org/gitlab-test: test\n\

@@ -9,7 +9,7 @@
 //! `pr.labeled`, `issue.opened`, `release.published`, `push` and
 //! `dependabot.alert`, as `AgentRQ`'s Go hook writes them, and since 1.5.0
 //! `pr.merged`, `pr.closed`, `pr.approved`, `pr.changes_requested`,
-//! `pr.commented`, `issue.closed`, `issue.reopened`, `issue.commented`,
+//! `pr.commented`, `issue.closed`, `issue.reopened`, `comment.created`,
 //! `deploy.succeeded`, `deploy.failed`, `tag.created` and `security.alert`
 //! (named as the GitLab and Bitbucket hooks name the same events). Optional
 //! inputs narrow them by repository, branch, label and author. The same
@@ -111,7 +111,7 @@ pub fn manifest() -> Manifest {
         )
         .event("issue.closed", "An issue was closed")
         .event("issue.reopened", "An issue was reopened")
-        .event("issue.commented", "An issue was commented on")
+        .event("comment.created", "A comment was added to an issue")
         .event("deploy.succeeded", "A deployment status is success")
         .event("deploy.failed", "A deployment status is failure or error")
         .event("tag.created", "A tag was created")
@@ -448,7 +448,7 @@ fn issue_comment(repo: &str, p: &Payload, filters: &Filters<'_>) -> Option<Event
         }
         ("pr.commented", "pull request", "P")
     } else {
-        ("issue.commented", "issue", "I")
+        ("comment.created", "issue", "I")
     };
     let payload = format!(
         "{} commented on {what} #{} by {} in {repo}: {}{}\n{}",

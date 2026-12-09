@@ -106,8 +106,8 @@
       "description": "An issue's status changed from a closed one to an open one"
     },
     {
-      "name": "issue.commented",
-      "description": "An issue was commented on"
+      "name": "comment.created",
+      "description": "A comment was added to an issue"
     },
     {
       "name": "tag.created",

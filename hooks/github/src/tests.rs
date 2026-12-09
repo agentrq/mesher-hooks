@@ -741,7 +741,7 @@ fn comments() {
     ));
 
     let event = one(handle(&delivery("issue_comment", ISSUE_COMMENT, &[])));
-    assert_eq!(event.name, "issue.commented");
+    assert_eq!(event.name, "comment.created");
     assert_eq!(
         text(&event),
         "hubot commented on issue #1347 by octocat in octocat/Hello-World: Found a bug\n> Me too\nhttps://github.com/octocat/Hello-World/issues/1347#issuecomment-1"

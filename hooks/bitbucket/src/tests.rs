@@ -710,7 +710,7 @@ fn a_comment_on_an_issue() {
         ISSUE_COMMENTED,
         &[],
     )));
-    assert_eq!(event.name, "issue.commented");
+    assert_eq!(event.name, "comment.created");
     assert_eq!(
         text(&event),
         format!(

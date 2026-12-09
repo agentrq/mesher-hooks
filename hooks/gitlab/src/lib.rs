@@ -9,7 +9,7 @@
 //! `job.failed`, `mr.opened`, `mr.review_requested`, `mr.labeled`,
 //! `issue.opened`, `release.created` and `push`, and since 1.1.0
 //! `pr.merged`, `pr.closed`, `pr.approved`, `pr.changes_requested`,
-//! `pr.commented`, `issue.closed`, `issue.reopened`, `issue.commented`,
+//! `pr.commented`, `issue.closed`, `issue.reopened`, `comment.created`,
 //! `deploy.succeeded`, `deploy.failed`, `tag.created` and `security.alert`,
 //! named as the GitHub and Bitbucket hooks name the same events (a merge
 //! request is their pull request) so that one route takes all three.
@@ -119,7 +119,7 @@ pub fn manifest() -> Manifest {
         .event("pr.commented", "A merge request was commented on")
         .event("issue.closed", "An issue was closed")
         .event("issue.reopened", "An issue was reopened")
-        .event("issue.commented", "An issue was commented on")
+        .event("comment.created", "A comment was added to an issue")
         .event("deploy.succeeded", "A deployment succeeded")
         .event("deploy.failed", "A deployment failed")
         .event("tag.created", "A tag was pushed")
@@ -534,7 +534,7 @@ fn note(n: &Note, filters: &Filters<'_>) -> Option<EventOut> {
             let i = n.issue.as_ref()?;
             let subject = format!("GL #{}: {}", i.iid, i.title);
             (
-                "issue.commented",
+                "comment.created",
                 format!("issue #{}", i.iid),
                 String::new(),
                 &i.title,

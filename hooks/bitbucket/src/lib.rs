@@ -13,7 +13,7 @@
 //! Bitbucket Pipelines' or another tool's), `pr.opened`,
 //! `pr.changes_requested`, `pr.commented` and `push`, and since 1.1.0
 //! `pr.merged`, `pr.closed`, `pr.approved`, `issue.opened`, `issue.closed`,
-//! `issue.reopened`, `issue.commented` and `tag.created`, named as the GitHub
+//! `issue.reopened`, `comment.created` and `tag.created`, named as the GitHub
 //! and GitLab hooks name the same events. Optional inputs narrow them by
 //! repository, branch and author. The same `.wasm` runs on mesher.sh and
 //! `AgentRQ`.
@@ -91,7 +91,7 @@ pub fn manifest() -> Manifest {
             "issue.reopened",
             "An issue's status changed from a closed one to an open one",
         )
-        .event("issue.commented", "An issue was commented on")
+        .event("comment.created", "A comment was added to an issue")
         .event("tag.created", "A tag was pushed")
 }
 
@@ -422,7 +422,7 @@ fn issue(kind: &str, repo: &str, webhook: &Webhook) -> Option<EventOut> {
                 quote(&comment.content.raw),
                 comment.links.html.href
             );
-            ("issue.commented", lead, more, comment.id.to_string())
+            ("comment.created", lead, more, comment.id.to_string())
         }
     };
     let key = format!("{kind} {repo}#{id} {key}");
