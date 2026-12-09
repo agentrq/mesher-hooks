@@ -38,6 +38,7 @@ and 250 ms per request. The same `.wasm` runs on both hosts.
 | [`rootly`](hooks/rootly) | `X-Rootly-Signature` (HMAC-SHA256 of its timestamp and the body, within 5 minutes) | `incident.created`, `incident.updated`, `incident.mitigated`, `incident.resolved`, `incident.cancelled`, `alert.created`; alerts optionally only of some urgencies |
 | [`sentry`](hooks/sentry) | `Sentry-Hook-Signature` | `issue.created`, `issue.unresolved` (and with it `issue.regressed` or `issue.escalating`), `issue.assigned`, `issue.resolved`, `issue.archived`, `error.created`, `alert.triggered`, `metric_alert.critical`, `metric_alert.warning`, `metric_alert.resolved`, `activity_alert.triggered`, `comment.created`, `comment.updated`, `seer.root_cause_completed`, `seer.solution_completed`, `seer.pr_created`, `seer.stopped`, `seer.errored`; optionally only for some projects (Seer runs name none: only without that filter) |
 | [`snyk`](hooks/snyk) | `X-Hub-Signature` (`sha256=`, the webhook's secret) | `issues.found`, `issues.removed`: the new and no longer found issues of a project's test (`project_snapshot`), at or above a severity; narrowed by organization and project globs |
+| [`sonarqube-cloud`](hooks/sonarqube-cloud) | `X-Sonar-Webhook-HMAC-SHA256` (HMAC-SHA256 of the body under the webhook's Secret) | `quality_gate.failed` (with the failed conditions), `quality_gate.passed`, `analysis.failed`; optionally only for some projects |
 | [`splunk-oncall`](hooks/splunk-oncall) | `X-Hook-Token` custom header (Splunk On-Call does not sign outgoing webhooks) | `incident.triggered`, `incident.acknowledged`, `incident.resolved`, from the payload template in its README, one outgoing webhook per event (`&event=` in its URL); optionally only for some routing keys |
 | [`statuspage`](hooks/statuspage) | `token` query parameter of the webhook subscriber's URL (Statuspage does not sign webhooks, nor send custom headers: the token is only as private as that URL) | `incident.updated`, `incident.resolved`, `maintenance.started`, `maintenance.completed`, `component.degraded`, `component.recovered` |
 | [`vercel`](hooks/vercel) | `x-vercel-signature` (HMAC-SHA1) | `deployment.failed`, `deployment.succeeded`, `deployment.ready`, `deployment.canceled`, `deployment.promoted`; narrowed by project and target |
@@ -112,6 +113,10 @@ the webhook exists. Then create the webhook with Snyk's API (the Webhooks API is
 Snyk has no screen for it): `POST https://api.snyk.io/v1/org/<orgId>/webhooks` (or your region's API
 URL) with `{"url": "<hook URL>", "secret": "<secret>"}` and `Authorization: token <API token>`, for a
 token allowed to create outbound webhooks. Snyk then sends the `ping`, which the hook takes.
+
+For `sonarqube-cloud` (Team or Enterprise plan), create a webhook in the project's **Administration >
+Webhooks** (or the organization's **Webhooks**) with the hook's URL, and set its **Secret** to the
+hook's `secret`.
 
 ## Build and check
 

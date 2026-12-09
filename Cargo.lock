@@ -584,6 +584,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-sonarqube-cloud"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-splunk-oncall"
 version = "1.0.0"
 dependencies = [
