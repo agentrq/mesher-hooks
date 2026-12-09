@@ -505,9 +505,9 @@ dependencies = [
 
 [[package]]
 name = "mesher-hook-sdk"
-version = "0.1.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc695ff0467a32c7b69bc45d675a1fc8efe0ba0526ce2580abef20a1b86b3687"
+checksum = "d7182dc09aad23164b678c518a474582eab6769ad84e1ee3cb1138bf2139c834"
 dependencies = [
  "base64",
  "hmac",
@@ -549,10 +549,13 @@ dependencies = [
 
 [[package]]
 name = "mesher-manifest"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8db2121eb71ed9c05e2ee6e59fb9ad521cd19d2401bc74e5a6c63ba0c35a1804"
+checksum = "4fa8ad7354535487efa55c588967ecc60a396bf4604b75d9241d00daa1f712e8"
 dependencies = [
+ "base64",
+ "percent-encoding",
+ "roxmltree",
  "semver",
  "serde",
  "serde_json",
@@ -591,6 +594,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
+]
+
+[[package]]
+name = "roxmltree"
+version = "0.21.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9da7f59328b09405b181fee1018925fad50f157afb43c0c0f5c522c256dd5907"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]

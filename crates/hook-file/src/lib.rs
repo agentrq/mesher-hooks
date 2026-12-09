@@ -44,6 +44,7 @@ use std::fs;
 use std::path::Path;
 
 use mesher_hook_sdk::{Manifest, png_icon, svg_icon};
+use mesher_manifest::check_icon;
 use mesher_manifest::taxonomy::Classification;
 use serde_json::{Map, Value};
 
@@ -138,14 +139,19 @@ pub fn check(manifest: &Manifest, dir: &Path) -> Result<(), Mismatch> {
     )))
 }
 
+/// How an icon file's bytes become a manifest's `data:` URI.
+type Embed = fn(&[u8]) -> Option<String>;
+
 /// Checks the `icon` path: a PNG or SVG file in the hook's folder, at most
 /// [`ICON_MAX_BYTES`], that the hook embeds as its manifest's icon.
 fn icon(manifest: &Manifest, dir: &Path, path: &str) -> Result<(), Mismatch> {
     let named = Path::new(path);
     let plain = named.components().count() == 1 && named.file_name().is_some();
-    let embed: fn(&[u8]) -> Option<String> = match named.extension().and_then(|ext| ext.to_str()) {
-        Some("svg") if plain => |bytes| std::str::from_utf8(bytes).ok().map(svg_icon),
-        Some("png") if plain => |bytes| Some(png_icon(bytes)),
+    let (mime, embed): (&str, Embed) = match named.extension().and_then(|ext| ext.to_str()) {
+        Some("svg") if plain => ("image/svg+xml", |bytes| {
+            std::str::from_utf8(bytes).ok().map(svg_icon)
+        }),
+        Some("png") if plain => ("image/png", |bytes| Some(png_icon(bytes))),
         _ => {
             return Err(mismatch(format!(
                 "{HOOK_FILE}: \"icon\" is the name of a .svg or .png file next to it, not {path:?}"
@@ -163,6 +169,12 @@ fn icon(manifest: &Manifest, dir: &Path, path: &str) -> Result<(), Mismatch> {
             bytes.len()
         )));
     }
+    // The SDK's rules, which the catalog and the host hold it to too.
+    check_icon(mime, &bytes).map_err(|err| {
+        mismatch(format!(
+            "{HOOK_FILE}: its icon {path} is not a safe icon: {err}"
+        ))
+    })?;
     if embed(&bytes).as_deref() == Some(manifest.icon.as_str()) {
         Ok(())
     } else {
