@@ -1,0 +1,58 @@
+{
+  "abiVersion": 1,
+  "name": "statuspage",
+  "version": "1.0.0",
+  "description": "Incidents updated and resolved, maintenance started and completed, components degraded and recovered. Checks a token in the subscriber's URL.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Statuspage",
+    "docs": "https://support.atlassian.com/statuspage/docs/enable-webhook-notifications/",
+    "steps": [
+      {
+        "text": "Click **Subscribers** from the left sidebar, then **Options › Settings**, select **Webhook** in the list of delivery types and click **Save changes**."
+      },
+      {
+        "text": "Subscribe this URL, with the hook's token added at its end, as a webhook subscriber: in the status page's subscription dropdown, on its webhook tab, or with the API (`POST /pages/{page_id}/subscribers` with `endpoint` and `email`).",
+        "copy": "{{url}}&token=",
+        "input": "token"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook subscriber's URL ends with &token= and this token (letters and digits, or URL-encoded)",
+      "type": "string",
+      "secret": true,
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "name": "incident.updated",
+      "description": "An open incident was created or updated (investigating, identified or monitoring)"
+    },
+    {
+      "name": "incident.resolved",
+      "description": "An incident was resolved"
+    },
+    {
+      "name": "maintenance.started",
+      "description": "A scheduled maintenance is in progress"
+    },
+    {
+      "name": "maintenance.completed",
+      "description": "A scheduled maintenance was completed"
+    },
+    {
+      "name": "component.degraded",
+      "description": "A component turned to degraded performance, partial outage or major outage"
+    },
+    {
+      "name": "component.recovered",
+      "description": "A component went back to operational from degraded performance or an outage"
+    }
+  ]
+}
