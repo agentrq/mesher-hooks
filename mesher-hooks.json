@@ -10,6 +10,7 @@
     { "manifest": "hooks/circleci/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/firehydrant/hook.json" },
+    { "manifest": "hooks/generic/hook.json" },
     { "manifest": "hooks/github/hook.json" },
     { "manifest": "hooks/gitlab/hook.json" },
     { "manifest": "hooks/grafana/hook.json" },
@@ -28,6 +29,7 @@
     { "manifest": "hooks/rootly/hook.json" },
     { "manifest": "hooks/sentry/hook.json" },
     { "manifest": "hooks/snyk/hook.json" },
+    { "manifest": "hooks/statuspage/hook.json" },
     { "manifest": "hooks/vercel/hook.json" }
   ]
 }

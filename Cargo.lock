@@ -556,6 +556,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-statuspage"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-vercel"
 version = "0.1.2"
 dependencies = [
