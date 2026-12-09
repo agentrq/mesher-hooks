@@ -331,6 +331,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mesher-hook-docker-hub"
+version = "1.0.0"
+dependencies = [
+ "hook-file",
+ "mesher-hook-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mesher-hook-firehydrant"
 version = "1.0.2"
 dependencies = [

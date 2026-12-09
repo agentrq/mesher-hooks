@@ -1,0 +1,48 @@
+{
+  "abiVersion": 1,
+  "name": "docker-hub",
+  "version": "1.0.0",
+  "description": "Images pushed to a Docker Hub repository. Docker Hub signs nothing: checks a token in the webhook's URL, so keep the URL secret.",
+  "group": "software",
+  "category": "developer-tools",
+  "icon": "icon.svg",
+  "setup": {
+    "vendor": "Docker Hub",
+    "docs": "https://docs.docker.com/docker-hub/repos/manage/webhooks/",
+    "steps": [
+      {
+        "text": "In your chosen repository, select the **Webhooks** tab and provide a name for the webhook."
+      },
+      {
+        "text": "Provide this as the destination webhook URL, with the hook's token added at its end. The URL must be 255 characters or fewer. Docker Hub signs nothing, so keep the URL secret.",
+        "copy": "{{url}}&token=",
+        "input": "token"
+      },
+      {
+        "text": "Select **Create**."
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "token",
+      "label": "Token: the webhook URL ends with &token= and this token (letters and digits); Docker Hub signs nothing, so anyone with the URL can post: keep it secret",
+      "type": "string",
+      "secret": true,
+      "required": true
+    },
+    {
+      "name": "tags",
+      "label": "Tags, as globs such as v* or latest (empty is every tag)",
+      "placeholder": "latest, v*",
+      "type": "array",
+      "items": "string"
+    }
+  ],
+  "events": [
+    {
+      "name": "image.pushed",
+      "description": "An image was pushed to the repository"
+    }
+  ]
+}
