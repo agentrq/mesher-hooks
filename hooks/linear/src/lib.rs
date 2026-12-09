@@ -401,7 +401,13 @@ fn issue_event(
     line(&mut text, "Labels: ", &names(&all));
     line(&mut text, "Added labels: ", &names(added));
     if name == ISSUE_SLA_HIGH_RISK || name == ISSUE_SLA_BREACHED {
-        line(&mut text, "SLA: ", &issue.sla_type);
+        // How the SLA's days are counted, as the schema's `slaType` says.
+        let days = match issue.sla_type.as_str() {
+            "all" => "calendar days",
+            "onlyBusinessDays" => "business days only",
+            other => other,
+        };
+        line(&mut text, "SLA counts: ", days);
         line(&mut text, "SLA breaches at: ", &issue.sla_breaches_at);
     }
     line(

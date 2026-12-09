@@ -758,7 +758,7 @@ fn an_sla_at_high_risk_or_breached() {
          Priority: High\n\
          Assignee: Ada Lovelace\n\
          Labels: Bug, agent\n\
-         SLA: all\n\
+         SLA counts: calendar days\n\
          SLA breaches at: 2023-02-10T19:22:20.000Z\n\
          https://linear.app/company/issue/LIN-1778/foo-bar\n\
          \n\
@@ -768,6 +768,14 @@ fn an_sla_at_high_risk_or_breached() {
         event.dedup_key,
         format!("issue/{ISSUE_ID}/issue.sla_high_risk/2023-02-10T19:22:20.000Z")
     );
+    // Business days, and a count the schema does not name, as it is.
+    for (from, to) in [
+        ("onlyBusinessDays", "business days only"),
+        ("weekly", "weekly"),
+    ] {
+        let body = SLA_HIGH_RISK.replace(r#""slaType": "all""#, &format!(r#""slaType": "{from}""#));
+        assert!(text(&one(handle(&plain(body)))).contains(&format!("\nSLA counts: {to}\n")));
+    }
     let event = one(handle(&plain(SLA_BREACHED)));
     assert_eq!(event.name, "issue.sla_breached");
     assert_eq!(event.subject, "Linear LIN-1778 SLA breached: Foo bar");

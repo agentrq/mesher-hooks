@@ -97,7 +97,8 @@ pub(crate) struct Issue {
     pub(crate) labels: Vec<Label>,
     #[serde(deserialize_with = "nullable")]
     pub(crate) cycle: Cycle,
-    /// The kind of SLA it is under, such as `all`.
+    /// How its SLA's days are counted: `all` (calendar days) or
+    /// `onlyBusinessDays`.
     #[serde(deserialize_with = "nullable")]
     pub(crate) sla_type: String,
     /// When its SLA is breached.
