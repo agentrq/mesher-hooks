@@ -18,7 +18,8 @@ Hooks are calls Supabase waits on for an answer, not events.
 ## Set up
 
 Platform Webhooks are in early access: your organization must be on Supabase's allowlist, or the
-Management API answers `403` with `access_disabled`. There is no dashboard screen for them.
+Management API answers `403` with `access_disabled`. Endpoints are created through the Management
+API.
 
 1. Register the hook with a signing secret of 8 to 64 characters (a plain string, or `whsec_` and
    base64), and optionally the project refs to watch (`projects`; organization events always
@@ -66,10 +67,14 @@ Management API answers `403` with `access_disabled`. There is no dashboard scree
 | --- | --- |
 | `v1.project.paused` | `project.paused` |
 | `v1.project.restored` | `project.restored` |
-| `v1.project.status.changed` | `project.unhealthy` (now `ACTIVE_UNHEALTHY`, `RESTORE_FAILED`, `PAUSE_FAILED` or `INIT_FAILED`), `project.recovered` (now `ACTIVE_HEALTHY` after one of those); other changes write nothing |
+| `v1.project.status.changed` | `project.unhealthy` (now `ACTIVE_UNHEALTHY`, `RESTORE_FAILED`, `PAUSE_FAILED` or `INIT_FAILED`), `project.recovered` (now `ACTIVE_HEALTHY`, straight from one of those); other changes write nothing |
 | `v1.project.branch.created` | `branch.created` |
 | `v1.project.branch.removed` | `branch.removed` |
 | `v1.project.secrets.leaked`, `v1.organization.secrets.leaked` | `secret.leaked` |
+
+A delivery names only the status before the change, so a recovery through another status (a
+retried restore goes `RESTORE_FAILED`, `RESTORING`, `ACTIVE_HEALTHY`) writes no
+`project.recovered`: it can't be told from a normal restore.
 
 Any other event type, or another version of these, is accepted and writes nothing. The dedup key is
 the body's `id`, the same across Supabase's retries.

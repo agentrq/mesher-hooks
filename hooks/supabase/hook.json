@@ -11,7 +11,7 @@
     "docs": "https://supabase.com/docs/guides/platform/webhooks",
     "steps": [
       {
-        "text": "Platform Webhooks are in early access: your organization must be on Supabase's allowlist, or the Management API answers `403` with `access_disabled`. There is no dashboard screen for them."
+        "text": "Platform Webhooks are in early access: your organization must be on Supabase's allowlist, or the Management API answers `403` with `access_disabled`. Endpoints are created through the Management API."
       },
       {
         "text": "Choose a signing secret of 8 to 64 characters, a plain string or `whsec_` and base64, and set it as the hook's secret.",
@@ -106,7 +106,7 @@
     },
     {
       "name": "project.recovered",
-      "description": "A project is healthy again after being unhealthy or failing"
+      "description": "A project went straight from unhealthy or a failed status back to healthy"
     },
     {
       "name": "branch.created",

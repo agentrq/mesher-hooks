@@ -20,6 +20,10 @@
 //! answers an agent asks first, and the body's `id` (the same across
 //! Supabase's retries, its documented deduplication key) as the dedup key. A
 //! test event (`is_test`) is written too, with "Test: " before its subject.
+//! `project.recovered` is a status change straight from one of [`UNHEALTHY`]
+//! to `ACTIVE_HEALTHY`: a delivery names only the status before, so a
+//! recovery through another status (a retried restore goes `RESTORE_FAILED`,
+//! `RESTORING`, `ACTIVE_HEALTHY`) is not told from a normal restore.
 //! A registration may watch some projects only; organization events, which
 //! name no project, pass that filter. Any other event type, and a version
 //! of these other than `v1`, is accepted and writes nothing.
@@ -85,7 +89,7 @@ pub fn manifest() -> Manifest {
         )
         .event(
             "project.recovered",
-            "A project is healthy again after being unhealthy or failing",
+            "A project went straight from unhealthy or a failed status back to healthy",
         )
         .event("branch.created", "A preview branch was created")
         .event("branch.removed", "A preview branch was deleted")

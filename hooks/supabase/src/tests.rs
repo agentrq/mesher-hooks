@@ -404,6 +404,13 @@ fn ordinary_status_changes_write_nothing() {
         "v1.project.status.changed",
         &payload.to_string(),
     )));
+    // A retried restore ends RESTORING -> ACTIVE_HEALTHY: the delivery can't
+    // tell it from a normal restore, so it is no `project.recovered`.
+    let payload = json!({"previous_status": "RESTORING", "current_status": "ACTIVE_HEALTHY"});
+    none(&send(&envelope(
+        "v1.project.status.changed",
+        &payload.to_string(),
+    )));
 }
 
 #[test]
