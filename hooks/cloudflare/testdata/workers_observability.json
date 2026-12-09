@@ -1,0 +1,30 @@
+{
+	"account_id": "9035f53656c247e895c5a6939ae8a0e0",
+	"alert_correlation_id": "000eaa907ed24e78946d3a93adb2ae57",
+	"alert_event": "ALERT_STATE_EVENT_START",
+	"alert_type": "workers_observability_alert",
+	"data": {
+		"account": {
+			"id": "string",
+			"name": "string"
+		},
+		"config": {
+			"id": "string",
+			"name": "string"
+		},
+		"episode": {
+			"first_failed": "2006-01-02T15:04:05Z",
+			"first_fired": "2006-01-02T15:04:05Z",
+			"id": "string",
+			"last_failed": "2006-01-02T15:04:05Z",
+			"resolved_at": "2006-01-02T15:04:05Z",
+			"summary": "string"
+		},
+		"status": "PENDING"
+	},
+	"name": "Example Cloudflare Notification",
+	"policy_id": "749b911ea5d04344a58e45edd099b328",
+	"policy_name": "Example Cloudflare Notification",
+	"text": "The description of my Cloudflare notification.",
+	"ts": 1136214245
+}

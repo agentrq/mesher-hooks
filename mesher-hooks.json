@@ -8,6 +8,7 @@
     { "manifest": "hooks/buildkite/hook.json" },
     { "manifest": "hooks/checkly/hook.json" },
     { "manifest": "hooks/circleci/hook.json" },
+    { "manifest": "hooks/cloudflare/hook.json" },
     { "manifest": "hooks/datadog/hook.json" },
     { "manifest": "hooks/docker-hub/hook.json" },
     { "manifest": "hooks/firehydrant/hook.json" },
