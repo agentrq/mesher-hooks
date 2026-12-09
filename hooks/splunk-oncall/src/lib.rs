@@ -104,6 +104,10 @@ pub fn manifest() -> Manifest {
     manifest
 }
 
+/// Why a body without an entity is refused.
+pub const NO_ENTITY: &str =
+    "the body has no entity_id: give the webhook the hook's payload (its README)";
+
 /// What becomes of one request.
 #[must_use]
 pub fn handle(input: &HandleInput) -> Output {
@@ -121,9 +125,19 @@ pub fn handle(input: &HandleInput) -> Output {
             "the body is not JSON: give the webhook the hook's payload, content type application/json",
         );
     };
+    // Splunk On-Call fills `entity_id` in every alert ("auto-filled with a
+    // random String value"): a body without it is not the hook's payload.
+    if field(&body, "entity_id").is_empty() {
+        return Output::reject(NO_ENTITY);
+    }
     let routing_key = field(&body, "routing_key");
     let keys = input.input_strs("routingKeys");
-    if !(keys.is_empty() || keys.contains(&routing_key)) {
+    // "Routing keys are case insensitive".
+    if !(keys.is_empty()
+        || keys
+            .iter()
+            .any(|key| key.trim().eq_ignore_ascii_case(routing_key)))
+    {
         return Output::accept(Vec::new());
     }
     Output::accept(vec![to_event(event, &body)])
@@ -161,11 +175,14 @@ fn to_event(name: &str, body: &Value) -> EventOut {
             payload.extend(["\n", label, ": ", value]);
         }
     }
-    let mut event = EventOut::new(name, Value::String(payload))
+    let mut event = EventOut::new(name, Value::String(payload)).subject(&what);
+    let received = field(body, "received");
+    if !received.is_empty() {
         // The same entity can open another incident once this one is
-        // resolved: its alert is received at another time.
-        .dedup_key(format!("{name}/{entity}/{}", field(body, "received")))
-        .subject(&what);
+        // resolved: its alert is received at another time. Without that
+        // time, no key: a later incident would pass for this one.
+        event = event.dedup_key(format!("{name}/{entity}/{received}"));
+    }
     for (q, a) in [
         ("What is the incident about?", display),
         ("What is the entity id?", entity),

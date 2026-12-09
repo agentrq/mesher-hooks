@@ -60,7 +60,9 @@ documents; `${{STATE.ALERT_COUNT}}` is the outgoing webhook docs' own example.
 
 A request without one of these `event`s is refused. A variable Splunk On-Call leaves unfilled (a
 field the incident does not have) is read as empty. The entity id and the time the alert was
-received keep a delivery sent twice from firing twice.
+received keep a delivery sent twice from firing twice (without that time, the event has no key).
+A body without an `entity_id`, which Splunk On-Call fills in every alert, is not this payload and is
+refused. Routing keys match whatever their case, as in Splunk On-Call.
 
 Splunk On-Call does not say it escapes the values it fills in: a state message with a `"` makes a
 body that is not JSON, which the hook refuses.

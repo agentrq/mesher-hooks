@@ -237,9 +237,14 @@ fn unfilled_variables_and_missing_fields_are_left_out() {
         event.payload,
         "Splunk On-Call incident triggered: db-1\nEntity: db-1"
     );
-    assert_eq!(event.dedup_key, "incident.triggered/db-1/");
-    let event = one(delivered("incident.triggered", "{\"entity_id\": 7}"));
-    assert_eq!(event.payload, "Splunk On-Call incident triggered: ");
+    // No receive time: no key, so a later incident is not taken for it.
+    assert_eq!(event.dedup_key, "");
+    // No entity: not the hook's payload.
+    for body in ["{\"entity_id\": 7}", "{}", TEMPLATE] {
+        let output = delivered("incident.triggered", body);
+        assert!(!output.accept);
+        assert_eq!(output.reason, NO_ENTITY);
+    }
 }
 
 #[test]
@@ -266,6 +271,8 @@ fn watches_some_routing_keys_only() {
         ))
     };
     one(watching(&["database", "web"]));
+    // Routing keys are case insensitive.
+    one(watching(&[" Web "]));
     let output = watching(&["database"]);
     assert!(output.accept && output.events.is_empty(), "{output:?}");
 }
